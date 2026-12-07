@@ -5,7 +5,7 @@ Free builds of most of them are at https://frostmilano.com/shop.
 
 | Folder | What it is |
 |---|---|
-| `FrostChip` | Old video-game console synth: chip waves, FM, Game Boy wave, drum kit, 3D window |
+| `FrostChip` | Old video-game console synth: chip waves, FM, Game Boy wave, drum kit, 3D window; since 2026-12-07 every other Frost instrument is a page of it |
 | `FrostTrap` | Trap drum machine with an 808 lane and pattern library |
 | `LookAtMe` | Trap 808s and the trap / hip hop sounds around them |
 | `FrostPiano` | A piano made of modelled strings |
@@ -27,6 +27,7 @@ Free builds of most of them are at https://frostmilano.com/shop.
 | `PedalCircuits` | Guitar pedals modelled from their circuits |
 | `FrostAmps` | Guitar amp heads |
 | `FrostCab` | Cabinet and pedal wall that hosts the pedals and amps |
+| `FrostVoice` | Every vocal effect in one plugin, Frost Cab's amps and pedals too: each block is the installed plugin itself |
 | `FrostSuite` | Shared kit code and the rules every plugin follows |
 | `FrostSampler` | Record an instrument, cut it, play it from MIDI (in progress) |
 | `FrostPedal` | A hardware pedal that runs the Frost plugins (in progress) |

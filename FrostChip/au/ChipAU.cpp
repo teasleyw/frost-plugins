@@ -26,13 +26,28 @@
 // tools/close_check.mm): the suite's one guard, frost::live (born/gone here, with/onGone in ChipView.mm).
 #include "../../FrostSuite/kit/live_au.hpp"
 #include <memory>
+// 2026-12-07, his ask: "Frost Chip for all instruments". Every other Frost instrument is a PAGE of Frost Chip: the
+// installed plugin itself, played inside this one (FrostSuite/kit/nest_au.hpp), its own window under the strip
+// (kit/nest_view.h, au/ChipNest.mm). Page 0 is Frost Chip as it always was: the same knobs, ids and saved state.
+#include "../../FrostSuite/kit/nest_au.hpp"
+void *chipOwnView(AudioUnit au);   // au/ChipNest.mm: Frost Chip's own window (+1), for page 0
 
 namespace {
 
 using Event = frost::NoteEvent;          // the kit's key events: On, Off, Bend (a = lsb, b = msb), Mod (the wheel), AllOff
 enum { evOn = Event::On, evOff = Event::Off, evBend = Event::Bend, evWheel = Event::Mod, evAllOff = Event::AllOff };
 
-class ChipAU : public frost::InstrumentAU<> {
+struct ChipPage { const char *label; OSType code; };
+// the pages after Frost Chip itself, each the installed instrument (aumu <code> FrML); only ever APPEND (the saved page
+// is a number)
+constexpr ChipPage kChipPages[] = {
+    {"Frost Piano", 'FPno'}, {"LOOK AT ME", 'LkMe'}, {"Frost Trap", 'FrTr'}, {"Frost Strings", 'FStr'},
+    {"Frost Synth Bass", 'FSyB'}, {"Frost Funk Bass", 'FFnk'}, {"Frost Acoustic", 'FAco'}, {"Frost Acoustic Bass", 'FABs'},
+    {"Frost Water Harp", 'FWHp'}, {"Frost Sampler", 'FSmp'},
+};
+constexpr int kChipPageCount = 1 + (int)std::size(kChipPages);   // with Frost Chip itself, page 0
+
+class ChipAU : public frost::InstrumentAU<>, public frost::nest::Host {
 public:
     explicit ChipAU(AudioComponentInstance au) : InstrumentAU(au, 1 + chip::Engine::kKitOuts, 10.0, true) {
         CreateElements();
@@ -43,6 +58,7 @@ public:
         for (int i = 0; i < kcNumParams; i++) Globals()->SetParameter(i, v[i]);
         presets.make([](int i) { return kChipPresets[i].name; });
         SetAFactoryPresetAsCurrent(presets[0]);
+        for (auto &pg : kChipPages) pages.push_back(std::make_unique<frost::nest::Piece>(pg.label, kAudioUnitType_MusicDevice, pg.code));
         frost::live::born(au);                               // pins this binary, then counts the copy alive
         yourWorker = std::thread([this] { yourLoop(); });
         leadWorker = std::thread([this] { leadLoop(); });
@@ -53,6 +69,7 @@ public:
         { std::lock_guard<std::mutex> lk(yourIn); yourQuit = true; }
         yourWake.notify_all(); if (yourWorker.joinable()) yourWorker.join();
         leadQuit = true; if (leadWorker.joinable()) leadWorker.join();
+        for (auto &p : pages) p->close();
     }
 
     OSStatus Initialize() override {
@@ -69,9 +86,17 @@ public:
         notes.clear();
         engineRate.store(Output(0).GetStreamFormat().mSampleRate);
         { std::lock_guard<std::mutex> lk(yourIn); yourForce = true; } yourWake.notify_all();     // YOUR SOUND rebuilt at this rate
+        for (auto &p : pages) if (p->isOpen()) p->prepare(Output(0).GetStreamFormat().mSampleRate, GetMaxFramesPerSlice(), this);
         return noErr;
     }
-    void Cleanup() override { { std::lock_guard<std::mutex> life(leadLife); lead.reset(); engine.reset(); } MusicDeviceBase::Cleanup(); }
+    void Cleanup() override { for (auto &p : pages) p->ready.store(false); { std::lock_guard<std::mutex> life(leadLife); lead.reset(); engine.reset(); } MusicDeviceBase::Cleanup(); }
+    Float64 GetLatency() override { int pg = page.load(); return pg > 0 ? pages[pg - 1]->latency() : 0; }
+    // the keys go to the page that plays (page 0: Frost Chip's own handlers, as always)
+    OSStatus HandleMIDIEvent(UInt8 status, UInt8 channel, UInt8 d1, UInt8 d2, UInt32 offset) override {
+        int pg = page.load(std::memory_order_acquire);
+        if (pg > 0) { pages[pg - 1]->midi((UInt32)(status | channel), d1, d2, offset); return noErr; }
+        return InstrumentAU::HandleMIDIEvent(status, channel, d1, d2, offset);
+    }
     OSStatus Reset(AudioUnitScope s, AudioUnitElement e) override { if (engine) engine->clear(); if (lead) lead->clear(); notes.clear(); return MusicDeviceBase::Reset(s, e); }
 
 
@@ -109,6 +134,7 @@ public:
     // ---- the drawn window lives in this same bundle (au/ChipView.mm)
     OSStatus GetPropertyInfo(AudioUnitPropertyID id, AudioUnitScope scope, AudioUnitElement el, UInt32 &size, bool &writable) override {
         if (id == kAudioUnitProperty_CocoaUI && scope == kAudioUnitScope_Global) { size = sizeof(AudioUnitCocoaViewInfo); writable = false; return noErr; }
+        if (id == frost::nest::kHostProperty && scope == kAudioUnitScope_Global) { size = sizeof(frost::nest::Host *); writable = false; return noErr; }
         if (id == kChipProperty_Scope && scope == kAudioUnitScope_Global) { size = sizeof(ChipScope); writable = false; return noErr; }
         if (id == kChipProperty_UserWave && scope == kAudioUnitScope_Global) { size = sizeof(ChipUserWave); writable = true; return noErr; }
         if (id == kChipProperty_Sculpt && scope == kAudioUnitScope_Global) { size = sizeof(ChipSculpt); writable = true; return noErr; }
@@ -144,9 +170,10 @@ public:
             if (!b) return kAudioUnitErr_InvalidProperty;
             auto *info = static_cast<AudioUnitCocoaViewInfo *>(data);
             info->mCocoaAUViewBundleLocation = CFBundleCopyBundleURL(b);
-            info->mCocoaAUViewClass[0] = CFStringCreateWithCString(nullptr, kChipViewFactoryClass, kCFStringEncodingUTF8);
+            info->mCocoaAUViewClass[0] = CFStringCreateWithCString(nullptr, "FrostChipNestFactory_1", kCFStringEncodingUTF8);   // the strip, Chip's own window as page 0
             return noErr;
         }
+        if (id == frost::nest::kHostProperty && scope == kAudioUnitScope_Global) { *static_cast<frost::nest::Host **>(data) = this; return noErr; }
         return MusicDeviceBase::GetProperty(id, scope, el, data);
     }
 
@@ -220,6 +247,12 @@ public:
             }
         }
         CFRelease(*out); *out = d;
+        *out = frost::nest::saveWithPieces(*out, pages);       // each opened page's own saved state, and the page that plays
+        if (CFGetTypeID(*out) == CFDictionaryGetTypeID()) {
+            int pg = page.load();
+            CFNumberRef n = CFNumberCreate(nullptr, kCFNumberIntType, &pg);
+            CFDictionarySetValue((CFMutableDictionaryRef)*out, CFSTR("frost-page"), n); CFRelease(n);
+        }
         return noErr;
     }
     OSStatus RestoreState(CFPropertyListRef plist) override {
@@ -259,6 +292,13 @@ public:
                 }
                 setSlotFile(s, std::move(y), yr, nm);
             }
+            CFDictionaryRef ps = frost::nest::piecesIn(plist);   // the pages: each opened and given its own state back
+            for (int i = 0; i < (int)pages.size(); i++)
+                if (CFPropertyListRef st = frost::nest::stateFor(ps, kChipPages[i].code)) { openPage(i + 1); pages[i]->setState(st); }
+            int pg = 0;
+            if (CFTypeRef n = CFDictionaryGetValue((CFDictionaryRef)plist, CFSTR("frost-page")); n && CFGetTypeID(n) == CFNumberGetTypeID())
+                CFNumberGetValue((CFNumberRef)n, kCFNumberIntType, &pg);
+            select(pg);
         }
         return r;
     }
@@ -269,8 +309,9 @@ public:
         renderingBus = bus;                                   // the one output the host has already set up for this pull
         return MusicDeviceBase::RenderBus(flags, ts, bus, n);
     }
-    OSStatus Render(AudioUnitRenderActionFlags &flags, const AudioTimeStamp &, UInt32 n) override {
+    OSStatus Render(AudioUnitRenderActionFlags &flags, const AudioTimeStamp &ts, UInt32 n) override {
         if (!engine) return kAudioUnitErr_Uninitialized;
+        if (int pg = page.load(std::memory_order_acquire); pg > 0) return renderPage(*pages[pg - 1], flags, ts, n);
         // every output's buffer: the host may pull any of them first, and this one Render fills them all. The bus being
         // pulled is already set up; the others get their own memory, unless the host has said it brings its own (then
         // that drum's output is skipped; the main one must have somewhere to go).
@@ -337,7 +378,58 @@ public:
         return noErr;
     }
 
+    // ---- frost::nest::Host: the strip over the window (kit/nest_view.h), main thread
+    const char *title() const override { return "FROST CHIP"; }
+    int count() const override { return kChipPageCount; }
+    const char *label(int i) const override { return i == 0 ? "Frost Chip" : kChipPages[i - 1].label; }
+    bool switchable(int) const override { return false; }
+    bool isOn(int i) const override { return i == page.load(); }
+    void setOn(int, bool) override {}
+    int selected() const override { return page.load(); }
+    // the page that is shown is the one that plays; the one before lets go of its keys
+    void select(int i) override {
+        i = std::clamp(i, 0, kChipPageCount - 1);
+        int was = page.load();
+        if (i == was) return;
+        if (i > 0 && !openPage(i)) return;
+        page.store(i, std::memory_order_release);
+        if (was > 0) for (UInt32 ch = 0; ch < 16; ch++) pages[was - 1]->midi(0xB0 | ch, 123, 0, 0);
+        else notes.push({0, (UInt8)evAllOff, 0, 0});
+        PropertyChanged(kAudioUnitProperty_Latency, kAudioUnitScope_Global, 0);
+    }
+    bool installed(int i) const override { return i == 0 || pages[i - 1]->installed(); }
+    AudioUnit unitFor(int i) override { return i > 0 && openPage(i) ? pages[i - 1]->unit : nullptr; }
+    void *ownView(int i) override { return i == 0 ? chipOwnView(GetComponentInstance()) : nullptr; }
+
 private:
+    std::vector<std::unique_ptr<frost::nest::Piece>> pages;   // pages[i - 1] is page i
+    std::atomic<int> page{0};
+    bool openPage(int i) {
+        frost::nest::Piece &p = *pages[i - 1];
+        if (p.isOpen()) return true;
+        if (!p.open()) return false;
+        if (IsInitialized()) p.prepare(Output(0).GetStreamFormat().mSampleRate, GetMaxFramesPerSlice(), this);
+        return true;
+    }
+    // a page plays: its sound on MAIN, the drum outputs silent, the window's keys (Frost Chip's own) let go
+    OSStatus renderPage(frost::nest::Piece &p, AudioUnitRenderActionFlags &flags, const AudioTimeStamp &ts, UInt32 n) {
+        Event ev[kMaxEvents]; notes.drain(ev);
+        const UInt32 nOut = Outputs().GetNumberOfElements();
+        AudioBufferList *mainList = nullptr;
+        for (UInt32 o = 0; o < nOut; o++) {
+            AudioBufferList *bl = o == renderingBus ? &Output(o).GetBufferList() : Output(o).WillAllocateBuffer() ? &Output(o).PrepareBuffer(n) : nullptr;
+            if (!bl) continue;
+            for (UInt32 c = 0; c < bl->mNumberBuffers; c++) memset(bl->mBuffers[c].mData, 0, n * sizeof(float));
+            if (o == 0) mainList = bl;
+        }
+        if (!mainList) return kAudioUnitErr_InvalidPropertyValue;
+        float *l = static_cast<float *>(mainList->mBuffers[0].mData);
+        float *r = mainList->mNumberBuffers > 1 ? static_cast<float *>(mainList->mBuffers[1].mData) : nullptr;
+        if (r) p.render(l, r, n, ts);
+        else { if (bufR.size() < n) return noErr; std::fill_n(bufR.data(), n, 0.f); p.render(l, bufR.data(), n, ts); for (UInt32 i = 0; i < n; i++) l[i] = 0.5f * (l[i] + bufR[i]); }
+        flags &= ~kAudioUnitRenderAction_OutputIsSilence;
+        return noErr;
+    }
     // ---- YOUR SOUND: the recording as dropped, kept and saved; the worker 8-bitifies it for the keys whenever it, the rate or
     // the YOUR SOUND controls change (checked 20 times a second), and leaves the result for Render to swap in
     void setYour(std::vector<float> x, float rate, const char *name) {

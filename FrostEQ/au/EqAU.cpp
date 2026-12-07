@@ -200,8 +200,13 @@ private:
         std::snprintf(link.name, sizeof link.name, "%s", name);
         board->publish(label, name, bins);
         if (latencyMoved.exchange(false)) {
+            // the host may free this EQ before the main queue runs the block (2026-12-07: Frost Voice's check freed one
+            // right after its latency moved, and the block crashed in freed memory): it runs only for THIS birth, alive
             ausdk::AUBase *self = this;
-            dispatch_async(dispatch_get_main_queue(), ^{ self->PropertyChanged(kAudioUnitProperty_Latency, kAudioUnitScope_Global, 0); });
+            frost::live::Ticket t = frost::live::ticket(GetComponentInstance());
+            dispatch_async(dispatch_get_main_queue(), ^{
+                frost::live::with(t, [&] { self->PropertyChanged(kAudioUnitProperty_Latency, kAudioUnitScope_Global, 0); });
+            });
         }
     }
 
