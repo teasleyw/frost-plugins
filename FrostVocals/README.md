@@ -11,7 +11,7 @@ One bundle, `FrostVocals.component`, holds four plugins (manufacturer `FrML`):
 | Frost: Vocals | `aufx FVoc` | the rack: TUNE > DEEP > COMPRESSOR > FILTER > TELEPHONE > DOUBLE > ECHO > REVERB, each block with its own On switch, plus OUTPUT, CLIP (903), LIMIT (902) and ORDER (any of the 40,320 orders of the eight blocks, param 901; 0..119 are the old five-block orders, unchanged, with DEEP, COMPRESSOR and TELEPHONE where the record has them) |
 | Frost: Tune | `aufx FTne` | the pitch corrector alone (`src/tune.hpp`), with the cave window showing its one station |
 | Frost: Vocal Double | `aufx FVDb` | the doubler alone (`src/double.hpp`), with the cave window showing its one station |
-| Frost: Deep Voice | `aufx FDep` | the whole voice moved down (or up) by whole semitones, no key (`src/deep.hpp`: Frost: Tune's shifter with `shiftOnly`, live, no latency): PITCH (default -5), TONE (a 24 dB high cut from 1.2 kHz, open at 100), MIX; the cave window with its mirror |
+| Frost: Deep Voice | `aufx FDep` | the whole voice moved down (or up) by whole semitones, no key (`src/deep.hpp`: since 2026-12-07 wave by wave, so his throat stays where it was and only the pitch moves; 23 ms latency, reported to FL): PITCH (default -5), TONE (a 24 dB high cut from 1.2 kHz, open at 100), MIX; the cave window with its mirror |
 
 The rack's FILTER is Frost EQ's engine (`FrostEQ/src/frost_eq.hpp`), ECHO and REVERB are Frost Reverb's
 (`FrostBoothFX/src/boothfx.hpp`), COMPRESSOR is Frost Compressor's (`FrostCompressor/src/frostcomp.hpp`, its HIT
@@ -71,8 +71,22 @@ Graded on his dry take against the record's hook vocal (the Demucs stem, 10-60 s
 - Drugs hook FILTER 330 Hz-3 kHz -> 200 Hz-4.5 kHz: the old edges were the stem's 5th/95th energy percentiles, not filter
   edges, and thinned him further from the record than no effects at all (grid of 20 settings, `rec/fit.py` in the
   session's scratch).
-- NOT fixed yet: DEEP VOICE still moves the throat with the pitch (a slowed-tape monster, -5 st envelope at -5); it needs a
-  formant-keeping shifter. The intro's 366 Hz-1.24 kHz filter was not re-fitted. Not installed until FL Studio is closed.
+- DEEP VOICE (same day, second pass) keeps his throat: it moved the whole sound down like a slowed tape (the voice's
+  envelope -5.00 st at Pitch -5, exactly the tape control). Now each wave of his voice is cut out on its pulse and laid down
+  at the new spacing. Measured on the sung take and his spoken takes (pYIN on frames sung at 80 Hz and up, the output lined
+  up by its measured delay; control: the dry take shifted 23.0 ms reads 23.0):
+
+  | Pitch -5 | Envelope moved | Pitch within 0.5 st of -5, sung / spoken | Level | Delay |
+  |---|---|---|---|---|
+  | Old (tape) | -5.00 st | 99% / 88% | -0.1 dB | ~3-12 ms, reported 0 |
+  | New | 0.00 st (-12: 0.00) | 99% / 89% (-12: 97% / 87%) | 0.0 dB | 23 ms, reported to FL |
+
+  Tune's detector reads a sung note an octave or a twelfth low about one time in five (a 268 Hz note read as 90 and
+  135 Hz; Tune does not care, the note is still in the key), so Deep measures each wave's own period where it cuts it.
+  ROUGHER in its worst moments, still open: harmonics-to-noise of the loud frames, median / worst tenth, sung take dry
+  10.2 / 4.6, old Deep 9.4 / 3.1, new 9.1 / -0.1; spoken dry 9.1 / 0.1, old 7.3 / -1.6, new 6.4 / -2.3. A 40 ms hold
+  instead of 150 did not change it. Not yet listened to.
+- The intro's 366 Hz-1.24 kHz filter was not re-fitted. Not installed until FL Studio is closed.
 
 ## How the record was measured (tools/, run with tools/py.sh)
 

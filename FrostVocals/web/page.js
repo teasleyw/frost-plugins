@@ -34,7 +34,7 @@ const ABOUT = {   // one short line each (the knobs say the rest)
   2: 'Copies of the voice, spread wide.',
   3: 'Repeats in time with FL.',
   4: 'The room the voice rings in.',
-  5: 'The whole voice moved down, like a slowed-down record.',
+  5: 'The whole voice moved down, still your voice: only the pitch moves, not your throat.',
   6: 'An old phone or a radio: no lows, no highs, a little broken.',
   7: 'Evens the voice out: the loud parts pressed down.',
 };

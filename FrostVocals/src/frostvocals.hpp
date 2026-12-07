@@ -6,7 +6,7 @@
 //   DOUBLE  src/double.hpp              (Frost: Vocal Double)
 //   ECHO    FrostBoothFX boothfx::Echo  (its knob table: FrostBoothFX/au/fx_params.h; time follows FL's tempo)
 //   REVERB  FrostBoothFX boothfx::Reverb
-//   DEEP       src/deep.hpp            (Frost: Deep Voice: Tune's shifter moving the whole voice, no snap)
+//   DEEP       src/deep.hpp            (Frost: Deep Voice: the whole voice moved, wave by wave, his throat kept)
 //   TELEPHONE  FrostEQ/src/eq_params.h (Frost EQ's OLD TELEPHONE and RADIO bands, designed by Frost EQ's own code)
 //   COMPRESSOR FrostCompressor/src/frostcomp.hpp (its HIT for a vocal, its modes, AUTO GAIN; no lookahead, so no delay)
 // Order 0: voice -> TUNE -> DEEP -> COMPRESSOR -> FILTER -> TELEPHONE -> DOUBLE -> ECHO -> REVERB -> output. The
@@ -320,7 +320,7 @@ public:
         for (const auto &x : sp[n].set) set(idNamed(x.slot, x.knob), x.value);
     }
     void setBeat(double seconds) { beat = seconds; }                                // one beat of FL's tempo
-    int latency() const { return on(sTune) ? tune.latency() : 0; }
+    int latency() const { return (on(sTune) ? tune.latency() : 0) + (on(sDeep) ? deep.latency() : 0); }   // DEEP: a wave and a half of look-ahead (2026-12-07)
     double tail() const { return (on(sReverb) ? 0.2 * std::pow(100.0, get(idNamed(sReverb, "Decay")) * 0.01) * 1.25 : 0) + (on(sEcho) ? 4.0 : 0) + 0.5; }
 
     // NOT on the audio thread: builds the reverb's room when its knobs have changed, frees rooms no longer used.

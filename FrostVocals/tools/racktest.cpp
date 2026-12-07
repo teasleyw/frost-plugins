@@ -140,7 +140,7 @@ static int tests() {
       check(std::fabs(hz12 / 110 - 1) < 0.01, "DEEP at -12 sings it an octave down, 110 Hz", f("%.1f Hz", hz12));
       r.set(idNamed(sDeep, "Pitch"), 0); r.reset(); L = s; R = s; run(r, L, R); double hz0 = pitchOf(L, 48000, 72000);
       check(std::fabs(hz0 / 220 - 1) < 0.005, "control: DEEP at 0 leaves it at 220 Hz", f("%.1f Hz", hz0));
-      check(r.latency() == 0, "DEEP adds no delay for FL to line up"); }
+      check(r.latency() == e.latency() && e.latency() > 0 && e.latency() < 0.025 * sr, "DEEP reports its look-ahead to FL (under 25 ms)", f("%d samples", r.latency())); }
     { // TELEPHONE: Frost EQ's phone line takes the lows and the top away, the radio is a different band
       auto bandDb = [&](const std::vector<float> &v, double lo, double hi) { frost::Biquad a, b, c, d; a.highpass(lo, 0.5412, sr); b.highpass(lo, 1.3066, sr); c.lowpass(hi, 0.5412, sr); d.lowpass(hi, 1.3066, sr);
           double e = 0; for (size_t i = 0; i < v.size(); i++) { double y = d.run(c.run(b.run(a.run(v[i])))); if (i > 4800) e += y * y; } return 10 * std::log10(e + 1e-20); };
