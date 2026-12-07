@@ -1,6 +1,6 @@
 // The Bassbreaker 15's LOW structure, small signal, straight from the service manual's parts (BB15-NOTES.md), solved by
 // nodal analysis: input volts -> the LINE OUT's volts. Printed beside his recorded takes (dB, each re its own 1 kHz).
-#include "~/RiderProjects/PedalCircuits/tools/testkit.hpp"
+#include "/Users/plasmalazer/RiderProjects/PedalCircuits/tools/testkit.hpp"
 #include <cstdio>
 #include <map>
 #include <string>

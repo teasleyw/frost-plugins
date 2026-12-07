@@ -112,3 +112,23 @@ Control: `-DSAW_NAIVE_CONTROL` tests a naive ramp in its place, and the first ch
 
     clang++ -std=c++17 -O2 saw_test.cpp -o /tmp/saw_test && /tmp/saw_test
     clang++ -std=c++17 -O2 -DSAW_NAIVE_CONTROL saw_test.cpp -o /tmp/saw_ctl && /tmp/saw_ctl    # must FAIL
+
+## kit/choir.hpp
+
+**choir_test**: the choir voice, numbers only, nothing played. Checks:
+- `reset()` renders exactly as a fresh section.
+- No NaN, and every shape, singer count and pitch from 110 to 1760 Hz stays under 0.9 peak and is heard.
+- A closed gate adds nothing.
+- The swell's 10-90% rise is the shape's `onMs`.
+- `quiet()` reaches -40 dB within 40 ms with no bend sharper than the singing's own (no click).
+- A jump from 220 to 330 Hz glides through the notes between, read by autocorrelation.
+- The Skin vowel (the lead line's) through a sawtooth is within 4 dB rms of the record's envelope (3 dB below 1.5 kHz), and its cliff above 1.6 kHz is over 20 dB.
+- Both Skin vowels are normalised to 0 dB.
+- The dry width reads like the song (kHeld at G#4: L/R correlation 0.15..0.45, side 1-4.5 dB under mid; kMelody at A3: 0.18..0.36, side 1.2-3.5 dB under mid).
+- Skin held, SUNG by a Section (six singers, four seatings, G#4), read as `harms.py` read the record: h1..h5 within 2.5 dB of the record's medians, h6..h8 within 4.5.
+- A sawtooth through Skin held changes level by at most 3 dB from one key to the next, C3..C6.
+- A new note waits `vibDelayMs` for its vibrato again.
+
+21/21 on 2026-12-02. `-DCHOIR_CONTROL` breaks the inputs the way a broken voice would look (no reset, a release cut in one sample, no glide, a width past wall to wall used dry, a gate that never closes, the lead line's vowel sung as the choir's) and 9 go red.
+
+    clang++ -std=c++17 -O2 -arch arm64 choir_test.cpp -o /tmp/choir_test && /tmp/choir_test

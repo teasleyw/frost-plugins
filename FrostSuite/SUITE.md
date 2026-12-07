@@ -127,6 +127,35 @@ rule, the shared kit and the check. It is the first thing to read before making 
    PLAIN, held equal by `scripts/woodshed-strum-check.mjs`). Checks: `PedalCircuits/tools/plain-words-check.sh` (every
    window's drawn words; `CONTROL=1` goes red) and FrostCab `cab_check` ("plain words for every piece and choice").
    A new knob or choice whose name is a spec sheet gets its line here the day it is added.
+   Added 2026-12-02 (by the Frost Strings choir session; the FrostSuite session was not listed): `kit/choir.hpp`, the ONE
+   choir voice (`frost::choir`), measured off Left 4 Dead's "Skin on Our Teeth" (Demucs vocal stems of both games'
+   versions; the readings are in its header and FrostStrings/README.md). `Formants` is one channel of a vowel (5 formant
+   peaks, 2 lifts, a low cut and a 6th-order top cut on `frost::Biquad`; `set` normalises its loudest point to 0 dB;
+   `response(hz)` for tests and drawing); `kVowels` holds `Skin` (the record's vowel, 2.6 dB rms from its envelope over
+   28 bands), `Skin held` (THE CHOIR's vowel: the held G#4 "aah", fitted against what an ensemble of singers reads, not one
+   sawtooth) and four textbook vowels; `Shape` (`kHeld` the choir; `kMelody` the sliding lead line, which is a slide
+   guitar and violin, NOT the choir, kept labelled for whoever makes that sound) is how a section sings; `Section` is up
+   to 8 singers on one pitch through the vowel, dry stereo ADDED to the output, with no allocation: `prepare(sr,
+   singers, seed)`, `process(hz[], gate[], L, R, n)` (a glide on a jump in hz, the gate followed at the shape's own rise
+   and fall), `quiet()` (to -40 dB in about 30 ms, held until the gate closes and opens), `reset()` (renders exactly as
+   fresh), `restart(singers, seed)` (a new note on a prepared section, cheap on the audio thread), `setVowel` /
+   `morph`, and `setVowel(const Formants &)` / `Formants::takeNumbers` (a vowel designed earlier copied in without a
+   click: `set()` measures its loudest point and is too slow for every block). Pitch, pan and gain are worked out every
+   16 samples. Frost Strings' choir row (Skin Choir) SINGS THROUGH `Section`: one per key, a second for its octave-up
+   desk, its knobs turned into the `Shape`; a key stolen while it still sings is copied into a fade slot and `quiet()`ed
+   there (no cut: a burst above 12 kHz 4.3 dB over its neighbours against 8.0 cut); the choir pedal (`PedalCircuits/src/choirlead.hpp`, Frost: Choir Lead) runs ONE `Section` on the note
+   its ear picks as the lead (the newest pluck's top note: the song sings unison, never chords). A second vowel filter or
+   singer stack anywhere is a copy of this one. A Shape has two widths: `width` for a voice that goes through a room after it (Frost Strings), `dryWidth` for
+   `Section`'s dry output (measured so the dry voice reads like the song). The vibrato's delay restarts on every new note.
+   `tests/choir_test.cpp` 21/21 (`-DCHOIR_CONTROL` turns 9 red).
+   Added 2026-12-02 (by the choir pedal session; the FrostSuite session was not listed): `kit/shimmer.hpp`, the ONE
+   shimmer (`frost::Shimmer`): four smearing all-passes, an 8-path Hadamard hall with an rt60, and an octave-up
+   two-head shifter IN the hall's feedback (only 190 Hz-2.7 kHz climbs, soft-limited), `prepare(sr, rt60, climb)`,
+   `run(x, wl, wr)`, `setDecay`, `setClimb`, `clear`, `energy`. Moved out of Frost Chip's MAGIC > SHIMMER
+   (`FrostChip/src/chip.hpp` now includes it): Frost Chip renders byte for byte as before (every factory sound, and every
+   9th at SHIMMER 100 for 6 s, as raw floats; control: a hall 1% longer differs). Frost: Choir Lead runs its choir into
+   it; Frost Strings' Shimmer knob (2026-12-02, every sound, none at its start) runs its section into it beside the room
+   (rt60 4.2, climb 0.3, the hall at 0.30 at full; the choir's "As the record" sets 50%). A second climbing hall anywhere is a copy of this one.
    Their tests: `FrostSuite/tests/` (README.md). Need a shared piece that is not here? Ask the FrostSuite session to
    add it; never write a local one "for now".
 7. **`suite.json` is the register** of every plugin: its folder, engine header, FL name, codes, and which

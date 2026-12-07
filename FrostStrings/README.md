@@ -13,6 +13,145 @@ the body's ten tone bands, a low cut, the width across the room, and the booth r
 path). Three desks per key: the note, the octave up (off until the Octave knob brings it in), and the octave under (no
 cellos in this sound). A stab lets go short and a held note lets go slowly. Up to 16 keys at once.
 
+## The choir: Skin on Our Teeth (2026-12-02)
+
+His ask, relayed by a session, 2026-12-02: *"on the skin of our teeth song there is a choir like sound that plays ...
+another session should give frost chip or frost synth or whatever we have the sound by itself"*. The song is Left 4
+Dead's finale theme. **The choir is the held note**: in the L4D2 version it is sung 27.1-28.6 s and 70.95-72.3 s (about 1.45 s each)
+and has died away by 30.1 and 74.5 s; one note,
+415 Hz, a sung "aah" whose second harmonic is its loudest. It is one row at the bottom of SOUNDS, **Skin Choir**
+("Left 4 Dead's held choir"). Play **key 68 for the record's note: G#5 in FL's piano roll** (FL names every key an
+octave higher, and since 2026-12-02 this plugin's keyboard does too; concert naming calls it G#4). The key is the pitch
+you hear.
+
+**The sliding line is not the choir.** The line A3 C4 C#4 D4 D#4 E4 with slides (L4D1 11.5-27.6 s, L4D2 33.3-46 s) is
+the lead: he said the L4D2 version "has a slide guitar" and L4D1 does it "with violin". The 6-stem Demucs split agrees
+where it was read (L4D2 33-46 s: vocals -42.7 dB against guitar -19.9; L4D1 11.5-15 s: vocals -52.9 against other
+-13.9). After 15.5 s the L4D1 violin spills into the vocals stem (15.5-20 s vocals -30.8 against guitar -28.9; 20-27.2 s
+vocals -22.9 against -26.2), so there the split alone does not settle it; his words do. An earlier build of today had a "Skin Choir Melody" row
+singing it; it is gone, with the slide (`glideMs`) it needed.
+
+**One voice, the suite's.** Each key on a choir row is sung by `frost::choir::Section` from
+`FrostSuite/kit/choir.hpp` (SUITE.md rule 6), the same code the choir pedal sings with; its octave-up desk by a second
+Section. This engine's players are not used there: the knobs become the Section's `Shape` (`Engine::choirShape`), and
+this engine's low-pass, room and volume come after it. Canned Heat renders byte for byte as before the choir, apart
+from its trim, 2.5 dB down (2026-12-02: `tools/render --row trimDb=-22` against `attic/2026-12-02-before-choir/tools/render`,
+`cmp` identical; at its new -24.5 it differs, the control).
+
+What the knobs mean on a choir row (the window says it in a choir's words):
+- **Section** counts singers: 1 at 0, **6** at its start, 8 at the top.
+- **Breath** (Bow on strings): the air under the voice.
+- **Vowel** (Body on strings): 0 "oo", **1 the record's "aah"**, 2 "ee". 33 steps designed when the sound is chosen,
+  never on the audio thread, copied into every Section without a click.
+- **Width**: 0 one point, 1 the row's own (1.45), 2 wall to wall (2.0). It stops there: past 2.0 the sides go out of
+  phase (4.0 read L/R -0.47) and a mono speaker would lose the choir.
+- **Release** reads 330 ms on the choir: refit 2026-12-02 to the record's first 0.25 s after the note (`letgo.py`, below).
+- STARTING POINTS on a choir row: As the record, Far off, Ooh, Eeh, Three voices, Dry up close. Each sets Shimmer to 50%
+  (his pick: "As the record" turns the shimmer on), Far off to 80%, Dry up close to none.
+
+**The Shimmer knob** (2026-12-02, his yes, then his picks): the suite's ONE shimmer, `FrostSuite/kit/shimmer.hpp` (the
+hall Frost Chip's MAGIC and the Choir Lead pedal use), beside the room, fed the section. It sits under Room and starts at
+**none**; on the choir, **"As the record" sets it to 50%** (his pick, after being told the vocals stem argues against
+it). It is on every sound, Canned Heat too (no Canned Heat starting point turns it on). At full it is the hall at 0.30 of
+the section; its tail is the kit's 4.2 s, Frost Chip's length (his pick: the pedal starts at 2.5 s, and at 2.5 s the
+hall died under this plugin's room). The level glides over about 20 ms, so turning it never steps the tail.
+- Against the record's vocals stem (`letgo.py ... -- --set shimmer=X`, four seatings): 0 reads 7.0-7.9 dB from the
+  record's tail, 50% 8.0-10.3. The stem argues for little or none; a separated vocal tends to leave a wash in the other
+  stems, and the full mix after the note is too busy to read it, so his ear decides (demos 4 and 5).
+- After a held note, 50% lifts the tail 1-4 dB over none, full 3-7 dB (demo phrase, 0.5-2 s after its last note).
+- The octave climb is there and quiet: a 0.3 s 415 Hz burst into the hall leaves its octave 16-23 dB under the note in
+  the tail (0.5-3 s); with the climb off, 96 dB under (the control).
+
+The window: the stage says THE CHOIR and draws singers (filled seats with a mouth, no bows); circles are the note,
+squares the octave up, told apart by shape. The groups read SINGERS, THE VOICE, VOWEL, ROOM AND OUT.
+
+### The readings, the record against the plugin
+
+Offline, on Demucs stems and the library's lead stem, the same tool reading the record and the render. Tools in
+`tools/choir/`, nothing plays aloud.
+
+| | Record | Plugin (key 68, four seatings) |
+|---|---|---|
+| Swell, -40 to -3 dB (gradeheld) | 0.40 s (6-stem, 71 s); 0.56 s (library stem, 27 s) | 0.56-0.61 s on three seatings; the fourth reads 2.33 s because its loudest beat comes at 2.3 s |
+| First 0.25-1.75 s after the note, G#5 and G#6 bands (letgo.py) | the two held notes averaged | 7.0-7.9 dB rms from it with Shimmer none, 8.0-10.3 at 50% ("As the record"); the 955 ms let-go: 10.5-11.0 |
+| Fall to -40 dB | 1.82 s (27 s), 1.73 s (71 s) | 1.72-2.43 s over four seatings (the 955 ms let-go: 1.75-2.59) |
+| L/R correlation, held | +0.06 (27 s), +0.54 (71 s) | +0.31 to +0.51 (row width 1.45, with its room) |
+| Spread round h2-h4 | 8.8-10.2 cents | 7.5-10.8 cents |
+| h1..h8 against h2 (harms.py, medians) | -13.5 0 -11.5 -19 -28 -23 -27.5 -22 | -14.0 0 -10.6 -19.2 -27.6 -24.9 -25.0 -25.4 |
+| h9, h10 | -44.5, -31.5 | -36.8, -36.5 |
+
+- **The vowel** ("Skin held", `fitheld2.py`) is fitted to the record's h1..h10 and top bands, less what an ensemble's
+  spread takes off each harmonic on the same instrument (`ensbias.py`: six singers read 2.7 dB under one sawtooth at h4,
+  5.8 at h9-h10). Fitted to one sawtooth instead, the first fit sang 3.5-6.5 dB dull at h4-h8. Now h1..h5 are within
+  0.9 dB and h6..h8 within 3.4.
+- **Unison, not chords.** The held notes score 0.98-1.00 on `unison.py`; a three-note chord control scores 0.78.
+- **Keys.** One key at a time, key 48 to 84 at velocity 100: the worst step between neighbours is 3.1-3.2 dB on the
+  18:14 build (later builds change a stolen key, the let-go, and the trim, every key alike, so the steps between keys stand), depending on the window read (0.8-2.0 s: key 80 to 81; 1.2-2.5 s: key 77 to 78). The keys rise 12.8 dB from key 48 to key 79, where the note itself meets the "aah"'s first formant
+  (about 785 Hz): key 79 is 6 dB louder than the record's key 68.
+- **Level.** Trim -10 dB (it was -9: with Shimmer at full the hardest chord went over). Keys 60 64 ... 88 at velocity
+  127 held 4 s, ten seatings, at the start, Shimmer full, Room 2 with Shimmer full: worst -0.14 dBFS at 44.1, 48 and
+  96 kHz (`tools/stringstest`'s check holds it at 48 kHz).
+- **Cost.** A six-key chord 4.1% of one core; sixteen keys with full desks and the octave 9.1%.
+
+- **A stolen key fades, it is not cut.** A choir key let go keeps singing its fall for about 1.8 s, so a chord change
+  can run out of the 16 keys and steal one still sounding. The stolen key's singers are handed to one of four fade
+  slots that bring them down over a few milliseconds while the new key starts (a strings row cuts as before). Measured
+  on the reviewer's eight-chord run (Release at 3, so keys still ring when they are taken): the worst burst above 12 kHz
+  is 4.3 dB over its neighbours, against 9.2 dB cut, and 3.7 on the strings row.
+
+Checks: `tools/stringstest --sound skin-choir` (23 ok: a let-go check, 0.25-0.5 s after a held key 68 at least 15 dB
+down, as the record, reads 15.5 (the record about 27; its control, the old 955 ms, 8.9); the hardest chord under full
+scale on ten seatings in four states; its die-away check waits for the row's own let-go and its room's
+tail and has a control, a chord still held; a steal-click check runs eight chords 0.95 s apart with a long release; the
+Shimmer knob leaves a tail, is silenced by reset() and keeps eight loud keys under full scale; two let-go checks written
+for strings' quick release say why they are skipped; `tools/stringstest` on the strings row: 24 ok), `FrostSuite/tests/choir_test.cpp` (21 ok, 9 red with `-DCHOIR_CONTROL`), `tools/hosttest` (32 ok, the 14 knobs
+dragged where the window draws them, the choir row's singing seats and its own starting points included).
+
+Tools (`tools/choir/`, run with `uv run -q --python 3.11 --with 'numpy<2' --with soundfile --with scipy python -I`):
+- `gradeheld.py WAV t0 t1 [f0]`: one held note, record or render: swell, fall, harmonics, spread, L/R. 44.1 kHz only.
+- `harms.py WAV f0 t0:t1 ...`: h1..h10 against h2, the instrument the record's medians were read with.
+- `fitheld.py`: the vowel against one sawtooth; `ensbias.py "renders/*.wav" <vowel>`: the ensemble's bias, saved as
+  `ensbias.npy`; `fitheld2.py`: the fit with it (run them in one folder).
+- `choirmeasure.py`, `stemwin.py`, `unison.py`, `f0line.py`, `bandlevel.py`, `peaks.py`, `lv.py`: the other readings.
+- `make_ab.py OUT PLUGIN FULLSONG LEADSTEM`: the A-B file below. `ready.py`: a render made ready for the library.
+- `letgo.py SCRATCH LEADSTEM [offMs ...]`: the let-go against the record's tail (G#5 and G#6 bands after the note, four
+  seatings, and gradeheld's fall); anything after `--` goes to `tools/render`, so `-- --set shimmer=0.5` tries a knob.
+- `fitvowel.py`, `notecheck.py`, `melody.csv` and the two `record-envelope-*.txt`: the sliding lead line's readings,
+  kept for whoever makes THAT sound (kit/choir.hpp keeps its vowel "Skin" and `kMelody`, labelled as the lead).
+
+**Demos** in his library, **Packs > Samples > 5 Vocals > Choir > Skin Choir - Frost Strings (L4D Skin On Our Teeth)**:
+1. the held note, key 68 (G#5 in FL), held 1.45 s as the record sings it, then let go (`demo-held.csv`);
+2. a held G#m chord, keys 56 59 63 68 (G#4 B4 D#5 G#5 in FL), to play with (the record never sings a chord);
+3. **the record, then Frost Strings (A-B)**: the full song at 70.7 s, the lead stem at 70.7 s, the lead stem at 26.9 s,
+   then the plugin on the same note, 1 s apart, each part at the same rms;
+4. a phrase in G# minor, keys 68 71 73 75 71 68 (G#5 B5 C#6 D#6 B5 G#5 in FL), to play with (`demo-phrase.csv`);
+5. the same phrase with **Shimmer at full** (demos 1-4 are "As the record", Shimmer 50%).
+
+Each is 24-bit 48 kHz, peaks -1.00 dBFS, no clipped samples, rendered from the 20:12 build (the 20:25 install changed only the window, not the sound).
+
+### Open for the choir
+
+1. **Nobody has listened to it.** Every claim above is a measurement; the A-B file (demo 3) is there for his ears.
+2. **"As the record" sets Shimmer 50%, his pick; the vocals stem reads it 1-2 dB further from the record than none**
+   (above). Whether the record's wash is in the voice or the mix is for his ear: demo 4 is 50%, demo 5 full.
+3. **The held note's vibrato is not graded.** The record sways 5.6 Hz ±8 cents (27 s), 3.5 Hz ±7 (71 s); a sway reading
+   on the plugin swings 2-9 Hz between seatings at one setting, so it cannot tell the shapes apart.
+4. **The first moment after the note is still softer than the record's.** The record drops about 20 dB in its first
+   0.25 s (28.5 to 28.75 s, 72.05 to 72.3 s). Read in the G#5 band against the note's peak, four seatings, with the
+   let-go refit to 330 ms: the first 0.25 s after the note -6 to -10 dB (record -16; the old 955 ms -3 to -5), the next
+   0.25 s -17 to -23 (record -27; old -8 to -13). A 250 ms let-go scores almost the same (6.7-7.6 against 7.0-7.9), so
+   what is left is the Section's own gate smoothing, in the shared kit; not changed here.
+5. **Low keys lead with a higher partial, as a sung "aah" does.** The vowel's first formant sits near 785 Hz, so on keys
+   55-57 the strongest partial is h4 and on keys 59-61 h3 (by 5-10 dB); from key 64 up it is h2. Ears hear the key's
+   pitch from the whole series. A pitch reader that takes the loudest partial hears a fifth on keys 59-61 (the choir
+   pedal session's finding, measured again here). The record only sings key 68, so nothing below it is graded.
+6. **h9 reads 7.7 dB over the record, h10 5 dB under**: a five-peak vowel with broad peaks (kept broad so the keys stay
+   even) cannot follow both.
+7. **Canned Heat is 2.5 dB quieter (trim -24.5, his pick, 2026-12-02)**, so his Canned Heat FL project plays 2.5 dB
+   down. Keys 60 64 ... 88 at velocity 127 held 4 s, ten seatings, at the start, Shimmer full, Room 2 with Shimmer full
+   and Slow and wide: worst -0.42 dBFS at 44.1, 48 and 96 kHz (at -23 the worst was +0.83 at 48 kHz; a first 1 dB trim
+   was read on a 2 s hold at 44.1 kHz and missed it).
+
 ## Open (2026-11-25 16:55)
 
 1. **Nobody has listened to it.** Every claim below is read from files. The listening file plays without FL:
@@ -168,7 +307,7 @@ guess.
 | Tone bands | `{0, 0, 7.2, 1.7, -1.3, 4.7, 10.0, 2.0, -6.5, -1.7}` dB at 200 Hz ... 12.5 kHz | `tools/fit.py --bands` | see "How close it is" |
 | Width | the render's sides -9.7 dB against their sum; the record's -11.2 / -9.8 / -7.1 (Open 7), all on the "other" stem | `tools/bow.py wide` | Width 0 reads -21.7 |
 | Room | 0.25: 0.5 s after the chord cuts, the render is 33 dB down; the record, after its cut at 161.9 s, 39 dB | `tools/bow.py off` | Room 2 is only 27 dB down |
-| Level | trim -22 dB: eight keys at full velocity peak under full scale (at -20 they peaked at 1.09) | `tools/stringstest` | |
+| Level | trim -24.5 dB since 2026-12-02 (was -22): keys 60-88 at full velocity, ten seatings held 4 s, every state up to Room 2 with Shimmer full, peak under full scale at 44.1/48/96 kHz | `tools/stringstest` | |
 
 ### Let-go
 
@@ -229,14 +368,18 @@ are five-seating averages; "How close it is" gives seating 0, the plugin's own.
 
 ## The sound's knobs
 
-13 knobs, in the window's groups.
+14 knobs, in the window's groups.
 - **PLAYERS:** Section (one player a desk ... the sound's own ... full desks of 8), Spread, Vibrato, and Octave (the desk
   an octave up: -36 dB is none, 0 dB is as loud as the note).
 - **THE BOW:** Attack, Release (it scales both let-go times; the window shows the held one), Bow (its noise), Bright.
-- **BODY, ROOM AND OUT:** Body, Width (over 1 the sides are lifted too), Room, Tune, Volume.
+- **BODY, ROOM AND OUT:** Body, Width (over 1 the sides are lifted too), Room, Tune, Shimmer (none on a strings row's
+  starts; the suite's shimmer beside the room, see "The Shimmer knob"), Volume. Clicking a DIFFERENT sound's card lands on that
+  sound's own "As the record" (Skin Choir: Shimmer 50%, the plate lit); clicking the card already chosen keeps the knobs.
 
-The mod wheel adds vibrato. Starting points: As the record, Stabs, Slow and wide, One violin, String machine (the octave
-desk in at -6 dB), Dry, up close.
+The mod wheel adds vibrato. Starting points: As the record, Stabs, Slow and wide, One violin, String
+machine (the octave desk in at -6 dB), Dry, up close.
+
+The keyboard names each C the way FL's piano roll does (2026-12-02, his pick): key 60 is C5, an octave over concert C4.
 
 The window's section picture draws one seat a player of the loudest key (the knobs say how many seats); a seat is filled,
 with its bow across it, only while the engine has that player sounding (`FsLook.desk`). Turning Octave up during a held
@@ -270,15 +413,23 @@ twice (the overlap sweep would count that as words on words). White keys are a n
 au/build.sh                     # build, sign, install (it refuses while FL has Frost Strings open)
 NOINSTALL=1 au/build.sh         # build only
 clang++ -std=c++17 -O2 -arch arm64 -framework Accelerate tools/stringstest.cpp -o tools/stringstest && tools/stringstest
-                                # the engine: 18 ok. Failing controls, built from the same file with
-                                #   -DFS_LETGO_CONTROL (1 fails: the stab), -DFS_STALE_RESET_CONTROL (2 fail) and
-                                #   -DFS_SNAP_CONTROL (3 fail: the click and knob checks)
+tools/stringstest --sound skin-choir   # the same checks on the choir row (23 ok; two strings-only let-go checks skipped, saying why)
+                                # the strings row: 24 ok. Failing controls, built from the same file, red on:
+                                #   -DFS_STALE_RESET_CONTROL  both rows, 3 each (the Shimmer's reset too)
+                                #   -DFS_SNAP_CONTROL         both rows (strings 4, choir 3: the click and knob checks)
+                                #   -DFS_LETGO_CONTROL        strings only, 1 (the stab; the choir has no stab)
+                                #   -DFS_STEAL_CONTROL        choir only, 1 (a stolen key cut, not faded: 9.2 dB against 4.3)
+                                #   -DFS_SHIMMER_CONTROL      both rows, 2 (the Shimmer knob turns, nothing is heard)
+                                #   -DFS_CHOIR_LETGO_CONTROL  choir only, 1 (kHeld's own 955 ms let-go: 8.9 dB down, not 15)
 clang++ -std=c++17 -fobjc-arc -arch arm64 tools/hosttest.mm -framework AudioToolbox -framework AudioUnit -framework AppKit \
   -framework CoreAudio -framework QuartzCore -framework Accelerate -o tools/hosttest   # rebuild after ANY engine change
-tools/hosttest au/build/FrostStrings.component renders/window   # the plugin in a host, and its window: 27 ok
+tools/hosttest au/build/FrostStrings.component renders/window   # the plugin in a host, and its window: 32 ok (2026-12-02:
+                                # the choir row sung, every seat inside the well; its own starting points)
                                 # (its knob, card and starting-point clicks use its own copy of the window's layout)
 EXTRA=-DFS_TEXT_CONTROL OUT=/tmp/x/FrostStrings.component NOINSTALL=1 au/build.sh && tools/hosttest /tmp/x/FrostStrings.component /tmp/x/shots
                                 # failing control: "no word is printed on top of another" FAILS (1 pair)
+EXTRA=-DFS_CARD_START_CONTROL OUT=/tmp/z/FrostStrings.component NOINSTALL=1 au/build.sh && tools/hosttest /tmp/z/FrostStrings.component /tmp/z/shots
+                                # failing control: a card click that keeps the old knobs; the two "lands on its As the record" checks FAIL (30 ok, 2 failed)
 EXTRA=-DFS_CRACK_CONTROL OUT=/tmp/y/FrostStrings.component NOINSTALL=1 au/build.sh && tools/hosttest /tmp/y/FrostStrings.component /tmp/y/shots
                                 # failing control: the cracks told nothing to keep clear, "no crack ... runs through" FAILS
 tools/hosttest <bundle> <dir> --fresh-state reference/fresh-state.plist   # a fresh instance's state, for the FL project

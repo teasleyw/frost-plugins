@@ -61,6 +61,7 @@ inline constexpr PlainUnit kPlainUnits[] = {
     {"Mic distance (cm)", " in", 1 / 2.54, 0, -1},   // -1: one place under 10 in, none from 10 up
     {"Mic spread (deg)", "°", 1, 0, 0},
     {"Temperature C", " °F", 1.8, 32, 0},
+    {"Voices", " singers", 1, 0, 0},                   // Choir Lead: the singers the choir has (a whole number)
 };
 
 // the plain word for `name` (matched whole, ignoring case, so an UPPERCASED label maps too), written into out;

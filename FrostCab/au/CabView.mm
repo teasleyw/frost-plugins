@@ -259,11 +259,22 @@ static void drawImage(CGContextRef c, CGImageRef img, NSRect r) {   // into a fl
 - (int)seat { int a = [self cabArt]; return a < 0 ? kSeatCount - 1 : a; }
 - (NSString *)valueText:(const frostcab::ParamDesc &)d {
     float v = _val[d.id];
+    // Guitar 808's words, from its own header: Wet as its window says it, and what Length and Slide time (doublings of the
+    // chosen 808's own) come to
+    if (d.owner >= 0 && d.owner < frostcab::kBoardCount && &frostcab::kBoard[d.owner].info == &guitar808::kInfo) {
+        const int sound = (int)std::lround(_val[frostcab::slotBase(frostcab::kBoard[d.owner].slot) + 1 + guitar808::kSound]);
+        if (d.index == guitar808::kLength) return @(guitar808::lengthText(guitar808::lengthSeconds(sound, v)).c_str());
+        if (d.index == guitar808::kSlideTime) return @(guitar808::slideText(guitar808::slideMs(sound, v)).c_str());
+        if (d.index == guitar808::kWet) return @(guitar808::wetText(v).c_str());   // "808 ONLY", as its own window says
+        if (d.index == guitar808::kGate) return [NSString stringWithFormat:@"%.0f dB", v];   // "-68 dB", as its own window says
+    }
     switch (d.p.unit) {
         case frost::Unit::Indexed: { int i = (int)std::lround(v - d.p.min); return d.p.choices ? plainName(d.p.choices[i]) : [NSString stringWithFormat:@"%d", i]; }
         case frost::Unit::Switch: return v >= 0.5f ? @"ON" : @"OFF";
         case frost::Unit::Percent: return [NSString stringWithFormat:@"%.0f%%", v];
         case frost::Unit::Decibels: return [NSString stringWithFormat:@"%+.1f dB", v];
+        case frost::Unit::Milliseconds: return [NSString stringWithFormat:@"%.0f ms", v];   // a time says its unit, as the pedals' own windows do
+        case frost::Unit::Seconds: return [NSString stringWithFormat:@"%.1f s", v];
         default: { char t[32]; if (frost::plainValue(d.p.name, v, t, sizeof t)) return @(t); }   // inches, °F (kPlainUnits)
             return std::fabs(v) >= 100 ? [NSString stringWithFormat:@"%.0f", v] : [NSString stringWithFormat:@"%.1f", v];
     }
@@ -384,8 +395,11 @@ static void brackets(CGContextRef c, NSRect r) {
         return;
     }
     CGFloat t = (_val[d.id] - d.p.min) / std::max(1e-6f, d.p.max - d.p.min);
-    CGFloat a0 = M_PI * 0.75, a1 = M_PI * 2.25, a = a0 + t * (a1 - a0), rad = kKnobD / 2;
-    NSRect kr = NSMakeRect(cx - rad, kKnobY - rad, kKnobD, kKnobD);
+    // a squeezed cell (a pedal with more controls than the strip has room for: Choir Lead's twelve) draws a smaller knob, so
+    // its travel ring (knob + 2 x 5 + the 4 pt line) stays inside its own cell and never runs into the next one's
+    const CGFloat kd = std::clamp<CGFloat>(cell.size.width - 18, 28, kKnobD);
+    CGFloat a0 = M_PI * 0.75, a1 = M_PI * 2.25, a = a0 + t * (a1 - a0), rad = kd / 2;
+    NSRect kr = NSMakeRect(cx - rad, kKnobY - rad, kd, kd);
     CGContextSetRGBFillColor(c, 0, 0, 0, 0.5); CGContextFillEllipseInRect(c, NSOffsetRect(kr, 1.5, 2.5));
     CGContextSetRGBFillColor(c, 0.13, 0.12, 0.12, 1); CGContextFillEllipseInRect(c, kr);
     CGContextSetRGBStrokeColor(c, 0, 0, 0, 0.8); CGContextSetLineWidth(c, 1.5); CGContextStrokeEllipseInRect(c, kr);
@@ -465,11 +479,26 @@ static void brackets(CGContextRef c, NSRect r) {
     std::vector<int> on;
     for (int b = 0; b < frostcab::kBoardCount; b++) if ([self placed:b]) on.push_back(b);
     int spots = (int)on.size() + ((int)on.size() < frostcab::kBoardCount ? 1 : 0);
-    CGFloat slot = std::min<CGFloat>(122, (kW - 30) / std::max(spots, 1));
+    // each pedal gets a spot as wide as its own picture (a Blue Box + Phase 90 is twice a Micro Amp), never under 70 pt so
+    // its name fits, and the whole row shrinks by ONE scale when it is too wide: with an equal spot each, the wide ones
+    // ran into their neighbours (2026-12-02, fifteen on the floor: Blue Box over Octavia and Fuzz Face)
+    auto artOf = [&](int b) { for (int k = 0; k < kPedalArtCount; k++) if (!strcmp(kPedalArtCode[k], frostcab::kBoard[b].info.subtype)) return k; return -1; };
+    auto natural = [&](int i) -> CGFloat { if (i >= (int)on.size()) return 72; int a = artOf(on[i]); return a >= 0 ? kPedalHit[a][2] - kPedalHit[a][0] : 72; };
+    const CGFloat room = kW - 30, kGap = 8, kMinSpot = 70;
+    CGFloat sc = 1, total = 0;
+    for (int pass = 0; pass < 60; pass++) {
+        total = 0; for (int i = 0; i < spots; i++) total += std::max(kMinSpot, natural(i) * sc + kGap);
+        if (total <= room) break; sc *= 0.98;
+    }
+    const CGFloat pad = spots > 0 ? std::clamp<CGFloat>((room - total) / spots, 0, 40) : 0;   // air between them when there is room
+    total += pad * spots;
     std::vector<NSRect> pedalHit(frostcab::kBoardCount, NSZeroRect);
+    CGFloat left = kW / 2 - total / 2;
     for (int i = 0; i < spots; i++) {
-        CGFloat cx = kW / 2 + (i - (spots - 1) / 2.0) * slot;
+        const CGFloat slot = std::max(kMinSpot, natural(i) * sc + kGap) + pad;
+        CGFloat cx = left + slot / 2; left += slot;
         NSRect labelR = NSMakeRect(cx - slot / 2 + 3, kPedalY + 6, slot - 6, 44);
+        auto scaled = [&](NSRect r) { return NSMakeRect(cx + (r.origin.x - cx) * sc, kPedalY + (r.origin.y - kPedalY) * sc, r.size.width * sc, r.size.height * sc); };
         if (i < (int)on.size()) {
             int b = on[i];
             const char *code = frostcab::kBoard[b].info.subtype;
@@ -477,8 +506,8 @@ static void brackets(CGContextRef c, NSRect r) {
             for (int k = 0; k < kPedalArtCount; k++) if (!strcmp(kPedalArtCode[k], code)) art = k;
             CGFloat dx = cx - kPedalAnchor[0], dy = kPedalY - kPedalAnchor[1];
             if (art >= 0) {
-                drawImage(c, [self image:[NSString stringWithFormat:@"pedal-%s", code]], NSOffsetRect(rectOf(kPedalCrop[art]), dx, dy));
-                pedalHit[b] = NSOffsetRect(rectOf(kPedalHit[art]), dx, dy);
+                drawImage(c, [self image:[NSString stringWithFormat:@"pedal-%s", code]], scaled(NSOffsetRect(rectOf(kPedalCrop[art]), dx, dy)));
+                pedalHit[b] = scaled(NSOffsetRect(rectOf(kPedalHit[art]), dx, dy));
             } else {
                 pedalHit[b] = NSMakeRect(cx - 36, kPedalY - 60, 72, 60);
             }
@@ -500,7 +529,12 @@ static void brackets(CGContextRef c, NSRect r) {
 
     // ---- the chosen piece's brackets
     NSRect selR = _sel == kPieceHead ? headPlace : _sel == kPieceCab ? cabPlace : [self pedalChosen] ? pedalHit[_sel] : NSZeroRect;
-    if (!NSIsEmptyRect(selR)) brackets(c, NSInsetRect(selR, -7, -7));
+    if (!NSIsEmptyRect(selR)) {
+        NSRect br = NSInsetRect(selR, -7, -7);
+        // a pedal's name sits just under it (kPedalY + 6): its brackets stop above the name, never through its letters
+        if ([self pedalChosen]) br.size.height = std::min(NSMaxY(br), kPedalY + 2) - br.origin.y;
+        brackets(c, br);
+    }
 
     // ---- the top bar: the name, the output lamp, the presets, the themes
     {

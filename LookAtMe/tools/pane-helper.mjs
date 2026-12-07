@@ -1,6 +1,6 @@
 // Tiny local helper for the browser pane: /recv?name=X#<dataURL> saves the picture to concept/ai/X.
 import http from 'node:http'; import fs from 'node:fs';
-const OUT = '~/RiderProjects/LookAtMe/concept/ai/';
+const OUT = '/Users/plasmalazer/RiderProjects/LookAtMe/concept/ai/';
 http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x');
   if (u.pathname === '/recv') {

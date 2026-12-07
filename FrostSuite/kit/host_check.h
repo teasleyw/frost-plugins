@@ -40,10 +40,12 @@ inline NSBitmapImageRep *snapshot(NSView *v, CGFloat scale = 2) {
 inline bool writePNG(NSBitmapImageRep *rep, NSString *path) {
     return [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:path atomically:YES];
 }
-// a photograph of a view at 2x, as a PNG
-inline void shot(NSView *v, NSString *path) {
-    writePNG(snapshot(v, 2), path);
-    printf("      wrote %s\n", path.UTF8String);
+// a photograph of a view at 2x, as a PNG (its folder made if missing); says whether it was written, and returns it
+inline bool shot(NSView *v, NSString *path) {
+    [[NSFileManager defaultManager] createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+    const bool ok = writePNG(snapshot(v, 2), path);
+    printf(ok ? "      wrote %s\n" : "      COULD NOT WRITE %s\n", path.UTF8String);
+    return ok;
 }
 // `r` of the view drawn the way AppKit caches it for the screen: the view's own rep, in the window's colour space and
 // backing scale (snapshot() is device RGB at a scale you pick). For comparing two moments of a view, or laying a

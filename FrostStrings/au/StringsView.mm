@@ -41,25 +41,26 @@ constexpr CGFloat kGroupsTop = 188, kGroupsTall = 252, kGroupGap = 10, kGroupPad
 const CGRect kKeysSlab = {{kM, 452}, {kW - 2 * kM, 128}};
 const CGRect kKeys = {{kM + 12, 462}, {kW - 2 * kM - 24, 108}};
 // the knobs' three slabs, left to right: PLAYERS and THE BOW one column of four, BODY, ROOM AND OUT two columns
-struct Group { const char *title; int n, cols; CGFloat rowStep; int knob[5]; };
+struct Group { const char *title; int n, cols; CGFloat rowStep; int knob[6]; };
 const Group kGroups[3] = {
     {"PLAYERS", 4, 1, 50, {kFsSection, kFsSpread, kFsVibrato, kFsOctave}},
     {"THE BOW", 4, 1, 50, {kFsAttack, kFsRelease, kFsBow, kFsBright}},
-    {"BODY, ROOM AND OUT", 5, 2, 50, {kFsBody, kFsWidth, kFsRoom, kFsTune, kFsVolume}},   // (on the same row lines as the slabs beside it; Volume under Room on the last line, as in the concept)
+    {"BODY, ROOM AND OUT", 6, 2, 50, {kFsBody, kFsWidth, kFsRoom, kFsTune, kFsShimmer, kFsVolume}},   // (on the same row lines as the slabs beside it; Shimmer under Room, Volume under it on the last line)
 };
 inline CGRect groupRect(int g) {
     CGFloat x = kRightX; for (int i = 0; i < g; i++) x += 2 * kGroupPad + kGroups[i].cols * kColW + (kGroups[i].cols - 1) * kColGap + kGroupGap;
     return CGRectMake(x, kGroupsTop, 2 * kGroupPad + kGroups[g].cols * kColW + (kGroups[g].cols - 1) * kColGap, kGroupsTall);
 }
 inline CGFloat colX(int g, int i) { return groupRect(g).origin.x + kGroupPad + (i % kGroups[g].cols) * (kColW + kColGap); }
-// every slab's rows on the same lines, 50 apart; OUT's Volume under Room on the fourth, the third left empty
+// every slab's rows on the same lines, 50 apart; OUT's Shimmer under Room on the third, Volume under it on the fourth
 inline CGPoint knobCentre(int g, int i) {
-    return CGPointMake(colX(g, i) + 6 + kKnobR, kGroupsTop + 61 + (g == 2 && i == 4 ? 3 : i / kGroups[g].cols) * kGroups[g].rowStep);
+    const int row = g == 2 && i >= 4 ? i - 2 : i / kGroups[g].cols, col = g == 2 && i >= 4 ? 0 : i % kGroups[g].cols;
+    return CGPointMake(colX(g, col) + 6 + kKnobR, kGroupsTop + 61 + row * kGroups[g].rowStep);
 }
 constexpr CGFloat kWordsIn = 6 + 2 * kKnobR + 8, kWordsWide = kColW - kWordsIn - 2;   // a knob's name and reading, right of it
 inline CGRect readingBox(CGPoint c, bool twoLines) { return CGRectMake(c.x - kKnobR - 6 + kWordsIn, c.y + 1, kWordsWide, twoLines ? 35 : 19); }
-constexpr CGFloat kCardTall = 52, kRowTall = 36;
-inline CGRect soundCard(int i) { return CGRectMake(kLeft.origin.x + 10, kLeft.origin.y + 42 + i * kCardTall, kLeft.size.width - 20, kCardTall - 8); }
+constexpr CGFloat kCardTall = kFsCardTall, kRowTall = kFsRowTall;   // (au/fs_params.h: the host test reads the same)
+inline CGRect soundCard(int i) { return CGRectMake(kLeft.origin.x + 10, kLeft.origin.y + 42 + i * kCardTall, kLeft.size.width - 20, kCardTall - 4); }
 inline CGFloat startsY() { return kLeft.origin.y + 42 + fstr::kNumSounds * kCardTall + 26; }
 inline CGRect startRow(int i) { return CGRectMake(kLeft.origin.x + 10, startsY() + i * kRowTall, kLeft.size.width - 20, kRowTall - 4); }
 // colours: lightness carries every state (no cream, no brown: they read to him as yellow)
@@ -82,7 +83,8 @@ inline int keyUnder(CGPoint p) {
 }
 // the number beside a knob, on this sound
 inline NSString *reading(int p, float v, const fstr::Sound &s) {
-    if (p == kFsSection) { const int n = fstr::playersOf(s.players, v); return n == 1 ? @"1 player" : [NSString stringWithFormat:@"%d players", n]; }
+    if (p == kFsSection) { const int n = fstr::playersOf(s.players, v); const bool sing = s.vowel >= 0;
+        return n == 1 ? (sing ? @"1 singer" : @"1 player") : [NSString stringWithFormat:sing ? @"%d singers" : @"%d players", n]; }
     if (p == kFsSpread) return [NSString stringWithFormat:@"%.0f cents", s.spreadCents * v];
     if (p == kFsVibrato) return v < 0.01f ? @"none" : [NSString stringWithFormat:@"%.0f cents", s.vibCents * v];
     if (p == kFsOctave) return v <= fstr::kOctaveOff + 0.5f ? @"none" : v >= -0.5f ? @"full" : [NSString stringWithFormat:@"%.0f dB", v];
@@ -91,6 +93,13 @@ inline NSString *reading(int p, float v, const fstr::Sound &s) {
     if (p == kFsBright) return [NSString stringWithFormat:@"%.1f kHz", fstr::toneHz(s, v, 1, fstr::kTrackKey) / 1000];
     if (p == kFsTune) return std::fabs(v) < 0.5f ? @"in tune" : [NSString stringWithFormat:@"%+.0f cents", v];
     if (p == kFsVolume) return [NSString stringWithFormat:@"%+.0f dB", v];
+    if (p == kFsShimmer) return v < 0.005f ? @"none" : [NSString stringWithFormat:@"%.0f%%", 100 * v];
+    if (p == kFsBody && s.vowel >= 0) {   // a choir's Vowel: "oo" ... the record's "aah" ... "ee" (the engine's steps)
+        if (std::fabs(v - 1) < 0.04f) return @"aah";
+        if (v < 0.04f) return @"oo";
+        if (v > 1.96f) return @"ee";
+        return v < 1 ? @"oo to aah" : @"aah to ee";
+    }
     return [NSString stringWithFormat:@"%.0f%%", v * 100];
 }
 // words cut into bare stone: dark, with a light lip under them (a shadow, never a second copy of the words, which the
@@ -198,6 +207,7 @@ inline long crackInkInWords() {
 }
 - (instancetype)initWithAU:(AudioUnit)au;
 - (void)auGone:(void *)au;
+-(int)litStart;      // which starting point is lit, -1 for none (for the host test)
 -(int)bowingSeats;   // how many seats the last picture drew bowing (for the host test)
 -(long)crackInkInWords;   // pixels of crack inside a word, box, plate or knob: 0 (for the host test)
 -(NSRect)seatInk;     // the box the last picture's seats and bows were drawn in (for the host test)
@@ -259,12 +269,25 @@ FROST_INK_SWEEP_ANSWERS
 }
 - (void)pick:(int)i {
     if (_au) { AudioUnit au = _au; UInt32 which = (UInt32)i; frost::live::with(_ticket, [&] { AudioUnitSetProperty(au, kFsSoundProperty, kAudioUnitScope_Global, 0, &which, sizeof which); }); }
-    _sound = i; [self setNeedsDisplay:YES];
+    const bool changed = i != _sound; _sound = i; [self setNeedsDisplay:YES];
+#ifndef FS_CARD_START_CONTROL
+    if (changed) [self start:0];   // a new sound lands on its own "As the record" (its knobs, its card lit); the same card again keeps his knobs
+#else
+    (void)changed;
+#endif
+}
+-(int)litStart {   // which starting point is lit, -1 for none (for the host test; the drawing uses the same test)
+    for (int i = 0; i < kFsNumStarts; i++) {
+        bool here = true;
+        for (int p = 0; p < kFsNumParams && here; p++) here = std::fabs(_knob[p] - fsStartValue(fsStarts(fstr::kSounds[_sound])[i], p)) < 1e-4f * (kFsParams[p].max - kFsParams[p].min);
+        if (here) return i;
+    }
+    return -1;
 }
 - (void)start:(int)i {   // a starting point: every knob to where it says, each as one gesture the host can record
     for (int p = 0; p < kFsNumParams; p++) {
         frost::liveview::gesture(_au, _listener, (__bridge void *)self, p, true);
-        [self turn:p to:fsStartValue(kFsStarts[i], p)];
+        [self turn:p to:fsStartValue(fsStarts(fstr::kSounds[_sound])[i], p)];
         frost::liveview::gesture(_au, _listener, (__bridge void *)self, p, false);
     }
 }
@@ -312,29 +335,49 @@ FROST_INK_SWEEP_ANSWERS
 // evenly across the Width knob's share of the room (src/strings.hpp noteOn: desk sides 0 and -0.35).
 - (void)drawStage:(const fstr::Sound &)s {
     using namespace fsv;
-    carved(@"THE SECTION", CGPointMake(CGRectGetMidX(kStage), kStage.origin.y + 18), slab(20, true), 300);
+    const bool sing = s.vowel >= 0;   // a choir: the same seats, singing (no bows)
+    carved(sing ? @"THE CHOIR" : @"THE SECTION", CGPointMake(CGRectGetMidX(kStage), kStage.origin.y + 18), slab(20, true), 300);
     // a seat is filled and bowing only while the engine has that player sounding (FsLook.desk, the loudest key's desks):
     // the knobs say how many seats there are, the engine which of them are playing. No count in words: the filled seats say it
     const bool bowing = _look.level > 0.01f; _bowingSeats = 0; _seatInk = CGRectNull;
     const int note = fstr::playersOf(s.players, _knob[kFsSection]);
     const bool octave = _knob[kFsOctave] > fstr::kOctaveOff + 0.5f;
     const int up = octave ? fstr::playersOf(s.upPlayers, _knob[kFsSection]) : 0;
+    const bool hasUnder = s.downDb > -50 && s.downPlayers > 0;   // a desk an octave under (no row has one now)
+    const int under = hasUnder ? fstr::playersOf(s.downPlayers, _knob[kFsSection]) : 0;
     const float wide = fstr::held(s.width * _knob[kFsWidth], 0, 1);
     const CGFloat midX = CGRectGetMidX(kWell), half = kWell.size.width / 2 - 52, frontY = kWell.origin.y + 66, backY = kWell.origin.y + 26;
     // (half: an end seat's bow, 42 at most and sliding 4, stays in the well; the host test holds it there)
     const double sweep = std::sin(CACurrentMediaTime() * 2 * M_PI * 0.7);   // the bows travel while the section plays
-    auto seat = [&](int i, int n, float side, CGFloat y, bool square) {
-        const bool plays = bowing && i < (int)std::lround(_look.desk[square ? 1 : 0]); if (plays) _bowingSeats++;
-        const float place = n > 1 ? 2.0f * i / (n - 1) - 1 : 0;   // -1..1 across the desk
+    // kind 0 the note (a circle), 1 an octave up (a square), 2 an octave under (a diamond): told apart by shape alone.
+    // fit: the share of the row's width the desk has (the back row holds the up and under desks side by side)
+    // m: the seat count the spacing is cut for (>= n; two desks sharing a row are cut alike, so their seats match)
+    // the note row's seat size: the desk under (quieter, -8 dB on Skin Choir) never draws bigger than the note's own
+    const CGFloat noteSize = std::clamp<CGFloat>(note > 1 ? 0.55 * half * 2 * wide * 0.65 / (note - 1) : 34, 14, 34);
+    auto seat = [&](int i, int n, float side, CGFloat y, int kind, float fit, int m) {
+        const bool square = kind == 1;
+        const bool plays = bowing && i < (int)std::lround(_look.desk[kind]); if (plays) _bowingSeats++;
+        const float place = m > 1 ? (2.0f * i - (n - 1)) / (m - 1) : 0;   // -1..1 across the desk (centred when n < m)
         // a seat is at most 34 across and 0.55 of the step to the next, so a full desk's seats stay apart (a narrow Width
         // stacks them, as the engine stacks the players); a bow reaches 0.42 of the step at most and slides 0.1 of its
         // reach, so neighbouring bows keep apart even sliding towards each other: one bow a player, never one chain
-        const CGFloat step = n > 1 ? half * 2 * wide * 0.65 / (n - 1) : 1e9;
-        const CGFloat x = midX + half * fstr::held(side + place * wide * 0.65f, -1, 1), size = std::clamp<CGFloat>(0.55 * step, 14, 34);
+        const CGFloat step = m > 1 ? half * 2 * wide * 0.65 * fit / (m - 1) : 1e9;
+        const CGFloat x = midX + half * fstr::held(side + place * wide * 0.65f * fit, -1, 1);
+        const CGFloat size = std::min<CGFloat>(std::clamp<CGFloat>(0.55 * step, 14, 34), kind == 2 ? noteSize : 34);
         const CGFloat reach = std::max<CGFloat>(size / 2 + 4, std::min<CGFloat>(42, 0.42 * step));
         const CGRect r = CGRectMake(x - size / 2, y - size / 2, size, size);
         NSBezierPath *shape = square ? [NSBezierPath bezierPathWithRect:r] : [NSBezierPath bezierPathWithOvalInRect:r];
-        if (plays) {   // a bowing player: lit pale, raised out of the stone, its bow across it (a light rod in a dark edge, sliding)
+        if (kind == 2) {   // a diamond, a little bigger than its box so it reads as big as a circle beside it
+            const CGFloat d = size * 0.58; shape = [NSBezierPath bezierPath];
+            [shape moveToPoint:NSMakePoint(x, y - d)]; [shape lineToPoint:NSMakePoint(x + d, y)];
+            [shape lineToPoint:NSMakePoint(x, y + d)]; [shape lineToPoint:NSMakePoint(x - d, y)]; [shape closePath];
+        }
+        if (plays && sing) {   // a singer singing: lit pale and raised, with a dark open mouth (no bow)
+            [[rgb(kSilver) blendedColorWithFraction:fstr::held(_look.level * 1.6f, 0, 1) ofColor:rgb(kWhite)] setFill]; [shape fill];
+            [rgb(kInk) setStroke]; shape.lineWidth = 2; [shape stroke];
+            const CGFloat open = size * (0.18 + 0.12 * fstr::held(_look.level * 1.6f, 0, 1));
+            [rgb(kInk) setFill]; [[NSBezierPath bezierPathWithOvalInRect:CGRectMake(x - size * 0.2, y - open / 2 + size * 0.08, size * 0.4, open)] fill];
+        } else if (plays) {   // a bowing player: lit pale, raised out of the stone, its bow across it (a light rod in a dark edge, sliding)
             const CGFloat slide = 0.1 * reach * sweep * (i % 2 ? -1 : 1), rise = std::min<CGFloat>(15, reach * 15 / 42);
             NSBezierPath *bow = [NSBezierPath bezierPath]; bow.lineCapStyle = NSLineCapStyleRound;
             [bow moveToPoint:NSMakePoint(x - reach + slide, y + rise)]; [bow lineToPoint:NSMakePoint(x + reach + slide, y - rise)];
@@ -349,10 +392,15 @@ FROST_INK_SWEEP_ANSWERS
             [[NSColor colorWithWhite:1 alpha:0.4] setStroke]; lip.lineWidth = 1.5; [lip stroke];
             [[NSColor colorWithWhite:0 alpha:0.85] setStroke]; shape.lineWidth = 2.5; [shape stroke];
         }
-        _seatInk = CGRectUnion(_seatInk, CGRectInset(r, -2.6, -2.6));
+        _seatInk = CGRectUnion(_seatInk, CGRectInset(CGRectUnion(r, shape.bounds), -2.6, -2.6));
     };
-    for (int i = 0; i < up; i++) seat(i, up, -0.35f * wide, backY, true);
-    for (int i = 0; i < note; i++) seat(i, note, 0, frontY, false);
+    // the back row: the octave-up desk where the engine puts it; with a desk under too, the two share the row, up on the
+    // left and under on the right, each in half of it
+    const bool both = up > 0 && under > 0;
+    const int shared = std::max(up, under);
+    for (int i = 0; i < up; i++) seat(i, up, both ? -0.5f * wide : -0.35f * wide, backY, 1, both ? 0.45f : 1.0f, both ? shared : up);
+    for (int i = 0; i < under; i++) seat(i, under, both ? 0.5f * wide : 0.0f, backY, 2, both ? 0.45f : 1.0f, both ? shared : under);
+    for (int i = 0; i < note; i++) seat(i, note, 0, frontY, 0, 1.0f, note);
     // the key to it, along the well's bottom; with the octave row empty, its words say "off" and its square is dashed
     const CGFloat keyY = CGRectGetMaxY(kWell) - 14, keyX = kWell.origin.x + 12;
     [rgb(kCarve) setStroke]; { NSBezierPath *o = [NSBezierPath bezierPathWithOvalInRect:CGRectMake(keyX, keyY - 6, 12, 12)]; o.lineWidth = 2; [o stroke]; }
@@ -363,6 +411,14 @@ FROST_INK_SWEEP_ANSWERS
         [rgb(kCarve) setStroke]; [q stroke];
     }
     carved(octave ? @"an octave up" : @"an octave up: off", CGPointMake(keyX + 130, keyY), slab(13, false), 160, -1);
+    if (hasUnder) {   // only a sound with a desk under keys it (Canned Heat's key is as it was)
+        const CGFloat dx = keyX + 300, d = 7.5;
+        NSBezierPath *q = [NSBezierPath bezierPath]; q.lineWidth = 2;
+        [q moveToPoint:NSMakePoint(dx + d, keyY - d)]; [q lineToPoint:NSMakePoint(dx + 2 * d, keyY)];
+        [q lineToPoint:NSMakePoint(dx + d, keyY + d)]; [q lineToPoint:NSMakePoint(dx, keyY)]; [q closePath];
+        [rgb(kCarve) setStroke]; [q stroke];
+        carved(@"an octave under", CGPointMake(dx + 2 * d + 6, keyY), slab(13, false), 150, -1);
+    }
 #ifdef FS_TEXT_CONTROL   // the overlap sweep's failing control: a word printed on top of "the note"
     carved(@"OCTAVE", CGPointMake(keyX + 30, keyY), slab(13, true), 80, -1);
 #endif
@@ -378,29 +434,29 @@ FROST_INK_SWEEP_ANSWERS
     carved(@"SOUNDS", CGPointMake(CGRectGetMidX(kLeft), kLeft.origin.y + 24), slab(22, true), 180);
     for (int i = 0; i < fstr::kNumSounds; i++) {
         const CGRect c = soundCard(i); const bool on = i == _sound;
-        const CGRect box = CGRectMake(c.origin.x + 9, c.origin.y + 10, 10, 10);   // (on the left, as the starting points' are)
+        const CGRect box = CGRectMake(c.origin.x + 9, c.origin.y + 8, 10, 10);   // (on the left, as the starting points' are)
         if (on) {
             raisedPlate(c, 6, 3);
             [rgb(kCarve) setFill]; NSRectFill(box);
-            line(@(fstr::kSounds[i].name), CGPointMake(c.origin.x + 27, c.origin.y + 15), slab(16, true), rgb(kCarve), c.size.width - 37, -1);
-            line(@(fstr::kSounds[i].about), CGPointMake(c.origin.x + 10, c.origin.y + 33), slab(13, false), rgb(kPlate), c.size.width - 20, -1);
+            line(@(fstr::kSounds[i].name), CGPointMake(c.origin.x + 27, c.origin.y + 13), slab(16, true), rgb(kCarve), c.size.width - 37, -1);
+            line(@(fstr::kSounds[i].about), CGPointMake(c.origin.x + 10, c.origin.y + 29), slab(13, false), rgb(kPlate), c.size.width - 20, -1);
         } else {
             emptySquare(box);
-            carved(@(fstr::kSounds[i].name), CGPointMake(c.origin.x + 27, c.origin.y + 15), slab(16, true), c.size.width - 37, -1);
-            carved(@(fstr::kSounds[i].about), CGPointMake(c.origin.x + 10, c.origin.y + 33), slab(13, false), c.size.width - 20, -1);
+            carved(@(fstr::kSounds[i].name), CGPointMake(c.origin.x + 27, c.origin.y + 13), slab(16, true), c.size.width - 37, -1);
+            carved(@(fstr::kSounds[i].about), CGPointMake(c.origin.x + 10, c.origin.y + 29), slab(13, false), c.size.width - 20, -1);
         }
     }
     carved(@"STARTING POINTS", CGPointMake(kLeft.origin.x + 14, startsY() - 12), slab(15, true), kLeft.size.width - 28, -1);
     for (int i = 0; i < kFsNumStarts; i++) {
         const CGRect b = startRow(i); bool here = true;
-        for (int p = 0; p < kFsNumParams && here; p++) here = std::fabs(_knob[p] - fsStartValue(kFsStarts[i], p)) < 1e-4f * (kFsParams[p].max - kFsParams[p].min);
+        for (int p = 0; p < kFsNumParams && here; p++) here = std::fabs(_knob[p] - fsStartValue(fsStarts(s)[i], p)) < 1e-4f * (kFsParams[p].max - kFsParams[p].min);
         const CGRect box = CGRectMake(b.origin.x + 9, CGRectGetMidY(b) - 5, 10, 10);
         const CGPoint at = CGPointMake(b.origin.x + 27, CGRectGetMidY(b) + 1);
         if (here) {
             raisedPlate(b, 5, 2.5);
             [rgb(kCarve) setFill]; NSRectFill(box);
-            line(@(kFsStarts[i].name), at, slab(15, true), rgb(kCarve), b.size.width - 34, -1);
-        } else { emptySquare(box); carved(@(kFsStarts[i].name), at, slab(15, false), b.size.width - 34, -1); }
+            line(@(fsStarts(s)[i].name), at, slab(15, true), rgb(kCarve), b.size.width - 34, -1);
+        } else { emptySquare(box); carved(@(fsStarts(s)[i].name), at, slab(15, false), b.size.width - 34, -1); }
     }
     carved(@"FROST", CGPointMake(CGRectGetMidX(kLeft), CGRectGetMaxY(kLeft) - 44), slab(30, true), 190);
     carved(@"STRINGS", CGPointMake(CGRectGetMidX(kLeft), CGRectGetMaxY(kLeft) - 18), slab(17, true), 190);
@@ -409,7 +465,7 @@ FROST_INK_SWEEP_ANSWERS
     // ---- the knobs
     for (int g = 0; g < 3; g++) {
         const CGRect r = groupRect(g);
-        carved(@(kGroups[g].title), CGPointMake(CGRectGetMidX(r), r.origin.y + 20), slab(16, true), r.size.width - 20);
+        carved(s.vowel < 0 ? @(kGroups[g].title) : g == 0 ? @"SINGERS" : g == 1 ? @"THE VOICE" : @"VOWEL, ROOM AND OUT", CGPointMake(CGRectGetMidX(r), r.origin.y + 20), slab(16, true), r.size.width - 20);
         for (int i = 0; i < kGroups[g].n; i++) {
             const int p = kGroups[g].knob[i]; const CGPoint c = knobCentre(g, i); const FsParamSpec &spec = kFsParams[p];
             const CGRect cap = CGRectMake(c.x - kKnobR, c.y - kKnobR, 2 * kKnobR, 2 * kKnobR);
@@ -435,7 +491,7 @@ FROST_INK_SWEEP_ANSWERS
             const CGFloat wx = c.x - kKnobR - 6 + kWordsIn, room = kWordsWide - 10;
             NSString *says = fsv::reading(p, _knob[p], s); const NSRange gap = [says rangeOfString:@" "];
             const bool two = [says sizeWithAttributes:@{NSFontAttributeName: slab(13, false)}].width > room && gap.location != NSNotFound;
-            carved(@(spec.name), CGPointMake(wx, c.y - 10), slab(14, true), kWordsWide, -1);
+            carved(@(fsKnobName(p, s)), CGPointMake(wx, c.y - 10), slab(14, true), kWordsWide, -1);
             const CGRect box = readingBox(c, two);
             sunk(box, 3, rgb(kInset, 0.7));
             if (two) {
@@ -456,7 +512,8 @@ FROST_INK_SWEEP_ANSWERS
             if (pass) strokeRound(CGRectInset(r, 1.5, 1.5), 2, rgb(kInk), 3);
             [rgb(kInk) setFill]; [[NSBezierPath bezierPathWithOvalInRect:CGRectMake(CGRectGetMidX(r) - 5, CGRectGetMaxY(r) - (pass ? 20 : 36), 10, 10)] fill];
         }
-        if (!pass && k % 12 == 0) line([NSString stringWithFormat:@"C%d", k / 12 - 1], CGPointMake(CGRectGetMidX(r), CGRectGetMaxY(r) - 12), slab(13, false), rgb(0x4C5158), r.size.width + 6);
+        // each C named as FL Studio's piano roll names it (2026-12-02, his pick): key 60 is C5 there, an octave over concert C4
+        if (!pass && k % 12 == 0) line([NSString stringWithFormat:@"C%d", k / 12], CGPointMake(CGRectGetMidX(r), CGRectGetMaxY(r) - 12), slab(13, false), rgb(0x4C5158), r.size.width + 6);
     }
     inkEndPass();
 }

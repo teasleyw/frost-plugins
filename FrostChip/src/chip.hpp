@@ -26,10 +26,11 @@
 #include <algorithm>
 #include <atomic>
 #include "../../FrostSuite/kit/fir.hpp"   // frost::kaiserLowpassFIR, the decimator FIR (SUITE.md rule 1)
+#include "../../FrostSuite/kit/shimmer.hpp"   // frost::Shimmer, MAGIC > SHIMMER (moved there 2026-12-02, renders byte for byte as before)
 
 namespace chip {
 
-static const int kVoices = 8;
+static const int kVoices = 16;           // 16 since LEAD (2026-11-30): a chord under a waterfall needs more than 8 (was 8)
 static const double kPi = 3.14159265358979323846;
 
 // a 32-step wave as levels round zero, and its running area (for the exact-average trick)
@@ -137,6 +138,7 @@ struct Voice {
     uint64_t age = 0;
     Osc a, b; Noise nz;
     double fph[4] = {0, 0, 0, 0}, fb0 = 0, fb1 = 0;   // GENESIS FM: the four operators' phases, and op 1's last two outputs (its feedback)
+    double sup[7] = {0.11, 0.53, 0.87, 0.0, 0.29, 0.71, 0.41};   // SUPER (Wave 9): its seven saws' phases, started apart so the stack does not open on one spike
     double dutyPh = 0;
     double arpPh = 0; int arpStep = 0;      // the arp's place when it is matched to the tempo: counted sample by sample
     int key = 60;                 // the key that started it (a kit drum plays its own note, not the key's)
@@ -276,7 +278,7 @@ public:
             double *dst = sub;
             if (split && v.kit >= 0) { dst = ksub[v.kit]; kitLive[v.kit] = kitHold; }
             const bool metal = q[kcNoiseMetal] >= 0.5f;
-            const int wave = std::min(8, std::max(0, (int)std::lround(q[kcWave])));
+            const int wave = std::min(9, std::max(0, (int)std::lround(q[kcWave])));
             const double noiseMix = wave == 3 ? 1.0 : q[kcNoiseLayer] / 100.0;
             const double toneMix = wave == 3 ? 0.0 : 1.0 - 0.5 * noiseMix;
             const double detune = q[kcDetune];
@@ -330,6 +332,18 @@ public:
                         v.fph[o] += inc * r[o]; v.fph[o] -= std::floor(v.fph[o]);
                     }
                     dst[k] += g * toneMix * heard * carScale[nCar];
+                }
+            } else if (wave == 9 && toneMix > 0) {     // SUPER: seven saws a little apart, the stacked lead of a 2000s synth (each its exact average, like every wave here)
+                static const double off[7] = {-1.0, -0.62, -0.28, 0.0, 0.27, 0.6, 0.97};
+                const double cents = q[kcSuperDetune] / 100.0 * 80.0, side = q[kcSuperMix] / 100.0, norm = 1.0 / (1.0 + 6.0 * side * 0.42);
+                double incs[7]; for (int s = 0; s < 7; s++) incs[s] = inc * std::exp2(off[s] * cents / 1200.0);
+                for (int k = 0; k < os; k++) {
+                    double x = 0;
+                    for (int s = 0; s < 7; s++) {
+                        double p0 = v.sup[s], p1 = p0 + incs[s]; p1 -= std::floor(p1);
+                        x += (s == 3 ? 1.0 : side) * (areaSaw(p1) - areaSaw(p0)) / incs[s]; v.sup[s] = p1;
+                    }
+                    dst[k] += g * toneMix * x * norm;
                 }
             } else if (toneMix > 0) {
                 const double *tab = nullptr, *cum = nullptr;
@@ -515,24 +529,15 @@ private:
     // rings). Both are part of the sound, saved in a factory sound like any other control. Each is skipped while its
     // control is at 0 and its own tail has died, so a sound without them comes out exactly as before.
     std::vector<float> chL, chR; size_t chW = 0; double chPh = 0, sSpread = 0;       // SPREAD: 60 ms of each side
-    std::vector<float> fdn[8]; int fdnLen[8] = {}; size_t fdnW[8] = {}; double fdnLp[8] = {}, fdnG[8] = {};   // the hall: 8 paths
-    std::vector<float> dif[4]; int difLen[4] = {}; size_t difW[4] = {};               // four smearing all-passes in front of it
-    std::vector<float> shf; size_t shfW = 0; double shfPh = 0, shfLp = 0, shfHp = 0, shfBack = 0; // the octave-up shifter in its feedback
+    frost::Shimmer shim;                                                              // SHIMMER: the suite's one (FrostSuite/kit/shimmer.hpp)
     double sShim = 0; int magicLive = 0;
     void magicPrepare() {
         const size_t ch = (size_t)(0.06 * fs) + 8; chL.assign(ch, 0.0f); chR.assign(ch, 0.0f);
-        static const double kF[8] = {0.0593, 0.0671, 0.0757, 0.0859, 0.0958, 0.1074, 0.1173, 0.1275};   // seconds, no two in step
-        const double rt60 = 4.2;
-        for (int i = 0; i < 8; i++) { fdnLen[i] = (int)(kF[i] * fs); fdn[i].assign((size_t)fdnLen[i] + 2, 0.0f); fdnG[i] = std::pow(10.0, -3.0 * kF[i] / rt60); }
-        static const double kD[4] = {0.0047, 0.0036, 0.0127, 0.0093};
-        for (int i = 0; i < 4; i++) { difLen[i] = (int)(kD[i] * fs); dif[i].assign((size_t)difLen[i] + 2, 0.0f); }
-        shf.assign(8192, 0.0f);
+        shim.prepare(fs);                                 // rt60 4.2 s, climb 0.3: the hall this sound always had
     }
     void magicClear() {
         std::fill(chL.begin(), chL.end(), 0.0f); std::fill(chR.begin(), chR.end(), 0.0f); chW = 0; chPh = 0; sSpread = 0;
-        for (int i = 0; i < 8; i++) { std::fill(fdn[i].begin(), fdn[i].end(), 0.0f); fdnW[i] = 0; fdnLp[i] = 0; }
-        for (int i = 0; i < 4; i++) { std::fill(dif[i].begin(), dif[i].end(), 0.0f); difW[i] = 0; }
-        std::fill(shf.begin(), shf.end(), 0.0f); shfW = 0; shfPh = 0; shfLp = 0; shfHp = 0; shfBack = 0; sShim = 0; magicLive = 0;
+        shim.clear(); sShim = 0; magicLive = 0;
     }
     static double magicTap(const std::vector<float> &b, size_t w, double d) {      // read d samples back, smoothly between samples
         const size_t n = b.size(); double fi = std::floor(d), fr = d - fi; size_t i0 = (w + n - (size_t)fi) % n, i1 = (i0 + n - 1) % n;
@@ -556,30 +561,8 @@ private:
         // SHIMMER
         sShim += (wantSh - sShim) * smooth; if (std::fabs(sShim - wantSh) < 1e-7) sShim = wantSh;
         if (sShim <= 0 && magicLive <= 0) return;
-        double in = 0.5 * (L + R) * sShim + 0.3 * shfBack;
-        for (int i = 0; i < 4; i++) {                    // smear the attack into a cloud
-            const size_t n = dif[i].size(); double d = dif[i][(difW[i] + n - difLen[i]) % n], v = in + 0.62 * d;
-            dif[i][difW[i]] = (float)v; difW[i] = (difW[i] + 1) % n; in = d - 0.62 * v;
-        }
-        double o[8], e = 0;
-        for (int i = 0; i < 8; i++) { const size_t n = fdn[i].size(); o[i] = fdn[i][(fdnW[i] + n - fdnLen[i]) % n]; }
-        double h[8]; for (int i = 0; i < 8; i++) h[i] = o[i];
-        for (int s = 1; s < 8; s <<= 1) for (int i = 0; i < 8; i++) if (!(i & s)) { double a = h[i], b = h[i + s]; h[i] = a + b; h[i + s] = a - b; }
-        for (int i = 0; i < 8; i++) {
-            double fb = h[i] * 0.35355339059327373 * fdnG[i];
-            fdnLp[i] += (fb - fdnLp[i]) * 0.55;               // the highs die sooner than the lows
-            const size_t n = fdn[i].size(); fdn[i][fdnW[i]] = (float)(fdnLp[i] + in * ((i * 5 + 1) % 3 == 0 ? -0.5 : 0.5)); fdnW[i] = (fdnW[i] + 1) % n;
-            e += std::fabs(o[i]);
-        }
-        double wl = o[0] - o[2] + o[4] - o[6] + 0.5 * (o[1] + o[5]), wr = o[1] - o[3] + o[5] - o[7] + 0.5 * (o[2] + o[6]);
-        // the octave above: two read heads gliding through the last 50 ms at double speed, each faded in and out so
-        // they never click, half a sweep apart (their fades always add up to one)
-        double mono = 0.25 * (o[0] + o[1] + o[2] + o[3] + o[4] + o[5] + o[6] + o[7]);
-        shfHp += (mono - shfHp) * 0.025; shfLp += (mono - shfHp - shfLp) * 0.35; shf[shfW] = (float)shfLp;   // only 190 Hz .. 2.7 kHz climbs: nothing low can feed itself
-        const double W = 0.05 * fs; shfPh += 1.0 / W; shfPh -= std::floor(shfPh);
-        double up = 0; for (int k = 0; k < 2; k++) { double ph = shfPh + 0.5 * k; ph -= std::floor(ph); double d = 2 + W * (1 - ph), w = std::sin(kPi * ph); up += w * w * magicTap(shf, shfW, d); }
-        shfW = (shfW + 1) % shf.size();
-        shfBack = up / (1 + std::fabs(up));               // gently held back, so the climb can never run away
+        double wl, wr; shim.run(0.5 * (L + R) * sShim, wl, wr);   // the hall, its octave climbing (FrostSuite/kit/shimmer.hpp)
+        const double e = shim.energy();
         L += 0.55 * wl; R += 0.55 * wr;
         magicLive = sShim > 0 || e > 1e-7 ? (int)fs : magicLive - 1;
     }

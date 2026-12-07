@@ -1,6 +1,6 @@
 import soundfile as sf, numpy as np, csv, sys, glob, os
 from scipy.signal import resample_poly
-S,T=sys.argv[1:3]; sr=48000; N='~/RiderProjects/FrostBass/reference/notes'
+S,T=sys.argv[1:3]; sr=48000; N='/Users/plasmalazer/RiderProjects/FrostBass/reference/notes'
 def mono(p):
     x,r=sf.read(p); x=x.mean(1) if x.ndim>1 else x; return resample_poly(x,480,441) if r==44100 else x
 rd=lambda f:[(float(r['start_time_s']),float(r['end_time_s']),int(r['pitch_midi'])) for r in csv.DictReader(open(f'{N}/whole-song-{f}.csv'))]

@@ -33,13 +33,14 @@ template <class T> T askView(NSView *v, const char *sel) { return ((T (*)(id, SE
 // numbers are written again; a moved panel fails the clicks below, which is the point)
 constexpr CGFloat kW = 1200, kH = 588;
 NSPoint knobAt(int group, int i) {   // three stone slabs from x 600: one column of 127.5 each, then two; rows 50 apart (the last slab:
-                                     //   Volume under Room on the fourth line, the third empty)
+                                     //   Shimmer under Room on the third line, Volume under it on the fourth)
     const CGFloat slabX[3] = {600, 600 + 143.5 + 10, 600 + 2 * (143.5 + 10)}; const int cols = group == 2 ? 2 : 1;
-    return NSMakePoint(slabX[group] + 8 + (i % cols) * (127.5 + 6) + 6 + 17, 188 + 61 + (group == 2 && i == 4 ? 3 : i / cols) * 50);
+    const bool under = group == 2 && i >= 4;
+    return NSMakePoint(slabX[group] + 8 + (under ? 0 : i % cols) * (127.5 + 6) + 6 + 17, 188 + 61 + (under ? i - 2 : i / cols) * 50);
 }
-NSPoint soundAt(int i) { return NSMakePoint(16 + 10 + 40, 16 + 42 + 52 * i + 20); }
-NSPoint startAt(int i) { return NSMakePoint(16 + 10 + 60, 16 + 42 + 52 * fstr::kNumSounds + 26 + 36 * i + 16); }
-NSPoint lowKeyFoot() { return NSMakePoint(16 + 12 + 12, 462 + 98); }   // C2, low on the key: a hard press
+NSPoint soundAt(int i) { return NSMakePoint(16 + 10 + 40, 16 + 42 + kFsCardTall * i + 18); }   // (au/fs_params.h: the window's own heights)
+NSPoint startAt(int i) { return NSMakePoint(16 + 10 + 60, 16 + 42 + kFsCardTall * fstr::kNumSounds + 26 + kFsRowTall * i + 12); }
+NSPoint lowKeyFoot() { return NSMakePoint(16 + 12 + 12, 462 + 98); }   // key 36 (C3 on the window and in FL, C2 concert), low on the key: a hard press
 NSPoint inTheWorld() { return NSMakePoint(418, 230); }                  // the stone world between the slabs: nothing to press
 }
 
@@ -114,11 +115,11 @@ int main(int argc, char **argv) {
         NSView *v = hc::openWindow(gU);
         hc::check(v && v.bounds.size.width == kW && v.bounds.size.height == kH, "it has a window, drawn at 1200 x 588");
         if (!v) return 1;
-        auto photo = [&](NSString *name) { hc::pump(0.08); hc::shot(v, [dir stringByAppendingPathComponent:name]); };
+        auto photo = [&](NSString *name) { hc::pump(0.08); if (!hc::shot(v, [dir stringByAppendingPathComponent:name])) hc::check(false, "a window photograph is written to disk"); };
         hc::pump(0.2); photo(@"window.png");
         {
             [v mouseDown:hc::mouseEvent(v, NSEventTypeLeftMouseDown, lowKeyFoot())]; clear(); play(0.3, true); photo(@"window-key-down.png");
-            hc::check(top() > 0.01 && look().key[36] > 0.1f, "a press on the lowest key, C2, plays it (peak, its light)", top(), look().key[36]);
+            hc::check(top() > 0.01 && look().key[36] > 0.1f, "a press on the lowest key, key 36 (C3 in FL), plays it (peak, its light)", top(), look().key[36]);
             [v mouseUp:hc::mouseEvent(v, NSEventTypeLeftMouseUp, lowKeyFoot())]; play(2.0, true);
             hc::click(v, inTheWorld()); clear(); play(0.3, true);
             hc::check(top() < 1e-3, "control: a click on the stone world between the slabs plays nothing (peak)", top());
@@ -127,30 +128,44 @@ int main(int argc, char **argv) {
             hc::check(crackInk == 0, "no crack in the stone runs through a word, square, plate, knob, reading box, the well or the keys (pixels of crack inside them)", (double)crackInk);
         }
         {   // every knob: dragged up it rises, a double-click puts it back; each stands where the window draws it
-            const int order[3][5] = {{kFsSection, kFsSpread, kFsVibrato, kFsOctave, -1}, {kFsAttack, kFsRelease, kFsBow, kFsBright, -1}, {kFsBody, kFsWidth, kFsRoom, kFsTune, kFsVolume}};
+            const int order[3][6] = {{kFsSection, kFsSpread, kFsVibrato, kFsOctave, -1, -1}, {kFsAttack, kFsRelease, kFsBow, kFsBright, -1, -1}, {kFsBody, kFsWidth, kFsRoom, kFsTune, kFsShimmer, kFsVolume}};
             int good = 0, count = 0;
-            for (int g = 0; g < 3; g++) for (int i = 0; i < 5 && order[g][i] >= 0; i++, count++) {
+            for (int g = 0; g < 3; g++) for (int i = 0; i < 6 && order[g][i] >= 0; i++, count++) {
                 const int p = order[g][i]; const NSPoint at = knobAt(g, i); const float was = param(p);
                 hc::clickDrag(v, at, NSMakePoint(at.x, at.y - 40), 4); const float up = param(p);
                 hc::click(v, at, 0, 2);
                 if (up > was && param(p) == kFsParams[p].def) good++; else printf("      knob %s: %g, dragged %g, double-clicked %g\n", kFsParams[p].name, was, up, param(p));
             }
-            hc::check(good == kFsNumParams && count == kFsNumParams, "each of the 13 knobs rises when dragged up and goes back to its start on a double-click (knobs that did)", good);
+            hc::check(good == kFsNumParams && count == kFsNumParams, "each of the 14 knobs rises when dragged up and goes back to its start on a double-click (knobs that did)", good);
         }
         {
             int good = 0;
             for (int i = fstr::kNumSounds - 1; i >= 0; i--) { hc::click(v, soundAt(i)); good += soundOf() == i; }
             hc::check(good == fstr::kNumSounds, "a click on each sound's card chooses it (cards that did)", good);
+            {   // choosing a sound lands on ITS "As the record": a choir card turns the shimmer to 50% and lights the plate; the same card again keeps his knobs
+                // (2026-12-02, reviewer: a fresh window choosing Skin Choir sat at Shimmer none with no plate lit. Control: -DFS_CARD_START_CONTROL fails it)
+                int choir = -1, strings = -1; for (int i = 0; i < fstr::kNumSounds; i++) { if (fstr::kSounds[i].vowel >= 0 && choir < 0) choir = i; if (fstr::kSounds[i].vowel < 0 && strings < 0) strings = i; }
+                hc::click(v, soundAt(strings)); setParam(kFsShimmer, 0.9f); setParam(kFsRoom, 1.7f);
+                hc::click(v, soundAt(choir)); hc::pump(0.05);
+                const float sh = param(kFsShimmer), rm = param(kFsRoom); const int lit = askView<int>(v, "litStart");
+                photo(@"window-skin-choir-chosen.png");   // the choir card just clicked: Shimmer 50%, "As the record" lit
+                hc::check(soundOf() == choir && std::fabs(sh - 0.5f) < 1e-4f && std::fabs(rm - kFsParams[kFsRoom].def) < 1e-4f && lit == 0,
+                          "a click on the choir's card lands on its \"As the record\": Shimmer 50% and that plate lit (shimmer, lit plate)", sh, lit);
+                setParam(kFsRoom, 1.7f); hc::click(v, soundAt(choir)); hc::pump(0.05);
+                hc::check(std::fabs(param(kFsRoom) - 1.7f) < 1e-4f, "a second click on the card already chosen keeps the knobs he turned (room)", param(kFsRoom));
+                hc::click(v, soundAt(strings)); hc::pump(0.05);
+                hc::check(std::fabs(param(kFsShimmer)) < 1e-4f && askView<int>(v, "litStart") == 0, "back to a strings card: its own \"As the record\", no shimmer, the plate lit (shimmer, lit plate)", param(kFsShimmer), askView<int>(v, "litStart"));
+            }
             good = 0;
             for (int i = kFsNumStarts - 1; i >= 0; i--) {
                 setParam(kFsTune, 33);   // a knob no starting point names goes back to its start too
                 hc::click(v, startAt(i)); bool all = true;
-                for (int p = 0; p < kFsNumParams; p++) all = all && param(p) == fsStartValue(kFsStarts[i], p);
-                if (all) good++; else printf("      starting point \"%s\" left a knob elsewhere\n", kFsStarts[i].name);
+                for (int p = 0; p < kFsNumParams; p++) all = all && param(p) == fsStartValue(fsStarts(fstr::kSounds[soundOf()])[i], p);
+                if (all) good++; else printf("      starting point \"%s\" left a knob elsewhere\n", fsStarts(fstr::kSounds[soundOf()])[i].name);
                 if (i == 4) photo(@"window-string-machine.png");
             }
             photo(@"window-as-the-record.png");
-            hc::check(good == kFsNumStarts, "a click on each starting point sets all 13 knobs to what it says, and \"As the record\" (clicked last) puts every knob at its start (points right)", good);
+            hc::check(good == kFsNumStarts, "a click on each starting point sets all 14 knobs to what it says, and \"As the record\" (clicked last) puts every knob at its start (points right)", good);
         }
         {   // the section picture: silent twice the same; bowing it changes; the octave desk's squares appear with the Octave knob
             auto stage = [&] { NSBitmapImageRep *b = hc::snapshot(v, 1); std::vector<unsigned char> px; const unsigned char *d = b.bitmapData;
@@ -199,9 +214,47 @@ int main(int argc, char **argv) {
                 }
                 setParam(p, kFsParams[p].def);
             }
-            for (int i = 0; i < kFsNumStarts; i++) { for (int p = 0; p < kFsNumParams; p++) setParam(p, fsStartValue(kFsStarts[i], p)); draw(); }
+            for (int i = 0; i < kFsNumStarts; i++) { for (int p = 0; p < kFsNumParams; p++) setParam(p, fsStartValue(fsStarts(fstr::kSounds[soundOf()])[i], p)); draw(); }
             for (int p = 0; p < kFsNumParams; p++) setParam(p, kFsParams[p].def);
             for (int k : {36, 60, 108}) { on(k, 127); play(0.2, true); draw(); off(k); play(0.5, true); }
+            // the choir rows (2026-12-02): their own words (THE CHOIR, THE VOICE, Breath, "singers") at every knob's ends, and
+            // their seats singing (filled, a mouth, no bow) inside the well
+            int singing = 0, choirs = 0;
+            for (int i = 0; i < fstr::kNumSounds; i++) {
+                if (fstr::kSounds[i].vowel < 0) continue;
+                choirs++; pickSound(i); play(0.1, true); hc::pump(0.1); draw();
+                for (int p = 0; p < kFsNumParams; p++) { for (float q : {0.0f, 1.0f}) { setParam(p, kFsParams[p].min + q * (kFsParams[p].max - kFsParams[p].min)); draw(); } setParam(p, kFsParams[p].def); }
+                on(76, 110); play(0.9, true); hc::pump(0.1); draw();
+                photo([NSString stringWithFormat:@"window-%s-singing.png", fstr::kSounds[i].id]);
+                const NSRect ink = askView<NSRect>(v, "seatInk"); const NSRect well = NSMakeRect(600 + 10, 16 + 34, 584 - 20, 116);
+                const fstr::Sound &cs = fstr::kSounds[i]; const float sec = param(kFsSection);
+                const int want = fstr::playersOf(cs.players, sec) + (cs.downDb > -50 ? fstr::playersOf(cs.downPlayers, sec) : 0);
+                const int got = askView<int>(v, "bowingSeats");
+                printf("      %s: %d seats singing, %d wanted (its desks on the key)\n", cs.id, got, want);
+                singing += got == want && NSContainsRect(well, ink);
+                off(76); play(2.5, true);
+                {   // its own starting points (au/fs_params.h kFsChoirStarts): a click sets every knob to what it says
+                    int right = 0;
+                    for (int st = kFsNumStarts - 1; st >= 0; st--) {
+                        hc::click(v, startAt(st)); bool all = true;
+                        for (int p = 0; p < kFsNumParams; p++) all = all && param(p) == fsStartValue(fsStarts(cs)[st], p);
+                        if (all) right++; else printf("      %s starting point \"%s\" left a knob elsewhere\n", cs.id, fsStarts(cs)[st].name);
+                        if (st == 2) { draw(); photo([NSString stringWithFormat:@"window-%s-ooh.png", cs.id]); }
+                    }
+                    hc::check(right == kFsNumStarts, "a choir row's own starting points each set all 14 knobs, \"As the record\" last (every start, Shimmer 50%) (points right)", right);
+                }
+                if (cs.downDb > -50 && cs.downPlayers > 0) {   // all three desks at once: up (the Octave knob) and under share the back row
+                    // a fresh key: 76 still rings (a key struck again while it rings bows the same seats, no new desk)
+                    setParam(kFsOctave, -6); on(74, 110); play(0.9, true); hc::pump(0.1); draw();
+                    photo([NSString stringWithFormat:@"window-%s-three-desks.png", cs.id]);
+                    const int all = fstr::playersOf(cs.players, sec) + fstr::playersOf(cs.upPlayers, sec) + fstr::playersOf(cs.downPlayers, sec);
+                    const int seen = askView<int>(v, "bowingSeats"); const NSRect ink3 = askView<NSRect>(v, "seatInk");
+                    hc::check(seen == all && NSContainsRect(well, ink3), "a choir with its desk under and the octave desk in: every seat of the three desks sings, inside the well (seats, wanted)", seen, all);
+                    off(74); play(2.5, true); setParam(kFsOctave, kFsParams[kFsOctave].def);
+                }
+            }
+            hc::check(choirs >= 1 && singing == choirs, "each choir row chosen and sung: every seat of its desks fills (the desk under too), inside the well (rows that did)", singing, choirs);
+            pickSound(0); play(0.1, true);
             const CGFloat smallest = askView<CGFloat>(v, "worstFit"); const int cut = askView<int>(v, "cutWords"), over = askView<int>(v, "overlaps");
             if (cut) printf("      a word that did not fit: \"%s\"\n", [askView<NSString *>(v, "cutWord") UTF8String]);
             if (over) printf("      words on each other: %s\n", [askView<NSString *>(v, "overlapPair") UTF8String]);

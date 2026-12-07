@@ -9,7 +9,7 @@
 #   whoplays.py <dir with proj-*.wav> <dir with song.wav and stems/>
 import soundfile as sf, numpy as np, csv, sys
 from scipy.signal import resample_poly
-S, T = sys.argv[1:3]; sr = 48000; N = '~/RiderProjects/FrostBass/reference/notes'
+S, T = sys.argv[1:3]; sr = 48000; N = '/Users/plasmalazer/RiderProjects/FrostBass/reference/notes'
 def mono(p):
     x, r = sf.read(p); x = x.mean(1) if x.ndim > 1 else x
     return resample_poly(x, 480, 441) if r == 44100 else x

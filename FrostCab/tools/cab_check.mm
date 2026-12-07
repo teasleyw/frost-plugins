@@ -203,12 +203,21 @@ int main(int argc, char **argv) {
                   bad == 0 && words > 1000, [NSString stringWithFormat:@"%d frames, %d words, smallest %.1f pt; %d bad %@", frames, words, smallest, bad, firstBad]);
             check("plain words for every piece and choice: no spec-sheet name (FrostSuite/kit/plain_words.hpp), no cm or °C on the window",
                   spec == 0 && words > 1000, [NSString stringWithFormat:@"%d spec words, first %@", spec, firstSpec]);
+            // KNOB RINGS (2026-12-02): in the last frame drawn, how many neighbouring knobs' travel rings run into each other.
+            // A knob's click area is its ring plus 1 pt (au/CabView.mm: knob + 8 a side, the ring reaches 7), so two that
+            // intersect are two rings drawn over each other.
+            auto ringClashes = [&]() { int bad = 0; std::vector<NSRect> rs;
+                for (int n = 0; ; n++) { NSRect r = [v rectForKind:kHotKnob id:-1 nth:n]; if (NSIsEmptyRect(r)) break; rs.push_back(r); }
+                for (size_t i = 0; i + 1 < rs.size(); i++) if (NSIntersectsRect(NSInsetRect(rs[i], 1, 1), NSInsetRect(rs[i + 1], 1, 1))) bad++;
+                return std::make_pair(bad, (int)rs.size()); };
             {   // PLAIN WORDS (2026-11-27): every pedal picked in turn, its frame says the pedal's name without " circuit" and no
                 // "volts at 0 dBFS"; the Tube Screamer's says "Tube Screamer" and "Input level". The control: the engine's own table
                 // still files them under the real names (au/CabView.mm plainName changes the window only).
                 int plainBad = 0, realNamed = 0; NSString *firstPlain = @""; BOOL tsSaid = NO;
+                int ringBad = 0, ringKnobs = 0; NSString *ringFirst = @"";
                 for (int b = 0; b < frostcab::kBoardCount; b++) {
                     [v selectPiece:b]; frost::hostcheck::cachedSnapshot(v);
+                    { auto [c1, k1] = ringClashes(); if (c1 && !ringBad++) ringFirst = @(frostcab::kBoard[b].info.name); ringKnobs += k1; }
                     NSArray *ws = [[v textReport] valueForKey:@"text"];
                     for (NSString *w in ws) if ([w hasSuffix:@" circuit"] || [w containsString:@"volts at 0 dBFS"]) if (!plainBad++) firstPlain = w;
                     if (&frostcab::kBoard[b].info == &tubescreamer::kInfo) { tsSaid = [ws containsObject:@"Tube Screamer"] && [ws containsObject:@"Input level"]; shot(v, [NSString stringWithFormat:@"%@-tube-screamer-picked.png", prefix]); }
@@ -216,6 +225,8 @@ int main(int argc, char **argv) {
                 for (auto &dd : table) if (strstr(dd.name.c_str(), "volts at 0 dBFS") || strstr(dd.name.c_str(), " circuit:")) realNamed++;
                 check("plain words: no pedal's frame says \"circuit\" or \"volts at 0 dBFS\"; the Tube Screamer's says \"Tube Screamer\" and \"Input level\"; the engine keeps the real names (control)",
                       plainBad == 0 && tsSaid && realNamed > 10, [NSString stringWithFormat:@"%d plain-word misses %@; TS said %d; %d real names in the table", plainBad, firstPlain, tsSaid, realNamed]);
+                check("every piece picked in turn: no two knob rings in the bottom bar run into each other", ringBad == 0 && ringKnobs > 40,
+                      [NSString stringWithFormat:@"%d pieces with overlapping rings (first %@), %d knobs read", ringBad, ringFirst, ringKnobs]);
             }
 
             // the clicks, as a person makes them
@@ -237,11 +248,16 @@ int main(int argc, char **argv) {
             r = [(frost::hostcheck::cachedSnapshot(v), v) rectForKind:kHotSelect id:1 nth:0];
             click(v, NSMakePoint(NSMidX(r), NSMidY(r) - 20));
             check("a click on a pedal on the floor brings its knobs up", [v selectedPiece] == 1);
-            NSRect kr = [(frost::hostcheck::cachedSnapshot(v), v) rectForKind:kHotKnob id:frostcab::slotBase(frostcab::kBoard[1].slot) + 1 nth:0];   // its first knob
-            float k0 = param(u, frostcab::slotBase(frostcab::kBoard[1].slot) + 1);
+            // its first KNOB: not a switch or a picker (Bass Maker's own first parameter is its On switch; since 2026-12-03
+            // Guitar 808 is first on the board and Bass Maker second)
+            const frost::PedalInfo &i1 = frostcab::kBoard[1].info; unsigned k1 = 0;
+            while (k1 < i1.paramCount && (i1.params[k1].unit == frost::Unit::Switch || i1.params[k1].unit == frost::Unit::Indexed)) k1++;
+            const unsigned kid = frostcab::slotBase(frostcab::kBoard[1].slot) + 1 + k1;
+            NSRect kr = [(frost::hostcheck::cachedSnapshot(v), v) rectForKind:kHotKnob id:kid nth:0];
+            float k0 = param(u, kid);
             clickDrag(v, NSMakePoint(NSMidX(kr), NSMidY(kr)), NSMakePoint(NSMidX(kr), NSMidY(kr) + 60), 4);
-            check("dragging that knob down in the strip turns it down in the plugin", !NSIsEmptyRect(kr) && param(u, frostcab::slotBase(frostcab::kBoard[1].slot) + 1) < k0,
-                  [NSString stringWithFormat:@"%.1f -> %.1f", k0, param(u, frostcab::slotBase(frostcab::kBoard[1].slot) + 1)]);
+            check("dragging that knob down in the strip turns it down in the plugin", !NSIsEmptyRect(kr) && param(u, kid) < k0,
+                  [NSString stringWithFormat:@"%s %.1f -> %.1f", i1.params[k1].name, k0, param(u, kid)]);
             r = [(frost::hostcheck::cachedSnapshot(v), v) rectForKind:kHotSelect id:kPieceCab nth:0];
             click(v, NSMakePoint(NSMidX(r), NSMidY(r)));
             check("a click on the cabinet picks the cabinet", [v selectedPiece] == kPieceCab);
@@ -276,6 +292,18 @@ int main(int argc, char **argv) {
             for (int b = 0; b < frostcab::kBoardCount; b++) setp(frostcab::slotBase(frostcab::kBoard[b].slot) + frostcab::kOnId, 1);
             setp(frostcab::kAmp, 2); setp(frostcab::kCab, 1); [v readAll]; [v setTheme:1]; [v selectPiece:8];
             shot(v, [NSString stringWithFormat:@"%@-all-pedals.png", prefix]);
+            {   // 2026-12-02 (reviewer): with all fifteen on the floor no pedal's box (picture + name) runs into another's, and
+                // every one is inside the window. Control: the old equal-spot layout put Blue Box over Octavia and Fuzz Face.
+                frost::hostcheck::cachedSnapshot(v); std::vector<NSRect> rs; int clash = 0, outside = 0; NSString *firstClash = @"";
+                for (int b = 0; b < frostcab::kBoardCount; b++) { NSRect r = [v rectForKind:kHotSelect id:b nth:0]; if (!NSIsEmptyRect(r)) rs.push_back(r); }
+                for (size_t i = 0; i < rs.size(); i++) {
+                    if (NSMinX(rs[i]) < 0 || NSMaxX(rs[i]) > 1280) outside++;
+                    for (size_t j = i + 1; j < rs.size(); j++) if (NSIntersectsRect(NSInsetRect(rs[i], 1, 1), NSInsetRect(rs[j], 1, 1)) && !clash++)
+                        firstClash = [NSString stringWithFormat:@"%s over %s", frostcab::kBoard[i].info.name, frostcab::kBoard[j].info.name];
+                }
+                check("all fifteen pedals on the floor: none runs into another, all inside the window", clash == 0 && outside == 0 && (int)rs.size() == frostcab::kBoardCount,
+                      [NSString stringWithFormat:@"%d pedals, %d overlapping pairs (first %@), %d outside", (int)rs.size(), clash, firstClash, outside]);
+            }
             for (int b = 0; b < frostcab::kBoardCount; b++) setp(frostcab::slotBase(frostcab::kBoard[b].slot) + frostcab::kOnId, 0);
             {   // 2026-11-24: his Bassbreaker 15 as the head, on the Deluxe 1x12, with the two pedals added that day
                 setp(frostcab::kAmp, frostcab::kAmpCount); setp(frostcab::kCab, 3);
@@ -304,6 +332,34 @@ int main(int argc, char **argv) {
                     check("the Bass test rig puts Bass Presence on the board", on == 1);
                     [v readAll]; [v setTheme:2]; [v selectPiece:bp];
                     shot(v, [NSString stringWithFormat:@"%@-bass-preset.png", prefix]);
+                    for (int b = 0; b < frostcab::kBoardCount; b++) setp(frostcab::slotBase(frostcab::kBoard[b].slot) + frostcab::kOnId, 0);
+                }
+            }
+            // 2026-12-02: the Choir Lead test rig, Choir Lead picked so its twelve controls fill the bottom bar; 2026-12-03 the same
+            // for Guitar 808's test rig (its six controls, the Sound a choice of LOOK AT ME's 31 808s)
+            struct PickedRig { const frost::PedalInfo *info; const char *rig, *file; int minKnobs; };
+            for (const PickedRig &pr : {PickedRig{&choirlead::kInfo, "Choir Lead into a clean Deluxe", "choir-lead", 8},
+                                        PickedRig{&guitar808::kInfo, "Guitar 808: the 808 straight out", "guitar-808", 5}}) {
+                const char *pedal = pr.info->name;
+                int pi = -1, cl = -1;
+                for (size_t p = 0; p < frostcab::testRigs().size(); p++) if (!strcmp(frostcab::testRigs()[p].name, pr.rig)) pi = (int)p;
+                for (int b = 0; b < frostcab::kBoardCount; b++) if (&frostcab::kBoard[b].info == pr.info) cl = b;
+                check([NSString stringWithFormat:@"the %s test rig and the %s pedal are there", pedal, pedal].UTF8String, pi >= 0 && cl >= 0);
+                if (pi >= 0 && cl >= 0) {
+                    {   // not one of his presets: the header must not still name the last one picked (it said "Left 4 Dead 2
+                        // reel" over this board): a custom preset, as a host sets when the knobs are his own
+                        AUPreset none{-1, (__bridge CFStringRef)@(pr.rig)};
+                        AudioUnitSetProperty(u, kAudioUnitProperty_PresentPreset, kAudioUnitScope_Global, 0, &none, sizeof none); }
+                    frostcab::Engine rig; rig.load(frostcab::testRigs()[pi]);
+                    for (auto &d : rig.table()) setp(d.id, rig.get(d.id));
+                    AudioUnitParameterValue on = 0;
+                    AudioUnitGetParameter(u, frostcab::slotBase(frostcab::kBoard[cl].slot) + frostcab::kOnId, kAudioUnitScope_Global, 0, &on);
+                    check([NSString stringWithFormat:@"the %s test rig puts %s on the board", pedal, pedal].UTF8String, on == 1);
+                    [v readAll]; [v setTheme:1]; [v selectPiece:cl];
+                    frost::hostcheck::cachedSnapshot(v); auto [clash, knobs] = ringClashes();
+                    check([NSString stringWithFormat:@"%s's knobs in the bottom bar: no two rings run into each other", pedal].UTF8String,
+                          clash == 0 && knobs >= pr.minKnobs, [NSString stringWithFormat:@"%d knobs, %d rings overlapping", knobs, clash]);
+                    shot(v, [NSString stringWithFormat:@"%@-%s.png", prefix, pr.file]);
                     for (int b = 0; b < frostcab::kBoardCount; b++) setp(frostcab::slotBase(frostcab::kBoard[b].slot) + frostcab::kOnId, 0);
                 }
             }

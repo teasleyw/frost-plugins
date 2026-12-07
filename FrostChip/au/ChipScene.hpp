@@ -420,10 +420,7 @@ static inline void render(const State &s, int scene, int view, uint32_t *px, flo
         for (int y = 2; y < SH - 2; y++) { c.put(2, y, 0x5a4026); c.put(SW - 3, y, 0x5a4026); }
         for (int x = 4; x < SW - 4; x++) { c.put(x, 4, 0x8a6a40); c.put(x, SH - 5, 0x8a6a40); }
         for (int y = 4; y < SH - 4; y++) { c.put(4, y, 0x8a6a40); c.put(SW - 5, y, 0x8a6a40); }
-        c.rect(5, 4, 109, 22, 0xf0e2b8);                                       // the cartouche the name is lettered in
-        for (int x = 5; x < 114; x++) { c.put(x, 4, 0x5a4026); c.put(x, 25, 0x5a4026); }
-        for (int y = 4; y < 26; y++) { c.put(5, y, 0x5a4026); c.put(113, y, 0x5a4026); }
-        for (int x = 7; x < 112; x++) c.put(x, 23, 0xb39a68);
+        // (no cartouche: the name it held is in the Windows 95 title bar now, and an empty plate read as a missing label)
         int cx = SW - 26, cy = 16;
         c.disc(cx, cy, 8, 0xe9d7a8);
         for (int a = 0; a < 48; a++) c.put(cx + (int)std::lround(8 * std::cos(a * 0.1309)), cy + (int)std::lround(8 * std::sin(a * 0.1309)), 0x4a3420);

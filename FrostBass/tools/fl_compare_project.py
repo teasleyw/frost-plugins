@@ -25,8 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import fl_project as fp
 from fl_project import flp_organize, _raw_events, _blocks, _event, u, t
 
-LIB = "~/Music/FL Samples/7 Songs/Thundercat - Them Changes"
-DONOR = "~/Documents/Image-Line/FL Studio/Projects/Bass Maker/Bass Maker.flp"
+LIB = "/Users/plasmalazer/Music/FL Samples/7 Songs/Thundercat - Them Changes"
+DONOR = "/Users/plasmalazer/Documents/Image-Line/FL Studio/Projects/Bass Maker/Bass Maker.flp"
 AUDIO = [  # channel and playlist track name, file, family, plays. Record - Bass first, so it sits right under our versions
     ("Record - Bass", "3 Them Changes - bass.wav", "Bass", False),
     ("Record - Drums", "2 Them Changes - drums.wav", "Drums", True),

@@ -8,8 +8,8 @@
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundleName</key><string>FrostChip</string>
 	<key>CFBundlePackageType</key><string>BNDL</string>
-	<key>CFBundleShortVersionString</key><string>1.0.0</string>
-	<key>CFBundleVersion</key><string>1.0.0</string>
+	<key>CFBundleShortVersionString</key><string>1.1.0</string>
+	<key>CFBundleVersion</key><string>1.1.0</string>
 	<key>CFBundleSignature</key><string>????</string>
 	<key>AudioComponents</key>
 	<array>
@@ -19,7 +19,7 @@
 			<key>manufacturer</key><string>FrML</string>
 			<key>name</key><string>Frost: Frost Chip</string>
 			<key>description</key><string>Old video game console sound chip: pulse, triangle, saw and noise voices, with one-key sound effects</string>
-			<key>version</key><integer>65536</integer>
+			<key>version</key><integer>65792</integer>
 			<key>factoryFunction</key><string>ChipAUFactory</string>
 			<key>sandboxSafe</key><true/>
 			<key>tags</key><array><string>Synthesizer</string></array>

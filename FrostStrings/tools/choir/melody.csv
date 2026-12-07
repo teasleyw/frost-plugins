@@ -1,0 +1,17 @@
+# the L4D1 version's sliding lead line, 11.6-27.3 s, read off the vocals stem's pitch line (tools/f0line.py); each note runs 60 ms
+# into the next (a slide). The sliding LEAD line: a slide guitar and violin, NOT the choir. start,end,key,velocity in the record's seconds
+11.60,15.21,57,100
+15.15,15.76,62,100
+15.70,16.51,61,100
+16.45,17.01,60,100
+16.95,17.51,58,100
+17.45,18.01,60,100
+17.95,20.46,57,100
+20.40,20.76,60,100
+20.70,21.01,64,100
+20.95,22.21,63,100
+22.15,23.46,61,100
+23.40,23.76,58,100
+23.70,24.21,60,100
+24.15,24.71,57,100
+24.65,27.30,63,100

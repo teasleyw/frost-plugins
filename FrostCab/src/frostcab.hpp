@@ -32,6 +32,8 @@
 #include "../../PedalCircuits/src/tapeecho.hpp"
 #include "../../PedalCircuits/src/springreverb.hpp"
 #include "../../PedalCircuits/src/rotary.hpp"
+#include "../../PedalCircuits/src/choirlead.hpp"   // its ear uses Accelerate's FFT: every build of Frost Cab links -framework Accelerate
+#include "../../PedalCircuits/src/guitar808.hpp"   // its 808 is LOOK AT ME's (LookAtMe/src/frost808.hpp), its ear Choir Lead's
 #include "../../FrostAmps/src/plexi.hpp"
 #include "../../FrostAmps/src/blackface.hpp"
 #include "../../FrostAmps/src/dumble.hpp"
@@ -79,8 +81,14 @@ struct BoardRow { int slot; const frost::PedalInfo &info; std::unique_ptr<Piece>
 template <class E, const frost::PedalInfo &I> std::unique_ptr<Piece> makePiece() { return std::make_unique<PieceOf<E, I>>(); }
 
 inline const BoardRow kBoard[] = {
-    {12, bassmaker::kInfo, makePiece<bassmaker::Engine, bassmaker::kInfo>},          // 2026-11-24: first, it tracks the clean guitar
+    // 2026-12-03: every pick hits an 808 on the lowest note, so it must hear the CLEAN guitar: first, before even Bass Maker.
+    // After Choir Lead (where it went in first) the choir's notes moved it: his G3 let ring hit the 808 5 times, not once, and
+    // on his six dry takes the 808 changed by -5 to +4 dB of its own level. After it, the other pedals hear what it sends:
+    // at Wet 100 (its default) the 808 alone; lower the Wet to keep the guitar going on to them
+    {16, guitar808::kInfo, makePiece<guitar808::Engine, guitar808::kInfo>},
+    {12, bassmaker::kInfo, makePiece<bassmaker::Engine, bassmaker::kInfo>},          // 2026-11-24: first of the bass pedals, it tracks the clean guitar
     {13, basspresence::kInfo, makePiece<basspresence::Engine, basspresence::kInfo>}, // 2026-11-24: makes the bass sit in a mix, right after the bass is made
+    {15, choirlead::kInfo, makePiece<choirlead::Engine, choirlead::kInfo>},          // 2026-12-02: the choir follows the CLEAN guitar's notes, so it listens before the wah and the drives
     {1, wah::kInfo, makePiece<wah::Engine, wah::kInfo>},
     {2, octavia::kInfo, makePiece<octavia::Engine, octavia::kInfo>},
     {11, bluebox90::kInfo, makePiece<bluebox90::Engine, bluebox90::kInfo>},          // 2026-11-24: beside the other octave fuzz
@@ -291,6 +299,15 @@ inline const std::vector<Preset> &testRigs() {
           {"BfAB", "Volume", 2}, {"BfAB", "Reverb", 2}}},
         // 2026-11-26: the Bassbreaker 15 (his own amp) on its own defaults, into the 1x12 it has in its combo; the owner asked for its level to match
         {"Bassbreaker 15 into a 1x12", {{"rig", "Amp", 4}, {"rig", "Cabinet", 3}}},
+        // 2026-12-02, his ask: a banjo or guitar as the lead of the choir in Skin on Our Teeth, a shimmer behind it. Choir
+        // Lead at its own (measured) defaults into a clean Deluxe with no amp reverb (the shimmer is the room). A test rig,
+        // not in FL's menu: his 2026-11-30 rule keeps that menu to rigs he played in reels and songs. Nobody has listened.
+        // 2026-12-03, his ask: "a pedal effect that turns a guitar into an 808 sound" ("aim for look at me"). Guitar 808 at its
+        // defaults (Yeern 101, the 808 alone) straight out: no amp and no cabinet, which would cut the 808's sub away, as
+        // the bass rigs above do. A test rig, not in FL's menu (his 2026-11-30 rule). Nobody has listened.
+        {"Guitar 808: the 808 straight out", {{"rig", "Amp", 0}, {"rig", "Cabinet", (float)kCabNone}, {"rig", "Output", 0}, {"Gt88", "Wet", 100}}},
+        {"Choir Lead into a clean Deluxe", {{"rig", "Amp", 2}, {"rig", "Cabinet", 3}, {"ChLd", "Wet", 60}, {"BfAB", "Model", 2},
+                                            {"BfAB", "Channel", 0}, {"BfAB", "Volume", 3}, {"BfAB", "Reverb", 0}}},
     };
     return p;
 }

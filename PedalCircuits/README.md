@@ -668,6 +668,177 @@ shop. Sources: `schematics/microamp-SOURCES.txt` (ElectroSmash's analysis throug
   70%, the Deluxe at Volume 2, clean without it). cabtest group 7 checks that preset is louder (+7 dB) and compressed against the same
   preset without the pedal.
 
+## Choir Lead — `src/choirlead.hpp` (namespace `choirlead`), FL name **Frost: Choir Lead** (FrML / ChLd, `FrostChoirLead.component`)
+
+His ask, 2026-12-02: *"on the skin of our teeth song there is a choir like sound that plays ... a effect like pedal that
+turns a banjo or guuitar into the lead of the choir and it plays like a shimmer effect behind whatever the instrument
+plays"*. A Frost original (no real pedal): it listens to the guitar, a choir sings the note you pick, a shimmer behind it.
+
+- **The voice is the suite's one choir**, `FrostSuite/kit/choir.hpp` (`frost::choir::Section`, owned by the choir-sound
+  session, also Frost Strings' Skin Choir rows); the pedal never has its own. The shimmer is `FrostSuite/kit/shimmer.hpp`,
+  taken out of Frost Chip (its renders byte-identical before and after). When the kit changes, re-measure the levels
+  below: its 17:56 refit made the choir ~10 dB louder and moved Width to `dryWidth` under this pedal.
+- **Polyphony: ONE note, the lead.** The song's choir sings unison, never a chord (both games' vocals stems). The ear
+  (`src/choirlead_tracker.hpp`, a harmonic-sum multi-note tracker on vDSP's FFT) hears up to six notes; the picker sings
+  the highest STRONG note of the newest pluck or strum (at least half as loud as that attack's loudest, `strongFrac`, so a
+  faint overtone or sympathetic string cannot take it) and keeps it until a newer pluck. His answer: "whatever the song does".
+- **The song's register** (Octave "Song's range", the default): the note is sung in the song's choir range, folded up by
+  octaves until it is A3 (213.7 Hz) or over. Without it his real strum had the choir on the LOW E string and his banjo
+  take two octaves under him (the reviewer's find); "As played", "Down" and "Up" are still there.
+- **The shape is the song's**: the choir swells (Swell 700 ms; the song 0.71-1.06 s), holds 1.4 s, then fades with the
+  string. How loud it sings follows how loud he plays, linearly: the guitar's level read over 0.4 s (`kEnvRmsS`; it falls
+  10.9 dB a second at most, so the 1 s hold behind it, `kEnvHoldS`, never acts: a sweep of 0.2-1 s renders the same), times `kEnvGain` 6 (open fully at -15.6 dBFS), the voice out at
+  `kChoirOut` 1.40. Playing 10 dB softer sings the choir 10 dB softer, so a soft take no longer has the choir standing
+  over the guitar. A new note is sung after Wait (80 ms); the slide to it takes Slide (50 ms). Once the choir moves it
+  stays at least 250 ms (`kMinSungMs`: a roll's in-between notes flickered it). The song's-range fold is chosen once per
+  sung note, so a note cannot jump an octave halfway through. Under 25 % of the note's peak the pitch is held (a dying
+  or damped string bends; the choir does not follow it).
+- **Knobs** (append-only; window names): Wet (60: dry and choir both near full; his ask, "a wet knob ... the default
+  whatever sounds most correct"), Choir, Shimmer, Swell, Decay, Vowel (Song's slide / Song's choir (default) / Ah / Aw /
+  Oo / Ee: the shared voice's), Voices (6 singers), Octave (Down / As played / Up / Song's range (default)), Style (Held
+  choir / Sliding line: the shared voice's two shapes), Slide, Spread (180 %: the shared voice's `dryWidth`, 100 % = the
+  singers wall to wall), Wait. Latency 0.
+- **On a mono board** (Frost Cab, `process(L, L, n)`) the middle is written and the wet is lifted +2.7 dB (`kMonoLift`):
+  the choir's two sides are decorrelated, so their middle alone is 2.6-3.1 dB under (measured on four takes); the dry is
+  untouched. `engine` holds both (mono Wet 0 is the input exactly; mono Wet 100 within 1 dB of stereo: -0.2 dB).
+
+**Measured on his takes, from the library files themselves** (nothing played aloud). Method: each take rendered by
+`tools/choirleadtest.cpp render` three ways (defaults; Wet 100 Shimmer 0 = the choir alone; Wet 100 Choir 0 = the shimmer
+alone), written to his library with ONE gain per take, then the rms of each whole file against the take's Before file.
+"Previous" is the engine before the 2026-12-02 evening level fix (strength at the 0.4 power), rendered and measured the
+same way.
+
+| Take (library file) | Choir vs guitar (rms), previous | Choir vs guitar (rms), now | Choir vs guitar (LUFS), now | After vs Before (rms) | After vs Before (LUFS) | Shimmer vs guitar (rms) |
+|---|---|---|---|---|---|---|
+| 1 Single notes (his one-shots) | -19.4 LUFS | -16.5 | +2.9 LU | -17.8 | +1.6 LU |
+| 2 G3 let ring (his one-shot) | +5.8 dB | +3.9 dB | +7.9 LU | +5.6 dB | +8.9 LU | -5.1 dB |
+| 3 Chord (his 1chord) | -16.8 | -18.3 | -1.5 LU | -17.6 | -0.8 LU |
+| 4 Soft take (his Take 1) | -16.4 | -22.2 | -5.8 LU | -18.8 | -2.4 LU |
+| 5 Banjo slide (his woodshed take) | -7.0 dB | -0.7 dB | -0.2 LU | +2.1 dB | +2.2 LU | -9.3 dB |
+| 6 Banjo-like rolls (L4D2 stem, 32 s) | -15.0 | -18.2 | -3.2 LU | -16.4 | -1.4 LU |
+| loudest take minus softest, this column | 16.8 dB | 6.4 dB | 9.8 LU | 4.5 dB | 7.6 LU | |
+
+LUFS: ffmpeg's ebur128, integrated, on the same library files.
+
+The G3 is ONE note left ringing, and it is the one take out of line: the choir swells in over 0.7 s (the song's
+swell) while the string falls ~15 dB, so from 0.25 s to 3 s the choir blooms 4-12 dB over the dying string (read every
+quarter second). Strums, lines and rolls keep the string going and sit -2..+3. A faster level read (0.1 s) or let-down
+moves it under 1 LU: getting it under +3 means the choir dies with the string, so a single pick barely sings. His
+answer, 2026-12-02: keep the bloom. Raw renders peak at -6.7 dBFS at most (no clipping). `real` (his own files): his Take 1 strum sung on E or B
+100 % and in the choir's register 100 % (control As played: 10 %); his banjo take in the register 100 % (control 77 %), on
+the chord's A, C# or E 67 % of the sung time (slides pass through the rest), 0 notes held under 0.15 s in 95 note
+changes (control without the 250 ms minimum: 12 in 117) and 0 octave leaps inside a note. Lag from a pluck to the choir
+singing it, his single-note line: 8 plucks, 0.05-0.22 s, median 0.12 s. `engine`: silence, reset, block sizes, 44.1/96
+kHz, Wet 0 bit for bit, the tail -109 dB, a full-scale strum finite, the mono board; CPU 0.65 % of one core (6 singers,
+48 kHz). The renders are in his library: Packs > Samples > 6 My Recordings > Choir Lead pedal - before and after (Before
+= the mono signal the pedal hears, padded to line up).
+
+**Known and not settled by measurement:** with the song's choir vowel, notes from B3 to C#4 have their 3rd harmonic 5-10
+dB over the fundamental (the vowel's first formant near 785 Hz; choir-sound agrees), so a loudest-pitch-class read hears
+a fifth there; the sung fundamental is the played note. In front of a drive (Tube Screamer, Drive 50) the choir is
+squashed with the guitar (crest 15.9 -> 8.7 dB): Frost Cab puts it before the drives so it hears the clean string (his answer, 2026-12-02: keep it before).
+Nobody has listened.
+
+Build: `au/build-choirlead.sh` (links Accelerate; refuses to install while FL runs: `NOINSTALL=1`, then copy after
+`lsof` shows FL does not hold it). Its window: `au/ChoirLeadView.mm` (graphite, his rulings retire navy). Frost Cab:
+board slot 15 (`{15, choirlead::kInfo, ...}`), test rig "Choir Lead into a clean Deluxe"; not in FL's preset menu,
+which holds only rigs he played (his 2026-11-30 rule).
+
+## Guitar 808 — `src/guitar808.hpp` (namespace `guitar808`), FL name **Frost: Guitar 808** (FrML / Gt88, `FrostGuitar808.component`)
+
+His ask, 2026-12-03: *"can you work on making a pedal effect that turns a guitar into an 808 sound"*, with *"aim for look
+at me"*. A Frost original (no real pedal): every pick hits an 808 on the lowest note you play. His answers: Yeern 101 by
+default with every LOOK AT ME 808 to pick from; the lowest note, folded into the 808's range, slides gliding the 808; a
+Wet knob, the 808 alone by default.
+
+- **The 808 is LOOK AT ME's own**, `LookAtMe/src/frost808.hpp` (`f808::Engine`), included by path and never copied: all
+  31 of its sounds (Sound, default 30 = YEERN 101), its 4x oversampling and its drive. When LOOK AT ME's 808 changes,
+  this pedal changes with it; re-measure the levels below.
+- **When it hits: two ears.** A click ear (`PickEar`, owned here): the guitar above 1.5 kHz in 2.5 ms blocks, the newest
+  15 ms against the 30 ms before, a pick when it jumps 3.5x (`kRatio`; on his notes 3.5 caught the most lines). And Choir
+  Lead's note ear (`src/choirlead_tracker.hpp`, included): a new note's attack also hits, once the 808 has rung 150 ms
+  (`kAttackAfterS`), which catches a low note picked softly after a bright one. A hit must clear the **Gate** (-68 dB
+  default: the pick's brightest 15 ms, rms dBFS above 1.5 kHz) and sit within 24 dB of how loud he is playing
+  (`kRelGain`; the playing level falls 1.5 dB a second, so a pause does not open the floor to his hands).
+- **Which note:** the lowest note the ear hears, folded into the 808's range (Octave: 808 range / 1 octave down / 2
+  octaves down). Slide Follow glides the 808 with the string when the note bends or slides without a new pick, and onto a
+  hammer-on over Slide time; Off hits the new note again.
+- **How loud:** every hit plays at full velocity and the 808's level follows the pick: the loudest 30 ms after it
+  (`kMatch` 0.78, gliding 2 ms), so a soft pick is a soft 808 at the same tone. A pick on a ringing 808 never drops it
+  under what it is sounding now (read off the 808's own output: re-hits of a ringing note move it -1.0 dB at worst on
+  his Take 3; reading the envelope instead dropped them 4 dB, because the Yeern 101 is driven). Wet is equal power (at 50
+  the guitar and the 808 each 3 dB down), and over -4 dBFS a soft ceiling holds the out under -1 dBFS.
+- **Knobs** (append-only): Wet (100 = the 808 alone; 0 the guitar alone), Level (-24..+12 dB), Sound, Octave, Slide,
+  Gate, Length and Slide time. Length and Slide time are doublings of the chosen 808's own (0, the middle, is the sound
+  as LOOK AT ME plays it; -2 a quarter; +2 four times): on Yeern 101 6.5 s to -60 dB while the string rings, and a 90 ms
+  glide. Both windows say what they come to in seconds and milliseconds (`lengthSeconds`, `slideMs`). Latency 0.
+- **The window** (`au/Guitar808View.mm`, 1180x700): candy red after LOOK AT ME; the 31 808s on a black panel under
+  LOOK AT ME's own five shelves (LONG, SHORT, DISTORTED, GROWL / SUB, KICKS), one click each, the picked one framed and
+  dotted (not told by colour), in LOOK AT ME's own lettering (ice-white names, cyan shelf headings, the picked 808 an
+  ice-white bar with dark letters); LENGTH and SLIDE TIME under the KICKS, their knob ends saying what -2 and +2 come to
+  for the chosen 808 (Yeern 101: 1.6 s to 26 s, 22 ms to 360 ms; the kit's `scaleEnd:`); GATE, OCTAVE and SLIDE under
+  the heading THE PICK AND THE NOTE. Wet reads GUITAR ONLY / 808 ONLY / EVEN MIX / a %, the same words on Frost Cab's strip.
+
+**Measured on his playing** (nothing played aloud). `tools/guitar808test.cpp`:
+
+| Check | Result |
+|---|---|
+| `lines`: his low one-shots E2..G3 joined into lines (hard, medium, soft; string stopped or ringing; 150, 200, 300 ms apart), 864 picks | 72 % hit (floor 70 %); hard and medium picks 300 ms apart 93 % (floor 85 %) |
+| `notes`: 103 one-shot files | 100 hit once, 3 more than once; pick to hit median 3.7 ms, worst 14.8 ms (FL's block is 4.3 ms); the 808 on the folded note 94.8 % of the time (worst file 60.0 %) |
+| `takes`: his four full takes against Frost Sampler's pluck cutter (a second ear of a different shape); graded = plucks within 24 dB of the take's playing level (the pedal's own floor); fails on on-time under 80 %, over 1.75 hits a pluck, or over 2 % of loud picks with the 808 15 dB+ under the guitar | Take 3: 58 of 59 on time (98 %), 1 late, 0 quiet; Take 4: 194 of 211 (92 %), 12 late, 5 missed, 0 quiet; 1.43 / 1.47 hits a pluck. Takes 1 and 2 (20 s quiet tests, playing at -41 / -32 dBFS) FAIL on time: Take 1 5 of 8 (3 missed in a scraping stretch whose clicks are -72..-80 dB), Take 2 9 of 12 with 3 "late": traced, the late ones are the cutter starting a slow swell 90 ms before the pick's own click (9.24 s vs a x243 click at 9.330 s, the 808 at 9.333) |
+| other kinds (render, hits per file) | palm mutes 12 hits in 12 files, chucks 7 in 6, body hits 19 in 18, harmonics 27 in 24; his 26 noise files 73 hits (squeaks and taps hit: they are recorded as loud as his picks) |
+| `sounds` (all 31 808s on his takes, WHOLE) | level-matched 2026-12-04 (his "Yes, match them"): a trim on each sound's own Volume (`kSoundTrimDb`, after its drive: only the level moves), fitted by `sounds ... Fit=1` on his six dry takes and his full 17-min Take 4, by how loud each hits (loudest 400 ms) and its loudness over the take, to Yeern 101 - 1.5 dB, capped so no peak goes over -1.5 dBFS (the soft ceiling takes 0.4 dB off there). Loudest to quietest sound: 2.6-5.4 LU on those takes; 3.1-4.9 LU on his whole Takes 2 and 3, which the fit never saw (8.6-11.2 LU there at LOOK AT ME's own levels). Most of what is left is PLUCKED and CHIP KNOCK (and REESE), about 2 dB short of the rest: louder and his hardest picks would take their clicks into the ceiling. Loudest peak -1.9 dBFS. Fails over 5.5 LU; control: a `-DG808_NO_TRIM` build fails |
+| CPU (48 kHz) | 0.1-0.2 % of one core waiting, 1.4-2.2 % with the 808 ringing (measured with the machine at load 20). Over the suite's 1 % aim: the cost is LOOK AT ME's own 808, which runs 4x oversampled for its distortion; the pedal includes that 808 rather than copying a cheaper one, so it sounds the same as LOOK AT ME |
+| `check` (31 checks, all pass) | the 808 on the right note (E2 plays E1; a strum on its lowest note; a line of three; 8 re-picks), each with a control; a slide glides (control: Slide Off hits again); a hammer-on glides, slower at Slide time +2; Length -2 falls faster and +2 slower; a muted note stops the 808; silence and hiss do not hit; the Gate (control at the default); Wet 0 is the guitar untouched, Wet 100 drops the guitar 30 dB; reset renders as fresh; blocks of 1, 208 and 4096 the same; 44.1 and 96 kHz on the right note; a +3.9 dBFS pick stays under -1 dBFS alone and at Wet 50; 40 fast picks never hit more than picked |
+
+Loud picks with a near-silent 808 (review 2026-12-03): a scrape 45 ms before a real pick fired the hit at the scrape's
+level and the real pick, inside the 50 ms no-re-hit gap, was thrown away, so the 808 stayed at the scrape's level. Now a
+pick inside the gap reopens the 30 ms level window (no new hit). Take 4's loud picks with the 808 15 dB+ under the guitar:
+10 of 116 -> 0 (Take 3: 1 -> 0); `takes` now fails on this, and fails the engine from before the fix (the control).
+
+Why the Gate is -68: on his four takes -68 caught as many plucks or more than -76 (Take 4 246 -> 249) with fewer extra
+hits (Take 1 15 -> 8, Take 3 115 -> 100, Take 4 497 -> 444), and his one-shot lines and notes did not change from -76 to
+-68 (-64 began losing Take 1's softest pick). Two other ways to cut the extra hits were tried and NOT shipped, both on
+the same mechanism (his re-picks of a ringing string start quieter than the ring): the whole band must rise after a
+click (energy or peak, 0-6 dB) cost 6-28 % of the lines' real picks; a click on a ringing 808 must be within 6-18 dB of
+that note's own click cost 8-15 points of the lines and cut only 1-12 extra hits on Take 3.
+
+Loudness, from his library files (BS.1770 integrated, `tools/guitar808_levels.py`), against the dry take:
+
+| Take | Dry | 808 alone | vs dry | Wet 50 | vs dry |
+|---|---|---|---|---|---|
+| 1 Single notes (his one-shots) | -19.4 LUFS | -16.5 | +2.9 LU | -17.8 | +1.6 LU |
+| 2 G3 let ring | -23.0 | -17.2 | +5.8 LU | -19.3 | +3.7 LU |
+| 3 Chord (his 1chord) | -16.8 | -18.3 | -1.5 LU | -17.6 | -0.8 LU |
+| 4 Soft take (his Take 1) | -16.4 | -22.2 | -5.8 LU | -18.8 | -2.4 LU |
+| 5 Banjo slide | -20.3 | -17.9 | +2.4 LU | -19.0 | +1.3 LU |
+| 6 Banjo-like rolls (L4D2 stem, 32 s) | -15.0 | -18.2 | -3.2 LU | -16.4 | -1.4 LU |
+
+No file clips: the 808 alone peaks -6.3 dBFS at most, Wet 50 -1.8 dBFS at most. (Measured 2026-12-04 after the level match,
+which set Yeern 101 1.5 dB under its old level; the Level knob gives it back.)
+
+**Known limits:** about 1.4-1.5 hits a pluck on his long takes (re-picks, scrapes and squeaks that click like a pick);
+fast picking, 150 ms apart (`lines`): hard picks 39 of 48 caught when the last string is stopped, 30 of 48 while it
+rings; medium 32 and 23; soft 24 and 24 (300 ms apart: 93 % of hard and medium); a G3 let ring stays loud as an
+808 while the string dies. Nobody has listened: every number here is measured offline.
+
+The renders are in his library: Packs > Samples > 6 My Recordings > Guitar 808 pedal - before and after (1 Before = the
+dry take; 2 After = the 808 alone at the defaults; 3 Wet 50; 4 all 31 808 sounds on the same single notes, in LOOK AT
+ME's five shelves).
+
+Build: `au/build-guitar808.sh` (links Accelerate for the note ear; refuses to install while FL runs: `NOINSTALL=1`).
+window_check 10/10. Installed 2026-12-03 22:35 with FL closed (and the new Frost Cab); `auval -v aufx Gt88 FrML` and
+`auval -v aufx FCab FrML` pass on the installed copies. Reinstalled 2026-12-03 23:43 with the review fixes (the scrape fix,
+the window's lettering, every knob's ends in words or dB), FL closed with his yes; again 2026-12-04 00:21 with a first
+level match fitted on one file only (superseded: the whole-take trims above are built and checked, and wait for the
+next FL close to be installed); auval passes on both again, `auval -a`
+shows no "Cannot open". FL's scan (Plugin Manager's Find installed plugins) wrote `Guitar 808.fst`, copied into
+`Plugin database/Effects/Frost/`. Frost Cab: board slot 16, FIRST on the board (it must hear the clean guitar: after Choir Lead, where
+it went in first, the choir's notes hit the 808 5 times on his G3 let ring, not once; the pedals after it hear what it
+sends, the 808 alone at Wet 100); its strip shows Length and Slide time in s and ms; test rig "Guitar 808: the 808
+straight out" (no amp, no cabinet: a guitar head and cabinet cut the 808's sub away); not in FL's preset menu (his
+2026-11-30 rule).
+
 ## Pedal windows (2026-11-23)
 
 The eleven suite pedals that opened with FL's plain slider list now each have a window DESIGN, drawn in code with the

@@ -51,6 +51,8 @@ bandicoot like section". In that spirit only; no game's tune, sound or name is c
   through a 50 ms two-head shifter in its feedback; only 190 Hz..2.7 kHz climbs, so nothing low feeds itself) and
   SPREAD (kcSpread: a slow 4-tap stereo chorus). Both are part of the sound (saved in factory sounds), both skip
   themselves at 0: the 189 older sounds render byte-identical to the build before (575 s compared).
+  Since 2026-12-02 the SHIMMER hall is the suite's one, `FrostSuite/kit/shimmer.hpp` (frost::Shimmer), shared with the
+  Choir Lead pedal (PedalCircuits); Frost Chip's renders were compared byte for byte before and after the move.
 - 40 sounds, groups 13-15 (cgJungleLead, cgJungleKeys, cgJungleLow), page JUNGLE (sixth button; page buttons 68 wide).
 - Engine::clear() now starts the song clock over (beatPos = 0), so a reset plugin plays a WAVE LAND travel the same as
   a fresh engine.
@@ -119,7 +121,7 @@ His ask: "how do i change the drum kit and its channels" then "Yes, add it" (a p
 - Window: a third door on the cloud screen, DRUMS, and a DRUMS / SOUNDS + KNOBS button beside BACK on both screens (view
   classes _13). Left: the 12 pads (a drawing of each drum, its key, its name, what it plays now); click = pick it and hear it.
   Right: BUILT-IN <drum> and the 29 sounds in family columns; EVERY DRUM BUILT-IN bottom right; KIT and DRUM OUTS switches.
-  All words on it are 13 pt; picked = the pale block (ink on the map) with a ▶.
+  All words on it are 13 pt; picked = a sunken navy block, white bold words and a ▶ (the Windows 95 look, 2026-11-30).
 - Checks: chiptool test section 18 (9 checks: names resolve, a swapped kick IS its factory sound sample for sample, the other
   11 drums unchanged, all 348 drum x sound pairs heard and silent after, tuned hat follows, swap mid-song, DRUM OUTS);
   mutation control: with `kitRefresh` cut out, 4 of them go red. au_check (136 ok) clicks the screen, swaps, proves the
@@ -151,3 +153,98 @@ Owner: "you should be able to drag a sound into frost chip to 8 bitify it", then
 - Backup before it: ~/RiderProjects/FrostChip-backup-2026-11-23-before-your-sound.
 - Installed 2026-11-23 16:27 with FL closed; auval passes (73 params).
 - Not tested: a real drag out of FL Studio's browser (only a Finder-style drag was simulated). Nobody has listened.
+
+## LEAD DESK: Frost Chip as a lead instrument (2026-11-30)
+
+Owner, pointing at the LEADR plugin: "this should basically be what frost chip is". His picks: a whole new main screen,
+both sounds (the chip AND a sampler of one-shots), in Frost's own retro desktop look; every older screen one click away.
+
+- `au/ChipDesk.mm` / `.h`  the LEAD DESK, the screen the window opens on (`_menu = 4`). Icons down the side: PRESETS,
+  ONE-SHOTS, then doors to the older screens (THE CLOUD, 3D HANDS, DRUMS), SAVE, HISTORY. The picture (below), PREV /
+  CRAFT / NEXT / CHAOS on its monitor, the preset strip, the FX RACK of six PLACES (drawn in
+  the order the sound goes through them; LOCK, BYPASS), six tabs (SAMPLER, OSC, FX, TEXTURE, CHORDS, WATERFALL) over a
+  green scope, SYNTH <-> SAMPLE, MASTER (VOLUME, EQ, TAPE, FILTER, the keys' OCTAVE, A CLICK PLAYS IT) and three octaves
+  of keys lit by every sounding note. The FX tab is the place editor: each place's arrows choose its unit and swap it
+  with the place that held it, so the six units always have a place. OSC keeps ALL KNOBS and YOUR SOUND; every older
+  screen has a LEAD DESK button back. The history, where PREV stands, the tab and the PRESETS page are kept per plugin
+  (closing and reopening the window keeps them; the plugin going forgets them: chipDeskAUGone).
+- The LEAD DESK is drawn as a Windows 95 window (owner, 2026-11-30: "make the window look like windows 95"): grey
+  #c0c0c0 face, white/grey/black bevels (raised buttons, sunken fields, etched groups), a navy title bar with the chip
+  icon, a teal desktop behind the icons, Tahoma Bold / Microsoft Sans Serif (both ship with macOS), checkboxes for the
+  ON/OFF switches, spin boxes for the steppers, a sunken channel and raised thumb for every bar, CRAFT as the default
+  button (black ring). What is ON shows by shape and lightness, never by hue: a sunken navy block with white bold text
+  and a pointer, against raised grey with black regular text. Every other screen wears the same look since the same day
+  (below, "Every screen in Windows 95").
+- `au/desk_picture.h`  the picture: a beige Windows 95 PC whose screen is a 95 desktop (MY PC and FROST icons, the
+  taskbar with Start, the FROST CHIP task and this Mac's clock) over a Frutiger Aero wallpaper (owner, 2026-11-30: "i
+  meant the little picture ... add some frutiger aero type aesthetics", his pick "Aero world in a 95 PC"): blue sky, the
+  sun's glow and glint, drifting clouds, glossy hills, a glittering lake, the glass ice castle (its windows go from dark
+  glass to white with the sound), glossy bubbles that rise (more when loud), a line of white light with an aqua glow
+  whose shape is the sound's wave, the 95 pointer wandering the hills; a power light in a dark socket on the plastic
+  goes from dark green to white-hot. Loudness is read in dB (-45 dB nothing, -15 dB all), so a sound at the factory
+  level (-21 dB) drives it most of the way. 177 x 203 pixels drawn 2x; the screen's words are text
+  (13 pt, weighed by the word checks), placed by aero::wordAt(). No Windows logo: Start wears an Aero orb.
+  `tools/picture_preview.mm` draws quiet, playing and loud frames of it without the plugin, and `video <f32> <dir>` the
+  frames of a sound (lead_test `playpreset <name> <out>` renders one: renders/lead-desk-picture-snow-super-lead.mp4); lead_test 13 holds that it answers
+  the sound (with a same-frame control).
+- `src/lead.hpp`  the LEAD engine round the chip: CHORD LOCK (same chord / in key / progression, STRUM), WATERFALL,
+  the two-slot SAMPLER, TEXTURE, FILTER, EQ, TAPE, the rack (the suite's own Booth Echo/Reverb/Chorus, Frost
+  Compressor, PH-3, included by path), and VOLUME, the very last gain (kcVolume: CHIP LEVEL only scales the chip).
+  BAND PASS is two unity-peak sections made from the suite biquad's all-pass (half of x minus allpass(x)). The rack's
+  order is kcRack1..kcRack6 (chipRackOrder, shared with the desk: a unit named twice runs once, one in no place runs last).
+- `src/oneshots.h`, `au/oneshots/` (48 one-shots recorded from Frost plugins by `tools/make_oneshots.cpp`; the same
+  files are in FL's Packs > Samples > 4 Bass, Synth & Drones > Frost Chip One-Shots), `src/slots.h`.
+- `src/craft.hpp`  CRAFT and CHAOS: a new sound from the parts, keeping the picture, view and drums (and the rack with
+  LOCK). craftVolume() sets VOLUME so a crafted sound lands at the factory loudness; fitted on 600 sounds played through
+  the engine (`lead_test craftprobe <csv> [n]`), then on 3000 (2026-11-30). That is now only the first guess:
+  `src/craft_measure.hpp` (craftMeasured) PLAYS each new sound on a scratch engine (C4, a second) and sets VOLUME from
+  what it measured, to -21 dB (the FROST LEAD loudness) and never past 0.85 peak; a sound still near silent at full
+  VOLUME is made again (up to 8 times). Rules alone kept missing: 8 CHAOS sounds in 1000 came out under -45 dB (a band
+  or notch filter that missed every harmonic of the note), and no rule on the controls can see where a note's
+  harmonics fall. The desk and lead_test call the same function.
+- 24 FROST LEAD factory sounds (first page of PRESETS), each set by its VOLUME to -21 dB (+-2; lead_test 11 holds it,
+  with a 6 dB-hot control). MY SOUNDS = your saved sounds, binary plist `*.frostchip` files in ~/Music/Frost Chip/Sounds
+  (env FROSTCHIP_SOUNDS_DIR moves it for tests): every control, plus the dropped slot sounds (16-bit, as a project keeps
+  them), YOUR OWN's wave and the SCULPT ball; SAVE asks before replacing a name already there. Version-1 files (values
+  only) still load. HISTORY keeps the last 40 sounds with edits.
+- A clicked sound that uses a one-shot or a reverb room is played only once those are loaded (they load on a helper
+  thread; a note started before is silent), at most half a second later.
+- `tools/lead_test.cpp`  `./build/lead_test` (98 checks: rest = the chip sample for sample, chords, waterfall, sampler,
+  filter, rack and its places (7j-7l), textures, CPU, every FROST LEAD sound's loudness, and section 12: 1000 crafted sounds (500 CHAOS) on unseen seeds,
+  none silent, none past 0.9, CRAFT's middle 80% at the factory loudness, with its control; 13: the picture answers the sound), `renderall <f32>`.
+  Build: `clang++ -std=c++17 -O2 -arch arm64 -DROOT=\"$PWD\" tools/lead_test.cpp -framework Accelerate -o build/lead_test`.
+- au_check's desk section drives every tab, bar, stepper, browser, the keys, CRAFT/PREV/NEXT/LOCK/CHAOS, the rack's
+  places, HISTORY (and a second window on the same plugin), SAVE and MY SOUNDS (a dropped WAV kept in a saved sound), a
+  dropped WAV on slot B, the doors, and weighs the words of every face (13 pt+, none cut, none overlapping; a factory
+  name is never shortened with "...", and a control made too narrow must read as cut).
+- Section 10's CPU budget (8% of a core) reads the machine as well as the code: it fails when peers load the Mac.
+- Window classes `_15`; 148 params (kcRack1..6 the newest); version 1.1.0. render_all of the 229 older sounds is byte-identical through the
+  new path. Backup before it: ~/RiderProjects/FrostChip-backup-2026-11-30-before-lead.
+- Installed 2026-11-30 19:50 with FL closed (the Windows 95 desk, the Aero PC picture, measured CRAFT): auval passes (148 params), the installed binary's md5 is the build's. Nobody has listened: levels, peaks and silence are measured (lead_test 11 and 12), not heard.
+
+## Every screen in Windows 95 (2026-11-30)
+
+His pick, asked whether the other screens should follow the desk: "Windows 95 too", every word 13 pt or more.
+- `au/win95.h`  the one kit both windows draw with (palette, bevels raised / sunken / etched, the title bar's chip icon,
+  the drawn ▶ and arrow marks, checkbox ticks). The desk was moved onto it unchanged: every desk photograph is the same
+  pixels as before outside its moving picture (control: the desk opened unmasked differs by 349 px).
+- `au/ChipView.mm` (THE CLOUD, SOUNDS + KNOBS, 3D HANDS, DRUMS, YOUR SOUND, the drop dialog): a navy title bar
+  "FROST CHIP - <SCREEN>" in Tahoma Bold with the doors as raised buttons in it (◀ back, ▶ on); a grey face, two raised
+  panels with bold group titles and etched lines; the picture and the 3D stages framed sunken, drawn as before. Chosen =
+  sunken navy, white bold words and a drawn ▶ (where the block is too narrow for the ▶: sunken navy and white words, so it
+  is still told by lightness and shape); not chosen = raised grey, black words. Bars are a sunken channel with a navy
+  fill and a raised thumb, ON/OFF switches are checkboxes (ticked + "ON" in bold), steppers are spin boxes, page tabs are
+  95 tabs (the open one grey, taller, joined to its page, its name bold), the cloud's hints a status bar, the drop dialog
+  a 95 dialog (on YOUR SOUND it stands over the drop zone, whose words hide while a sound is dragged over). Every word
+  13 pt or more, in the desk's faces from win95.h (Microsoft Sans Serif, Tahoma Bold); the picture's captions sit above
+  the OLD MAP's border with a full black outline, and the map's empty name plate is gone (the name is in the title bar).
+  A row's name before a trackbar, spin box or checkbox has that control's start as its room, so the word sweep catches a
+  name running into it. The dress bake and the torches are gone. The window stays 1386 x 774; the
+  scene still changes the pictures.
+- au_check presses every control on these screens by NAME (`rectFor:`, the window's own layout), and weighs the words of
+  every photograph it takes of them (13 pt+, inside the window, inside their box, off the pillar between the panels,
+  none on another; the drop dialog's words among themselves). Control: the window plants a 10 pt word, two words on each
+  other and one too long for its box (startWords: 9) and the sweep must flag all three. 2026-11-30: 234 ok, 0 failed;
+  47 photographs, 13003 words, none in trouble; the desk's 27 faces too.
+- Sound unchanged: lead_test 98 ok; `lead_test renderall` byte-identical to the render before the restyle.
+- Backups: ~/RiderProjects/FrostChip-backup-2026-11-30-before-win95-screens-au and -tools.

@@ -134,7 +134,7 @@ public:
             section.process(left + at, right ? right + at : nullptr, (int)(upTo - at));
             for (int k = fstr::kLowKey; k <= fstr::kHighKey; k++) now.key[k] = std::max(now.key[k], section.keyLevel[k]);
             now.level = std::max(now.level, section.levelNow); now.players = std::max(now.players, (float)section.playersNow);
-            for (int d = 0; d < 2; d++) now.desk[d] = std::max(now.desk[d], (float)section.deskNow[d]);
+            for (int d = 0; d < 3; d++) now.desk[d] = std::max(now.desk[d], (float)section.deskNow[d]);
             at = upTo;
         }
         for (; next < waiting; next++) act(due[next]);   // (an event stamped past the buffer's end)

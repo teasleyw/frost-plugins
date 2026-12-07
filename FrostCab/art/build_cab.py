@@ -397,8 +397,36 @@ def p_microamp():   # the Micro Amp (2026-11-25), in its own window's look: a sm
     cyl("foot", 0.006, 0.016, (PX, 0.022, h + 0.014), chrome, bevel=0.002)
     cyl("lamp", 0.004, 0.003, (PX, 0.066, h + 0.0015), led_on)   # behind the footswitch it would hide from the camera
 
+def p_choirlead():   # Choir Lead (2026-12-02), in its own window's look: a graphite-black box (his rulings retire navy) with the
+    # cream stripe across its front, three big knobs over six small ones (its window's two rows), the footswitch left of
+    # centre with its light beside it, as the window has them. 10 cm wide, so it fits its spot on a full board (83 pt)
+    w, d, h = 0.10, 0.115, 0.05
+    compact_box("choirlead", rgb("242528"), w, d, h,
+                [(-0.03 + i * 0.03, 0.096, 0.0095, knob_black) for i in range(3)] +
+                [(-0.04 + i * 0.016, 0.066, 0.0055, knob_black) for i in range(6)], foot=False, lamp=False)
+    box("stripe", (w - 0.012, 0.002, 0.007), (PX, -0.0006, h * 0.66), mat("cream stripe", rgb("f3ead3"), 0.4))   # on the front face: the camera sees it
+    cyl("foot nut", 0.009, 0.006, (PX + 0.006, 0.026, h + 0.003), chrome)
+    cyl("foot", 0.006, 0.012, (PX + 0.006, 0.026, h + 0.012), chrome, bevel=0.002)
+    cyl("lamp", 0.004, 0.003, (PX - 0.028, 0.026, h + 0.0015), led_on)
+
+def p_guitar808():   # Guitar 808 (2026-12-03), in its own window's look (after LOOK AT ME): a candy-red box with the pale stripe
+    # across its front, Wet and Level big at the back left, the small Gate under them, the black sound panel with its iced rim
+    # on the right, the footswitch with its light beside it at the front. 10 cm wide like Choir Lead, so it fits its spot
+    w, d, h = 0.10, 0.115, 0.05
+    compact_box("guitar808", mat("candy red", rgb("b3141b"), 0.22, 0.25), w, d, h,
+                [(-0.034, 0.094, 0.0095, knob_black), (-0.01, 0.094, 0.0095, knob_black), (-0.036, 0.066, 0.0055, knob_black)],
+                foot=False, lamp=False)
+    box("sound panel rim", (0.04, 0.062, 0.0016), (PX + 0.024, 0.078, h + 0.0008), mat("iced rim", rgb("c8ced6"), 0.3, 0.6))
+    box("sound panel", (0.036, 0.058, 0.0022), (PX + 0.024, 0.078, h + 0.0011), mat("sound panel black", rgb("05080c"), 0.3))
+    for i in range(6):   # the 808s' names, as faint cream lines on the panel
+        box(f"sound line {i}", (0.026, 0.0022, 0.0024), (PX + 0.024, 0.056 + i * 0.0085, h + 0.0012), mat("cream stripe", rgb("f3ead3"), 0.4))
+    box("stripe", (w - 0.012, 0.002, 0.007), (PX, -0.0006, h * 0.66), mat("cream stripe", rgb("f3ead3"), 0.4))   # on the front face: the camera sees it
+    cyl("foot nut", 0.009, 0.006, (PX + 0.006, 0.026, h + 0.003), chrome)
+    cyl("foot", 0.006, 0.012, (PX + 0.006, 0.026, h + 0.012), chrome, bevel=0.002)
+    cyl("lamp", 0.004, 0.003, (PX - 0.028, 0.026, h + 0.0015), led_on)
+
 # the board's pedals by their own codes (src/frostcab.hpp kBoard; the window finds each picture by the pedal's subtype)
-PEDALS = [("BsMk", p_bassmaker), ("BsPr", p_basspresence), ("FWah", p_wah), ("Octv", p_octavia), ("BBP9", p_bluebox90), ("FzFc", p_fuzzface), ("MAmp", p_microamp), ("TS80", p_tubescreamer), ("DS1c", p_ds1),
+PEDALS = [("BsMk", p_bassmaker), ("BsPr", p_basspresence), ("ChLd", p_choirlead), ("Gt88", p_guitar808), ("FWah", p_wah), ("Octv", p_octavia), ("BBP9", p_bluebox90), ("FzFc", p_fuzzface), ("MAmp", p_microamp), ("TS80", p_tubescreamer), ("DS1c", p_ds1),
           ("UVib", p_univibe), ("PH3s", p_ph3), ("CE2c", p_ce2), ("TpEc", p_tapeecho), ("SpRv", p_springreverb)]
 for code, f in PEDALS:
     CUR[0] = f"pedal-{code}"; f()

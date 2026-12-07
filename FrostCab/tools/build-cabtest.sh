@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p ../build
-clang++ -std=c++20 -O2 -arch arm64 -o ../build/cabtest cabtest.cpp
+clang++ -std=c++20 -O2 -arch arm64 -framework Accelerate -o ../build/cabtest cabtest.cpp
 ../build/cabtest

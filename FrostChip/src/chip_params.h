@@ -75,6 +75,57 @@ enum {
     kcDropNoise,    // % of Frost Chip's own noise in place of the recording, at the recording's loudness
     kcDropRate,     // Hz the recording is stepped at: lower = grittier (16000 near the real thing .. 2000 crunchy)
     kcDropMetal,    // the noise is the short metallic loop (a buzz) instead of a hiss
+    // ---- LEAD (2026-11-30): Frost Chip as a lead instrument, after LEADR (his "this should basically be what frost chip is"):
+    // a two-slot sampler beside the synth, chord lock, the WATERFALL arp, a filter, an FX rack, textures, tape and EQ.
+    // src/lead.hpp is the engine. Every one of these at its default changes nothing: the 229 older sounds render as before.
+    kcSuperDetune,  // SUPER (Wave 9): how far apart its seven saws are tuned, 0..100 (100 = about 80 cents either side)
+    kcSuperMix,     // % of the six outer saws against the middle one
+    kcBlend,        // SAMPLE <-> SYNTH: 0 the synth alone .. 50 both full .. 100 the sampler alone
+    kcSmpA,         // slot A: 0 EMPTY, 1 YOUR FILE (a sound dropped on slot A), 2.. the factory one-shots (src/oneshots.h)
+    kcSmpB,         // slot B, the same
+    kcSmpALevel, kcSmpBLevel,     // % each slot's level
+    kcSmpAOct, kcSmpBOct,         // octaves up or down
+    kcSmpATune, kcSmpBTune,       // semitones up or down
+    kcSmpALoop, kcSmpBLoop,       // the middle of the sound loops round while the key is held
+    kcSmpARev, kcSmpBRev,         // played backwards
+    kcSmpDeclick,   // a few ms fade at each end of a sound, so no slot ever clicks
+    kcSmpNorm,      // each sound brought to the same loudness
+    kcSmpAttack, kcSmpDecay, kcSmpSustain, kcSmpRelease,     // the sampler's own volume shape (ms, ms, %, ms)
+    kcFilter,       // the filter after everything: OFF, LOW PASS, HIGH PASS, BAND PASS, NOTCH
+    kcFilterCut,    // Hz
+    kcFilterRes,    // % resonance
+    kcEqLow, kcEqMid, kcEqHigh,   // dB: 200 Hz shelf, 1 kHz bell, 5 kHz shelf
+    kcTape,         // % tape: soft saturation and a little warmth
+    kcFxDelay, kcFxDelayMix, kcFxDelayTime, kcFxDelayFeedback, kcFxDelayPing,    // the rack: DELAY (Booth Echo's own engine)
+    kcFxReverb, kcFxReverbMix, kcFxReverbRoom,                                   // REVERB (Booth Reverb's own engine)
+    kcFxChorus, kcFxChorusMix, kcFxChorusDepth,                                  // CHORUS (Booth Chorus's own engine)
+    kcFxComp, kcFxCompSqueeze,                                                   // COMP (Frost Compressor's own engine)
+    kcFxWide, kcFxWideWidth,                                                     // WIDE (mid/side width)
+    kcFxPhaser, kcFxPhaserRate, kcFxPhaserDepth,                                 // PHASER (PH-3 Phase Shifter's own engine)
+    kcFxLock,       // LOCK FX: picking a sound keeps the rack as it is
+    kcFxBypass,     // BYPASS FX: the whole rack off at once (each slot keeps its own switch)
+    kcTexture,      // TEXTURE: OFF, VINYL, TAPE HISS, RAIN, WIND, SNOWFALL, CHIMES, RADIO, a bed under the notes
+    kcTextureLevel, // %
+    kcTextureFollow,// on: the texture swells in with the notes and fades after them; off: it plays all the time
+    kcChord,        // CHORD LOCK: one key plays a whole chord
+    kcChordType,    // which chord (kChipChordTypes)
+    kcChordMode,    // SAME CHORD on every key, IN KEY (the chord that belongs to the key on that note), PROGRESSION (one held key plays a whole progression)
+    kcChordKey,     // the song's key for IN KEY: C..B
+    kcChordScale,   // MAJOR or MINOR, for IN KEY
+    kcChordProg,    // which progression (kChipProgs)
+    kcChordBars,    // how long each chord of a progression lasts
+    kcChordVoicing, // CLOSE, OPEN, WIDE, LOW + HIGH
+    kcStrum,        // STRUM: the chord's notes come in one after another
+    kcStrumTime,    // ms between them
+    kcStrumDown,    // top note first
+    kcFall,         // WATERFALL: a cascading arp; each note keeps ringing under the next ones, so it pours into a wash
+    kcFallRate,     // the step, in time with the song (kChipFallPerBeat)
+    kcFallDir,      // UP, DOWN, UP + DOWN, RANDOM, CASCADE
+    kcFallOct,      // octaves it pours over
+    kcFallRing,     // how many steps each note keeps ringing
+    kcFallFade,     // % each note of a run is softer than the one before
+    kcVolume,       // % the whole sound, last of all (the LEAD DESK's VOLUME; kcLevel is the chip's own): 100 = as it was
+    kcRack1, kcRack2, kcRack3, kcRack4, kcRack5, kcRack6,   // the FX RACK's six places: which unit each holds, in the order the sound goes through them
     kcNumParams
 };
 
@@ -110,6 +161,40 @@ enum { kNumArps = sizeof(kArps) / sizeof(kArps[0]), kArpHeld = 17 };
 // Arp match BPM: how many arp notes fit in one beat of the host's tempo for each choice (T = triplet); 0 = free running
 static const float kChipArpPerBeat[8] = {0, 2, 3, 4, 6, 8, 12, 16};
 
+// ---- LEAD: CHORD LOCK. Each chord as semitones over its root; `stack` = how many notes it takes from the scale in
+// IN KEY / PROGRESSION (3 = a triad, 4 = a seventh, 5 = a ninth; 0 = keep this exact shape on the scale's note).
+// Only APPEND: a saved project keeps the choice as its number.
+#define CHIP_CHORD_TYPES(X) \
+    X("MAJOR", 3, 3, 0, 4, 7, 0, 0) X("MINOR", 3, 3, 0, 3, 7, 0, 0) X("SEVENTH", 4, 4, 0, 4, 7, 10, 0) X("MAJOR 7", 4, 4, 0, 4, 7, 11, 0) \
+    X("MINOR 7", 4, 4, 0, 3, 7, 10, 0) X("SUS 2", 3, 0, 0, 2, 7, 0, 0) X("SUS 4", 3, 0, 0, 5, 7, 0, 0) X("ADD 9", 4, 0, 0, 4, 7, 14, 0) \
+    X("MINOR 9", 5, 5, 0, 3, 7, 10, 14) X("POWER", 3, 0, 0, 7, 12, 0, 0) X("DIMINISHED", 3, 3, 0, 3, 6, 0, 0) X("OCTAVES", 2, 0, 0, 12, 0, 0, 0)
+struct ChipChordType { const char *name; int n; int stack; int iv[5]; };
+#define CHIP_CHORD_ROW(nm, n, st, a, b, c, d, e) {nm, n, st, {a, b, c, d, e}},
+#define CHIP_CHORD_NAME(nm, n, st, a, b, c, d, e) nm,
+static const ChipChordType kChipChordTypes[] = { CHIP_CHORD_TYPES(CHIP_CHORD_ROW) };
+enum { kNumChordTypes = sizeof(kChipChordTypes) / sizeof(kChipChordTypes[0]) };
+// PROGRESSION: one held key plays these chords in turn, each the chord on that degree of the progression's own scale
+// (0 = the key you hold). Common progressions only, no song's own. Only APPEND.
+#define CHIP_PROGS(X) \
+    X("SAD i-VI-III-VII", 1, 4, 0, 5, 2, 6) X("HAPPY I-V-vi-IV", 0, 4, 0, 4, 5, 3) X("DREAM IV-V-iii-vi", 0, 4, 3, 4, 2, 5) \
+    X("SMOOTH ii-V-I-vi", 0, 4, 1, 4, 0, 5) X("DARK i-VI-iv-v", 1, 4, 0, 5, 3, 4) X("EPIC i-VII-VI-VII", 1, 4, 0, 6, 5, 6) \
+    X("HOPE I-IV-vi-V", 0, 4, 0, 3, 5, 4) X("MINOR i-iv-v-i", 1, 4, 0, 3, 4, 0) X("FALLING i-VII-VI-v", 1, 4, 0, 6, 5, 4) \
+    X("FLOAT I-iii-IV-IV", 0, 4, 0, 2, 3, 3) X("TWO i-VI", 1, 2, 0, 5, 0, 0) X("LIFT vi-IV-I-V", 0, 4, 5, 3, 0, 4)
+struct ChipProg { const char *name; int minor; int n; int deg[4]; };
+#define CHIP_PROG_ROW(nm, mi, n, a, b, c, d) {nm, mi, n, {a, b, c, d}},
+#define CHIP_PROG_NAME(nm, mi, n, a, b, c, d) nm,
+static const ChipProg kChipProgs[] = { CHIP_PROGS(CHIP_PROG_ROW) };
+enum { kNumProgs = sizeof(kChipProgs) / sizeof(kChipProgs[0]) };
+static const int kChipScaleSteps[2][7] = {{0, 2, 4, 5, 7, 9, 11}, {0, 2, 3, 5, 7, 8, 10}};
+static const float kChipChordBeats[3] = {2, 4, 8};
+// WATERFALL: steps a beat for each choice of Waterfall step
+static const float kChipFallPerBeat[6] = {1, 2, 3, 4, 6, 8};
+// DELAY time in sixteenths for each choice (Booth Echo counts its time in sixteenths of a beat x4, 1..16)
+static const int kChipDelaySixteenths[7] = {1, 2, 3, 4, 6, 8, 16};
+// the sampler's slot choices: 0 EMPTY, 1 YOUR FILE, then up to 62 factory one-shots (src/oneshots.h); fixed so a saved
+// value always means the same sound whatever the one-shot count is
+enum { kChipSlotChoices = 64, kChipSlotEmpty = 0, kChipSlotFile = 1, kChipSlotFirstShot = 2 };
+
 // DRUM KIT SOUNDS: what any of the 12 kit drums can be swapped to (the DRUMS screen, controls kcKitSound..). Each is a
 // factory sound named by its own name -- the factory sound owns it, so changing that sound changes the drum too -- with
 // the family it is listed under and the loudness it sits at in the kit (the built-in drums sit at 0.5..1.0 the same way).
@@ -130,7 +215,7 @@ static const char *kChipKitFamilies[kNumKitFamilies] = {"KICKS", "SNARES", "HATS
 #define CHIP_KIT_PARAM(label) {label, 0, kNumKitSounds, 0, ckChoice, "", {"BUILT-IN", CHIP_KIT_SOUNDS(CHIP_KIT_NAME)}}
 
 static const ChipParamSpec kChipParams[kcNumParams] = {
-    {"Wave", 0, 8, 0, ckChoice, "", {"PULSE", "TRIANGLE", "SAW", "NOISE", "GENESIS FM", "GAME BOY WAVE", "WAVE LAND", "SCULPT", "SHAPES"}},
+    {"Wave", 0, 9, 0, ckChoice, "", {"PULSE", "TRIANGLE", "SAW", "NOISE", "GENESIS FM", "GAME BOY WAVE", "WAVE LAND", "SCULPT", "SHAPES", "SUPER"}},
     {"Pulse width", 0, 3, 2, ckChoice, "", {"12%", "25%", "50%", "75%"}},
     {"Width cycle", 0, 30, 0, ckKnob, "Hz", {}},
     {"Attack", 0, 500, 0, ckKnob, "ms", {}},
@@ -195,6 +280,79 @@ static const ChipParamSpec kChipParams[kcNumParams] = {
     {"Your sound noise", 0, 100, 50, ckKnob, "%", {}},
     {"Your sound step rate", 2000, 16000, 11025, ckKnob, "Hz", {}},
     {"Your sound metal", 0, 1, 0, ckToggle, "", {}},
+    // ---- LEAD (src/lead.hpp)
+    {"Super spread", 0, 100, 30, ckKnob, "%", {}},
+    {"Super mix", 0, 100, 60, ckKnob, "%", {}},
+    {"Sample / synth", 0, 100, 50, ckKnob, "%", {}},
+    {"Slot A sound", 0, kChipSlotChoices - 1, 0, ckChoice, "", {}},      // names from chipSlotName(): EMPTY, YOUR FILE, the one-shots
+    {"Slot B sound", 0, kChipSlotChoices - 1, 0, ckChoice, "", {}},
+    {"Slot A level", 0, 100, 100, ckKnob, "%", {}},
+    {"Slot B level", 0, 100, 100, ckKnob, "%", {}},
+    {"Slot A octave", -3, 3, 0, ckKnob, "oct", {}},
+    {"Slot B octave", -3, 3, 0, ckKnob, "oct", {}},
+    {"Slot A tune", -24, 24, 0, ckKnob, "st", {}},
+    {"Slot B tune", -24, 24, 0, ckKnob, "st", {}},
+    {"Slot A loop", 0, 1, 0, ckToggle, "", {}},
+    {"Slot B loop", 0, 1, 0, ckToggle, "", {}},
+    {"Slot A reverse", 0, 1, 0, ckToggle, "", {}},
+    {"Slot B reverse", 0, 1, 0, ckToggle, "", {}},
+    {"Sampler declick", 0, 1, 1, ckToggle, "", {}},
+    {"Sampler same loudness", 0, 1, 1, ckToggle, "", {}},
+    {"Sampler attack", 0, 4000, 2, ckKnob, "ms", {}},
+    {"Sampler decay", 5, 8000, 1500, ckKnob, "ms", {}},
+    {"Sampler sustain", 0, 100, 100, ckKnob, "%", {}},
+    {"Sampler release", 5, 6000, 300, ckKnob, "ms", {}},
+    {"Filter", 0, 4, 0, ckChoice, "", {"OFF", "LOW PASS", "HIGH PASS", "BAND PASS", "NOTCH"}},
+    {"Filter cutoff", 20, 20000, 20000, ckKnob, "Hz", {}},
+    {"Filter resonance", 0, 100, 0, ckKnob, "%", {}},
+    {"EQ low", -12, 12, 0, ckKnob, "dB", {}},
+    {"EQ mid", -12, 12, 0, ckKnob, "dB", {}},
+    {"EQ high", -12, 12, 0, ckKnob, "dB", {}},
+    {"Tape", 0, 100, 0, ckKnob, "%", {}},
+    {"Delay", 0, 1, 0, ckToggle, "", {}},
+    {"Delay mix", 0, 100, 30, ckKnob, "%", {}},
+    {"Delay time", 0, 6, 3, ckChoice, "", {"1/16", "1/8", "1/8 DOTTED", "1/4", "1/4 DOTTED", "1/2", "1 BAR"}},
+    {"Delay feedback", 0, 100, 40, ckKnob, "%", {}},
+    {"Delay ping pong", 0, 1, 0, ckToggle, "", {}},
+    {"Reverb", 0, 1, 0, ckToggle, "", {}},
+    {"Reverb mix", 0, 100, 25, ckKnob, "%", {}},
+    {"Reverb room", 0, 3, 1, ckChoice, "", {"SMALL ROOM", "HALL", "ICE CAVE", "CATHEDRAL"}},
+    {"Chorus", 0, 1, 0, ckToggle, "", {}},
+    {"Chorus mix", 0, 100, 50, ckKnob, "%", {}},
+    {"Chorus depth", 0, 100, 35, ckKnob, "%", {}},
+    {"Comp", 0, 1, 0, ckToggle, "", {}},
+    {"Comp squeeze", 0, 100, 40, ckKnob, "%", {}},
+    {"Wide", 0, 1, 0, ckToggle, "", {}},
+    {"Wide width", 0, 200, 160, ckKnob, "%", {}},
+    {"Phaser", 0, 1, 0, ckToggle, "", {}},
+    {"Phaser rate", 0, 100, 30, ckKnob, "%", {}},
+    {"Phaser depth", 0, 100, 100, ckKnob, "%", {}},
+    {"Lock FX", 0, 1, 0, ckToggle, "", {}},
+    {"Bypass FX", 0, 1, 0, ckToggle, "", {}},
+    {"Texture", 0, 7, 0, ckChoice, "", {"OFF", "VINYL", "TAPE HISS", "RAIN", "WIND", "SNOWFALL", "CHIMES", "RADIO"}},
+    {"Texture level", 0, 100, 40, ckKnob, "%", {}},
+    {"Texture follows keys", 0, 1, 1, ckToggle, "", {}},
+    {"Chord lock", 0, 1, 0, ckToggle, "", {}},
+    {"Chord", 0, kNumChordTypes - 1, 4, ckChoice, "", {CHIP_CHORD_TYPES(CHIP_CHORD_NAME)}},
+    {"Chord mode", 0, 2, 0, ckChoice, "", {"SAME CHORD", "IN KEY", "PROGRESSION"}},
+    {"Chord key", 0, 11, 0, ckChoice, "", {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}},
+    {"Chord scale", 0, 1, 1, ckChoice, "", {"MAJOR", "MINOR"}},
+    {"Progression", 0, kNumProgs - 1, 0, ckChoice, "", {CHIP_PROGS(CHIP_PROG_NAME)}},
+    {"Chord length", 0, 2, 1, ckChoice, "", {"HALF BAR", "1 BAR", "2 BARS"}},
+    {"Voicing", 0, 3, 0, ckChoice, "", {"CLOSE", "OPEN", "WIDE", "LOW + HIGH"}},
+    {"Strum", 0, 1, 0, ckToggle, "", {}},
+    {"Strum time", 5, 250, 40, ckKnob, "ms", {}},
+    {"Strum down", 0, 1, 0, ckToggle, "", {}},
+    {"Waterfall", 0, 1, 0, ckToggle, "", {}},
+    {"Waterfall step", 0, 5, 3, ckChoice, "", {"1/4", "1/8", "1/8 T", "1/16", "1/16 T", "1/32"}},
+    {"Waterfall way", 0, 4, 0, ckChoice, "", {"UP", "DOWN", "UP + DOWN", "RANDOM", "CASCADE"}},
+    {"Waterfall octaves", 1, 4, 2, ckKnob, "", {}},
+    {"Waterfall ring", 1, 16, 6, ckKnob, "steps", {}},
+    {"Waterfall fade", 0, 100, 25, ckKnob, "%", {}},
+    {"Volume", 0, 200, 100, ckKnob, "%", {}},
+#define CHIP_RACK_UNITS {"COMP", "CHORUS", "PHASER", "DELAY", "REVERB", "WIDE"}
+    {"Rack place 1", 0, 5, 0, ckChoice, "", CHIP_RACK_UNITS}, {"Rack place 2", 0, 5, 1, ckChoice, "", CHIP_RACK_UNITS}, {"Rack place 3", 0, 5, 2, ckChoice, "", CHIP_RACK_UNITS},
+    {"Rack place 4", 0, 5, 3, ckChoice, "", CHIP_RACK_UNITS}, {"Rack place 5", 0, 5, 4, ckChoice, "", CHIP_RACK_UNITS}, {"Rack place 6", 0, 5, 5, ckChoice, "", CHIP_RACK_UNITS},
 };
 static_assert(kNumKitSounds + 1 <= 32, "a kit drum's choices must fit ChipParamSpec::choices");
 // SHAPES: the four simple shapes, each starting at 0 and rising like a sine, as a function of the phase 0..1
@@ -223,7 +381,20 @@ static inline double chipShapeAt(double shape, double bend, double sync, double 
 static const float kChipOrbitBeats[6] = {0, 16, 8, 4, 2, 1};
 static const float kChipTravelBeats[7] = {0, 32, 16, 8, 4, 2, 1};
 // a control that is where you HOLD the sound, not part of it: loading a factory sound leaves it as it is
-static inline bool chipKeptOnLoad(int p) { return p == kcScene || p == kcView || p == kcKitOuts || (p >= kcKitSound && p <= kcKitSoundLast) || (p >= kcGrabTone && p <= kcRoomOrbit); }   // DRUM OUTS is where the drums go in FL, not a sound
+static inline bool chipKeptOnLoad(int p) { return p == kcScene || p == kcView || p == kcKitOuts || p == kcFxLock || p == kcFxBypass || (p >= kcKitSound && p <= kcKitSoundLast) || (p >= kcGrabTone && p <= kcRoomOrbit); }   // DRUM OUTS is where the drums go in FL, not a sound
+// the FX RACK: what LOCK keeps when another sound is picked (its units' switches and knobs, and the order of its places)
+static inline bool chipRackParam(int p) { return (p >= kcFxDelay && p <= kcFxPhaserDepth) || (p >= kcRack1 && p <= kcRack6); }
+enum { kRackUnits = 6 };
+// the unit the rack's place k holds (0 COMP, 1 CHORUS, 2 PHASER, 3 DELAY, 4 REVERB, 5 WIDE)
+static inline int chipRackUnitAt(const float *v, int k) { return std::max(0, std::min(kRackUnits - 1, (int)std::lround(v[kcRack1 + k]))); }
+// the order the sound goes through the units: the places in turn, a unit named twice only at its first place, a unit in
+// no place after the rest (so automation that names one twice never loses one). The engine (src/lead.hpp) and the
+// LEAD DESK's rack (au/ChipDesk.mm) both read it, so what is drawn is what plays.
+static inline void chipRackOrder(const float *v, int out[kRackUnits]) {
+    bool used[kRackUnits] = {}; int n = 0;
+    for (int k = 0; k < kRackUnits; k++) { const int u = chipRackUnitAt(v, k); if (!used[u]) { used[u] = true; out[n++] = u; } }
+    for (int u = 0; u < kRackUnits; u++) if (!used[u]) out[n++] = u;
+}
 
 // GENESIS FM: the four operators. Op 1 always feeds back on itself; op 4 always plays the note. In each algorithm the
 // carriers are the ones you hear, the rest only bend them. kChipFmCarriers is drawn by the window as the little diagram.
@@ -270,7 +441,8 @@ static inline void chipWaveShape(int shape, unsigned char out[kChipWaveSteps]) {
 struct ChipPreset { const char *name; int group; int note; int holdMs; struct { int p; float v; } set[24]; };
 enum { cgInstrument = 0, cgEffect = 1, cgLayer = 2, cgCastleLead = 3, cgCastleEffect = 4, cgCastleKeys = 5, cgCastleLow = 6,
        cgGenLead = 7, cgGenKeys = 8, cgGenLow = 9, cgGbLead = 10, cgGbKeys = 11, cgGbLow = 12,
-       cgJungleLead = 13, cgJungleKeys = 14, cgJungleLow = 15 };
+       cgJungleLead = 13, cgJungleKeys = 14, cgJungleLow = 15, cgLeadLead = 16, cgLeadKeys = 17, cgLeadPads = 18 };
+#define SH(n) (kChipSlotFirstShot + (n))      // a FROST LEAD sound's sampler slot: factory one-shot n (src/oneshots.h)
 // the window's pages: ADVENTURE shows 0 and 1; CASTLE MUSIC shows 3 (leads), 5 (keys and chords) and 6 (bass and drums), a column each;
 // CASTLE SOUNDS shows 4; GENESIS shows 7, 8, 9 and GAME BOY 10, 11, 12, a column each; the song layers (2) show on every page
 static inline bool chipIsInstrument(int g) { return g == cgInstrument || g == cgCastleLead || g == cgCastleKeys || g == cgCastleLow || g >= cgGenLead; }
@@ -517,6 +689,35 @@ static const ChipPreset kChipPresets[] = {
     {"TIKI BLOCK", cgJungleLow, 84, 80, {{kcWave, 4}, {kcFmAlgo, 4}, {kcFmRatioA, 5}, {kcFmRatioB, 1}, {kcFmRatioC, 5}, {kcFmDepth, 50}, {kcFmFeedback, 0}, {kcFmFall, 30}, {kcDecay, 70}, {kcSustain, 0}, {kcRelease, 40}, {kcCrunch, 0}, {-1, 0}}},
     {"CLAVES", cgJungleLow, 96, 80, {{kcWave, 1}, {kcSlideFrom, 2}, {kcSlideTime, 10}, {kcDecay, 60}, {kcSustain, 0}, {kcRelease, 30}, {kcCrunch, 0}, {-1, 0}}},
     {"RAIN STICK", cgJungleLow, 96, 1000, {{kcWave, 3}, {kcArp, 14}, {kcArpSpeed, 40}, {kcAttack, 300}, {kcDecay, 1000}, {kcSustain, 0}, {kcRelease, 400}, {kcCrunch, 0}, {kcLevel, 55}, {-1, 0}}},
+    // ---- FROST LEAD (2026-11-30): the lead-instrument sounds -- the sampler's one-shots beside the synth, chord lock,
+    // the waterfall, textures and the FX rack. SH(n) = factory one-shot n of src/oneshots.h on a sampler slot.
+    // LEADS
+    {"SNOW SUPER LEAD", cgLeadLead, 72, 900, {{kcWave, 9}, {kcSuperDetune, 38}, {kcSuperMix, 65}, {kcAttack, 8}, {kcSustain, 85}, {kcRelease, 260}, {kcVibDepth, 12}, {kcVibDelay, 300}, {kcCrunch, 0}, {kcFilter, 1}, {kcFilterCut, 7000}, {kcFilterRes, 15}, {kcFxDelay, 1}, {kcFxDelayTime, 2}, {kcFxDelayMix, 25}, {kcFxReverb, 1}, {kcFxReverbMix, 22}, {kcFxChorus, 1}, {kcFxChorusMix, 35}, {kcLevel, 65}, {kcVolume, 193}, {-1, 0}}},
+    {"GLASS PIANO LEAD", cgLeadLead, 72, 900, {{kcDuty, 1}, {kcSustain, 60}, {kcRelease, 300}, {kcCrunch, 0}, {kcSmpA, SH(1)}, {kcBlend, 70}, {kcSmpDecay, 1400}, {kcSmpSustain, 40}, {kcSmpRelease, 500}, {kcFxDelay, 1}, {kcFxDelayTime, 3}, {kcFxDelayMix, 30}, {kcFxDelayPing, 1}, {kcFxReverb, 1}, {kcFxReverbMix, 25}, {kcVolume, 114}, {-1, 0}}},
+    {"ICE ROD LEAD", cgLeadLead, 72, 900, {{kcWave, 1}, {kcSustain, 70}, {kcRelease, 400}, {kcVibDepth, 10}, {kcVibDelay, 250}, {kcCrunch, 0}, {kcSmpA, SH(13)}, {kcBlend, 75}, {kcSmpRelease, 700}, {kcFxReverb, 1}, {kcFxReverbRoom, 2}, {kcFxReverbMix, 35}, {kcFxDelay, 1}, {kcFxDelayTime, 4}, {kcFxDelayMix, 20}, {kcVolume, 133}, {-1, 0}}},
+    {"FLUTE IN THE WIND", cgLeadLead, 79, 1200, {{kcWave, 1}, {kcAttack, 40}, {kcSustain, 90}, {kcRelease, 250}, {kcVibDepth, 20}, {kcVibDelay, 350}, {kcCrunch, 0}, {kcSmpA, SH(47)}, {kcSmpALoop, 1}, {kcBlend, 65}, {kcSmpAttack, 30}, {kcSmpRelease, 300}, {kcTexture, 4}, {kcTextureLevel, 30}, {kcFxReverb, 1}, {kcFxReverbMix, 30}, {kcVolume, 52}, {-1, 0}}},
+    {"SLIDING SAW", cgLeadLead, 69, 900, {{kcWave, 9}, {kcSuperDetune, 25}, {kcSuperMix, 50}, {kcMono, 1}, {kcGlide, 90}, {kcSustain, 90}, {kcRelease, 150}, {kcCrunch, 0}, {kcFilter, 1}, {kcFilterCut, 3500}, {kcFilterRes, 35}, {kcTape, 25}, {kcFxDelay, 1}, {kcFxDelayTime, 1}, {kcFxDelayMix, 20}, {kcFxDelayFeedback, 30}, {kcLevel, 65}, {kcVolume, 148}, {-1, 0}}},
+    {"TAPE BELL LEAD", cgLeadLead, 76, 900, {{kcWave, 4}, {kcFmAlgo, 4}, {kcFmRatioA, 7}, {kcFmRatioB, 1}, {kcFmRatioC, 4}, {kcFmDepth, 30}, {kcFmFall, 800}, {kcDecay, 1500}, {kcSustain, 20}, {kcRelease, 600}, {kcCrunch, 0}, {kcSmpA, SH(7)}, {kcSmpALevel, 55}, {kcLevel, 35}, {kcBlend, 45}, {kcTape, 45}, {kcTexture, 2}, {kcTextureLevel, 25}, {kcFxChorus, 1}, {kcFxChorusMix, 40}, {kcFxReverb, 1}, {kcFxReverbMix, 25}, {kcVolume, 67}, {-1, 0}}},
+    {"RADIO WHISTLE", cgLeadLead, 79, 900, {{kcWave, 1}, {kcAttack, 20}, {kcSustain, 100}, {kcRelease, 120}, {kcVibDepth, 30}, {kcVibDelay, 200}, {kcCrunch, 0}, {kcFilter, 3}, {kcFilterCut, 820}, {kcFilterRes, 25}, {kcTexture, 7}, {kcTextureLevel, 45}, {kcFxDelay, 1}, {kcFxDelayTime, 3}, {kcFxDelayMix, 25}, {kcLevel, 62}, {kcVolume, 72}, {-1, 0}}},
+    {"ONE VIOLIN LEAD", cgLeadLead, 67, 1400, {{kcWave, 2}, {kcAttack, 120}, {kcSustain, 90}, {kcRelease, 400}, {kcVibDepth, 18}, {kcVibDelay, 400}, {kcCrunch, 0}, {kcFilter, 1}, {kcFilterCut, 4000}, {kcSmpA, SH(29)}, {kcSmpALoop, 1}, {kcBlend, 85}, {kcSmpAttack, 80}, {kcSmpRelease, 500}, {kcFxReverb, 1}, {kcFxReverbMix, 30}, {kcVolume, 143}, {-1, 0}}},
+    // KEYS + CHORDS
+    {"SALOON CHORDS", cgLeadKeys, 60, 1200, {{kcSmpA, SH(0)}, {kcBlend, 100}, {kcSmpDecay, 2500}, {kcSmpSustain, 50}, {kcSmpRelease, 400}, {kcChord, 1}, {kcChordMode, 1}, {kcChordType, 0}, {kcStrum, 1}, {kcStrumTime, 25}, {kcTexture, 1}, {kcTextureLevel, 35}, {kcFxReverb, 1}, {kcFxReverbRoom, 0}, {kcFxReverbMix, 20}, {kcEqHigh, -3}, {kcVolume, 119}, {-1, 0}}},
+    {"SAD PIANO TURN", cgLeadKeys, 57, 2000, {{kcSmpA, SH(0)}, {kcBlend, 100}, {kcSmpDecay, 3000}, {kcSmpSustain, 45}, {kcSmpRelease, 600}, {kcChord, 1}, {kcChordMode, 2}, {kcChordProg, 0}, {kcChordType, 1}, {kcChordVoicing, 2}, {kcFxReverb, 1}, {kcFxReverbMix, 30}, {kcFxDelay, 1}, {kcFxDelayTime, 5}, {kcFxDelayMix, 15}, {-1, 0}}},
+    {"HAPPY ORGAN", cgLeadKeys, 60, 2000, {{kcSmpA, SH(4)}, {kcSmpALoop, 1}, {kcBlend, 100}, {kcSmpRelease, 150}, {kcChord, 1}, {kcChordMode, 2}, {kcChordProg, 1}, {kcChordType, 0}, {kcChordVoicing, 1}, {kcFxChorus, 1}, {kcFxChorusMix, 30}, {kcFxReverb, 1}, {kcFxReverbRoom, 0}, {kcFxReverbMix, 18}, {kcVolume, 70}, {-1, 0}}},
+    {"E PIANO SEVENS", cgLeadKeys, 60, 1400, {{kcSmpA, SH(6)}, {kcBlend, 100}, {kcSmpDecay, 2000}, {kcSmpSustain, 40}, {kcSmpRelease, 500}, {kcChord, 1}, {kcChordMode, 1}, {kcChordType, 3}, {kcChordVoicing, 1}, {kcFxPhaser, 1}, {kcFxPhaserRate, 20}, {kcFxPhaserDepth, 60}, {kcFxChorus, 1}, {kcFxChorusMix, 35}, {kcFxReverb, 1}, {kcFxReverbMix, 20}, {kcVolume, 86}, {-1, 0}}},
+    {"CLAV STRUM", cgLeadKeys, 60, 600, {{kcSmpA, SH(5)}, {kcBlend, 100}, {kcSmpDecay, 600}, {kcSmpSustain, 0}, {kcSmpRelease, 120}, {kcChord, 1}, {kcChordType, 2}, {kcStrum, 1}, {kcStrumTime, 12}, {kcFxComp, 1}, {kcFxCompSqueeze, 50}, {kcFxPhaser, 1}, {kcFxPhaserRate, 45}, {kcVolume, 148}, {-1, 0}}},
+    {"GUITAR STRUM", cgLeadKeys, 52, 1400, {{kcSmpA, SH(9)}, {kcBlend, 100}, {kcSmpDecay, 2500}, {kcSmpSustain, 40}, {kcSmpRelease, 400}, {kcChord, 1}, {kcChordMode, 1}, {kcChordType, 0}, {kcChordVoicing, 2}, {kcStrum, 1}, {kcStrumTime, 35}, {kcFxReverb, 1}, {kcFxReverbRoom, 0}, {kcFxReverbMix, 22}, {kcVolume, 97}, {-1, 0}}},
+    {"KALIMBA CHORDS", cgLeadKeys, 64, 1000, {{kcSmpA, SH(36)}, {kcBlend, 100}, {kcSmpDecay, 1500}, {kcSmpSustain, 0}, {kcSmpRelease, 700}, {kcChord, 1}, {kcChordType, 5}, {kcStrum, 1}, {kcStrumTime, 50}, {kcFxDelay, 1}, {kcFxDelayTime, 2}, {kcFxDelayMix, 25}, {kcFxReverb, 1}, {kcFxReverbMix, 25}, {kcVolume, 65}, {-1, 0}}},
+    {"STAR BELL CHORDS", cgLeadKeys, 72, 1400, {{kcSmpA, SH(34)}, {kcBlend, 80}, {kcWave, 1}, {kcAttack, 5}, {kcDecay, 1200}, {kcSustain, 0}, {kcRelease, 800}, {kcCrunch, 0}, {kcChord, 1}, {kcChordType, 7}, {kcTexture, 6}, {kcTextureLevel, 30}, {kcFxReverb, 1}, {kcFxReverbRoom, 2}, {kcFxReverbMix, 35}, {kcFxWide, 1}, {kcFxWideWidth, 150}, {kcVolume, 66}, {-1, 0}}},
+    // PADS + WATERFALLS
+    {"FROZEN WATERFALL", cgLeadPads, 60, 2400, {{kcWave, 4}, {kcFmAlgo, 4}, {kcFmRatioA, 7}, {kcFmRatioB, 1}, {kcFmRatioC, 4}, {kcFmDepth, 35}, {kcFmFall, 700}, {kcDecay, 1200}, {kcSustain, 0}, {kcRelease, 900}, {kcCrunch, 0}, {kcChord, 1}, {kcChordType, 8}, {kcFall, 1}, {kcFallRate, 3}, {kcFallOct, 2}, {kcFallRing, 8}, {kcFxReverb, 1}, {kcFxReverbRoom, 3}, {kcFxReverbMix, 40}, {kcLevel, 60}, {kcVolume, 52}, {-1, 0}}},
+    {"HARP CASCADE", cgLeadPads, 60, 2400, {{kcSmpA, SH(39)}, {kcSmpALevel, 50}, {kcBlend, 100}, {kcSmpDecay, 1200}, {kcSmpSustain, 0}, {kcSmpRelease, 900}, {kcChord, 1}, {kcChordType, 7}, {kcFall, 1}, {kcFallRate, 4}, {kcFallDir, 4}, {kcFallOct, 3}, {kcFallRing, 10}, {kcFallFade, 35}, {kcFxReverb, 1}, {kcFxReverbMix, 35}, {kcFxWide, 1}, {kcVolume, 76}, {-1, 0}}},
+    {"GLASS RAIN", cgLeadPads, 72, 2400, {{kcSmpA, SH(14)}, {kcBlend, 100}, {kcSmpDecay, 1500}, {kcSmpSustain, 0}, {kcSmpRelease, 1000}, {kcChord, 1}, {kcChordType, 5}, {kcFall, 1}, {kcFallRate, 3}, {kcFallDir, 1}, {kcFallOct, 2}, {kcFallRing, 8}, {kcTexture, 3}, {kcTextureLevel, 35}, {kcFxDelay, 1}, {kcFxDelayTime, 2}, {kcFxDelayMix, 20}, {kcFxReverb, 1}, {kcFxReverbRoom, 2}, {kcFxReverbMix, 35}, {kcVolume, 132}, {-1, 0}}},
+    {"SNOWFALL STRINGS", cgLeadPads, 60, 2400, {{kcSmpA, SH(25)}, {kcSmpALoop, 1}, {kcBlend, 100}, {kcSmpAttack, 300}, {kcSmpRelease, 1200}, {kcChord, 1}, {kcChordMode, 1}, {kcChordType, 3}, {kcChordVoicing, 2}, {kcTexture, 5}, {kcTextureLevel, 40}, {kcFxReverb, 1}, {kcFxReverbMix, 35}, {kcFxWide, 1}, {kcFxWideWidth, 140}, {kcVolume, 138}, {-1, 0}}},
+    {"ICE CAVE PAD", cgLeadPads, 61, 2400, {{kcSmpA, SH(31)}, {kcSmpALoop, 1}, {kcBlend, 70}, {kcSmpAttack, 400}, {kcSmpRelease, 1500}, {kcWave, 1}, {kcAttack, 500}, {kcSustain, 90}, {kcRelease, 1500}, {kcDetune, 8}, {kcCrunch, 0}, {kcChord, 1}, {kcChordType, 5}, {kcTexture, 4}, {kcTextureLevel, 35}, {kcFxReverb, 1}, {kcFxReverbRoom, 2}, {kcFxReverbMix, 45}, {kcLevel, 65}, {kcVolume, 68}, {-1, 0}}},
+    {"MOON CHOIR CHORDS", cgLeadPads, 57, 2400, {{kcSmpA, SH(44)}, {kcSmpALoop, 1}, {kcBlend, 60}, {kcSmpAttack, 250}, {kcSmpRelease, 1200}, {kcWave, 9}, {kcSuperDetune, 30}, {kcAttack, 400}, {kcSustain, 85}, {kcRelease, 1200}, {kcCrunch, 0}, {kcChord, 1}, {kcChordType, 8}, {kcChordVoicing, 1}, {kcFxChorus, 1}, {kcFxReverb, 1}, {kcFxReverbRoom, 3}, {kcFxReverbMix, 40}, {kcLevel, 55}, {kcVolume, 68}, {-1, 0}}},
+    {"PIANO IN THE RAIN", cgLeadPads, 60, 2400, {{kcSmpA, SH(1)}, {kcBlend, 100}, {kcSmpDecay, 2000}, {kcSmpSustain, 0}, {kcSmpRelease, 900}, {kcChord, 1}, {kcChordMode, 1}, {kcChordType, 7}, {kcFall, 1}, {kcFallRate, 1}, {kcFallDir, 3}, {kcFallOct, 2}, {kcFallRing, 6}, {kcFallFade, 30}, {kcTexture, 3}, {kcTextureLevel, 45}, {kcFxReverb, 1}, {kcFxReverbMix, 30}, {kcVolume, 132}, {-1, 0}}},
+    {"MARIMBA RAIN", cgLeadPads, 60, 2400, {{kcSmpA, SH(38)}, {kcBlend, 100}, {kcSmpDecay, 900}, {kcSmpSustain, 0}, {kcSmpRelease, 500}, {kcChord, 1}, {kcChordType, 0}, {kcFall, 1}, {kcFallRate, 3}, {kcFallDir, 2}, {kcFallOct, 2}, {kcFallRing, 4}, {kcFxDelay, 1}, {kcFxDelayTime, 2}, {kcFxDelayMix, 20}, {kcFxDelayPing, 1}, {kcFxReverb, 1}, {kcFxReverbRoom, 0}, {kcFxReverbMix, 20}, {kcVolume, 68}, {-1, 0}}},
 };
 enum { kNumChipPresets = sizeof(kChipPresets) / sizeof(kChipPresets[0]) };
 
@@ -611,4 +812,15 @@ struct ChipYourSoundHead { unsigned frames; float rate; char name[64]; };
 struct ChipYourSoundInfo { unsigned version; unsigned frames; float rate; float seconds; char name[64];
                            float before[kChipYourCols]; float after[kChipYourCols]; };    // 0..1, the loudest in each column
 
-#define kChipViewFactoryClass "FrostChipViewFactory_14"
+// LEAD's SAMPLER (src/lead.hpp): the window hands the plugin a sound dropped on slot A or B (kChipProperty_SlotFile, set
+// only: a ChipSlotFileHead then `frames` floats, mono, at `rate`; frames 0 forgets it), and the slot's choice becomes YOUR
+// FILE. The plugin keeps it, saves it with the project ("frostchip-slot-a" / "-b") and finds the note it sounds.
+// kChipProperty_SlotInfo (read only, element = slot) is what the window draws: the sound's name, root, length and wave.
+// kChipProperty_Lead (read only) is the keyboard's lit keys and the chord the lock is playing.
+enum { kChipProperty_SlotFile = 64006, kChipProperty_SlotInfo = 64007, kChipProperty_Lead = 64008, kChipSlotCols = 400 };
+static const double kChipSlotMaxSeconds = 20;
+struct ChipSlotFileHead { unsigned slot; unsigned frames; float rate; char name[64]; };
+struct ChipSlotInfo { unsigned version; unsigned frames; float rate; float seconds; int root; int choice; char name[64]; float wave[kChipSlotCols]; };
+struct ChipLeadInfo { unsigned char lit[128]; float tempo; unsigned char roomReady; };   // roomReady: REVERB on and its room built (it is built on a helper thread the moment it is asked for)
+
+#define kChipViewFactoryClass "FrostChipViewFactory_15"

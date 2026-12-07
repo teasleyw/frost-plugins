@@ -17,8 +17,9 @@ inline constexpr RowNumber kRowNumbers[] = {
     {"darkHz", &Sound::darkHz}, {"brightHz", &Sound::brightHz}, {"follow", &Sound::follow}, {"touch", &Sound::touch}, {"lowCutHz", &Sound::lowCutHz},
     {"width", &Sound::width}, {"room", &Sound::room}, {"roomSize", &Sound::roomSize}, {"roomDecay", &Sound::roomDecay}, {"roomDamp", &Sound::roomDamp},
     {"trimDb", &Sound::trimDb}, {"tuneCents", &Sound::tuneCents},
-    {"swellDb", &Sound::swellDb}, {"swellHz", &Sound::swellHz}, {"shadeOct", &Sound::shadeOct}, {"shadeHz", &Sound::shadeHz}};
-inline constexpr RowCount kRowCounts[] = {{"players", &Sound::players}, {"upPlayers", &Sound::upPlayers}, {"downPlayers", &Sound::downPlayers}};
+    {"swellDb", &Sound::swellDb}, {"swellHz", &Sound::swellHz}, {"shadeOct", &Sound::shadeOct}, {"shadeHz", &Sound::shadeHz},
+    {"shimmerS", &Sound::shimmerS}};
+inline constexpr RowCount kRowCounts[] = {{"players", &Sound::players}, {"upPlayers", &Sound::upPlayers}, {"downPlayers", &Sound::downPlayers}, {"vowel", &Sound::vowel}};
 
 // applies every "name=value" in `edits` to `row`; returns the first one it did not know ("" when all were known)
 inline std::string editRow(Sound &row, const std::string &edits) {

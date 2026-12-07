@@ -90,6 +90,7 @@ struct Shell { int c0, c1, c2; long seed; int streaks; CGFloat sheen; bool strip
     int _pressed;         // switch held down, -1 none
     int _ink;             // the lettering colour (hex): cream on dark enclosures, ink on pale ones
     CGFloat _minPt;       // no word drawn smaller than this (SUITE.md "Readable windows": 13 for new windows)
+    CGFloat _offInk;      // an unpicked choice's lettering, as a share of the ink (0.45; a window may lift it for contrast)
 }
 - (instancetype)initWithAU:(AudioUnit)au size:(NSSize)size params:(int)n;
 - (instancetype)initSuiteWithAU:(AudioUnit)au size:(NSSize)size;   // every kParams, words 13 pt or more (new windows)
@@ -103,6 +104,7 @@ struct Shell { int c0, c1, c2; long seed; int streaks; CGFloat sheen; bool strip
 - (BOOL)pale;                                    // a pale enclosure: the lettering (_ink) is dark
 // for the subclass to override
 - (NSString *)valueText:(int)p;                     // default: "NN%"
+- (NSString *)scaleEnd:(int)p max:(BOOL)top;         // a knob's two end labels; default "0" and "10"
 - (BOOL)smallKnob:(const Ctl &)k;                   // default NO: a small trim knob, labelled to its left
 - (int)knobAt:(NSPoint)p;                           // default -1
 - (int)switchAt:(NSPoint)p;                         // default -1
@@ -121,7 +123,7 @@ static void pvListenerProc(void *ref, void *, const AudioUnitEvent *, UInt64, Au
 
 - (instancetype)initWithAU:(AudioUnit)au size:(NSSize)size params:(int)n {
     if (!(self = [super initWithFrame:NSMakeRect(0, 0, size.width, size.height)])) return nil;
-    _au = au; _drag = -1; _pressed = -1; _ink = 0xf3ead3; _minPt = 0;
+    _au = au; _drag = -1; _pressed = -1; _ink = 0xf3ead3; _minPt = 0; _offInk = 0.45;
     if (AUEventListenerCreate(pvListenerProc, (__bridge void *)self, CFRunLoopGetMain(), kCFRunLoopDefaultMode, 0.02, 0.02, &_listener) == noErr) {
         for (int i = 0; i < n; i++) {
             AudioUnitEvent e{}; e.mEventType = kAudioUnitEvent_ParameterValueChange;
@@ -167,6 +169,7 @@ static void pvListenerProc(void *ref, void *, const AudioUnitEvent *, UInt64, Au
 - (BOOL)pale { return 0.299 * ((_ink >> 16) & 255) + 0.587 * ((_ink >> 8) & 255) + 0.114 * (_ink & 255) < 128; }
 
 - (NSString *)valueText:(int)p { return [NSString stringWithFormat:@"%.0f%%", [self get:p]]; }
+- (NSString *)scaleEnd:(int)p max:(BOOL)top { return top ? @"10" : @"0"; }
 - (BOOL)smallKnob:(const Ctl &)k { return NO; }
 - (int)knobAt:(NSPoint)p { return -1; }
 - (int)switchAt:(NSPoint)p { return -1; }
@@ -252,8 +255,8 @@ static void pvListenerProc(void *ref, void *, const AudioUnitEvent *, UInt64, Au
             CGPoint p0 = polar(cx, cy, r + 9, t), p1 = polar(cx, cy, r + (i % 5 ? 13 : 16), t);
             [tk moveToPoint:p0]; [tk lineToPoint:p1]; tk.lineWidth = i % 5 ? 1.2 : 2; [rgb(_ink, 0.8) setStroke]; [tk stroke];
         }
-        text(@"0", polar(cx, cy, r + 25, a0).x, polar(cx, cy, r + 25, a0).y, font(@"AvenirNextCondensed-DemiBold", [self pt:10]), rgb(_ink, 0.7));
-        text(@"10", polar(cx, cy, r + 25, a1).x, polar(cx, cy, r + 25, a1).y, font(@"AvenirNextCondensed-DemiBold", [self pt:10]), rgb(_ink, 0.7));
+        text([self scaleEnd:k.param max:NO], polar(cx, cy, r + 25, a0).x, polar(cx, cy, r + 25, a0).y, font(@"AvenirNextCondensed-DemiBold", [self pt:10]), rgb(_ink, 0.7));
+        text([self scaleEnd:k.param max:YES], polar(cx, cy, r + 25, a1).x, polar(cx, cy, r + 25, a1).y, font(@"AvenirNextCondensed-DemiBold", [self pt:10]), rgb(_ink, 0.7));
     }
     CGFloat ar = r + (small ? 5 : 6);
     CGContextSetLineCap(g, kCGLineCapRound);
@@ -594,7 +597,7 @@ static void pvListenerProc(void *ref, void *, const AudioUnitEvent *, UInt64, Au
         CGFloat size = [self pt:15];                                   // shrink to fit the plate, never under _minPt
         while (size > [self pt:1] && [w sizeWithAttributes:@{NSFontAttributeName: font(@"AvenirNextCondensed-Bold", size),
                                                              NSKernAttributeName: @1.2}].width > r.size.width - 44) size -= 0.5;
-        text(w, NSMidX(r) + (on ? 8 : 0), NSMidY(r), font(@"AvenirNextCondensed-Bold", size), rgb(_ink, on ? 1.0 : (self.pale ? 0.6 : 0.45)), 1.2);
+        text(w, NSMidX(r) + (on ? 8 : 0), NSMidY(r), font(@"AvenirNextCondensed-Bold", size), rgb(_ink, on ? 1.0 : (self.pale ? 0.6 : _offInk)), 1.2);
     }
 }
 

@@ -71,7 +71,7 @@ const TWINS = [
   // FrostPiano/au the same day), used by the Piano and Funk Bass windows. `legacy` = the windows that typed their own rgb()
   // that day (shrink-only).
   { what: 'window ink helper rgb()', shape: /\bstatic\s+(?:inline\s+)?NSColor\s*\*\s*rgb\s*\(/, owner: 'FrostSuite/kit/view_ink.h',
-    legacy: ['FrostBoothFX/au/BoothView.mm', 'FrostBoothSheet/au/BoothSheetView.mm', 'FrostChip/au/ChipView.mm', 'FrostCompressor/au/CompView.mm',
+    legacy: ['FrostBoothFX/au/BoothView.mm', 'FrostBoothSheet/au/BoothSheetView.mm', 'FrostCompressor/au/CompView.mm',
       'FrostEQ/au/EqView.mm', 'FrostTuner/au/TunerView.mm', 'FrostWaterHarp/au/FrostWaterHarpView.mm', 'LookAtMe/au/LookAtMeView.mm',
       'PedalCircuits/au/pedal_view.h'] },
   // 2026-11-25: the one rounded jump of a sawtooth or a pulse (polyBLEP) is frost::sawJump in FrostSuite/kit/saw.hpp (Frost

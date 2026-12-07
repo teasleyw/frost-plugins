@@ -14,7 +14,7 @@ clang++ -std=c++20 -O3 ${EXTRA:-} -arch arm64 -mmacosx-version-min=12.0 -fvisibi
   "$SDK"/AUOutputElement.cpp "$SDK"/AUPlugInDispatch.cpp "$SDK"/AUScopeElement.cpp "$SDK"/ComponentBase.cpp FrostCabAU.cpp \
   -x objective-c++ -fobjc-arc CabView.mm \
   -bundle -framework AudioToolbox -framework AudioUnit -framework CoreAudio -framework CoreFoundation -framework AppKit \
-  -framework QuartzCore -framework ImageIO -o "$OUT/Contents/MacOS/FrostCab"
+  -framework QuartzCore -framework ImageIO -framework Accelerate -o "$OUT/Contents/MacOS/FrostCab"
 cp Info.plist "$OUT/Contents/Info.plist"
 cp Resources/*.jpg Resources/*.png "$OUT/Contents/Resources/"
 printf 'BNDL????' > "$OUT/Contents/PkgInfo"

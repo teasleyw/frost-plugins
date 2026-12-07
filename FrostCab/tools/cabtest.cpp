@@ -347,10 +347,19 @@ int main() {
         /* ---- 8c every rig, its head switched to each of the four: the Bassbreaker 15 sits within 0.6 dB of the other three heads'
            spread (rms after the first half second), the drive rigs too (owner, 2026-11-27, "Match all three": the Octavia rig was 6.0 dB
            under, the Fuzz Face rig 2.2 and the SRV Tube Screamer rig 2.3). Control: the same render without the drive lift (a pure gain
-           before a linear cab, as above) leaves the Octavia rig more than 0.6 dB under. */
+           before a linear cab, as above) leaves the Octavia rig more than 0.6 dB under.
+           ⚠ RED ON PURPOSE since 2026-12-03, owner's ruling ("Leave it, just report"): "Neck live: rhythm guitar" puts the Bassbreaker
+           2.8 dB outside, because that saved rig turns on the Dumble's Deep switch (Dumble -17.4 dB with it, -19.9 without; Bassbreaker
+           -20.7; 0.8 dB outside without Deep). Re-matching the Bassbreaker would change how his saved preset sounds: do not, unless he asks. */
         {
             double worstOut = 0, octCtl = 0; std::string worstAt;
             for (auto &q : allRigs()) {
+                // 2026-12-03: not Guitar 808's rig. Its sound is an 808, a sub sine near 40 Hz, and through a guitar head that is
+                // the head's bass response, not its level: on the chord the Plexi, Deluxe and Dumble themselves land 6.0 dB apart
+                // (-8.6, -5.9, -11.9 dB rms) and the Bassbreaker 15 at -19.7. The rig runs with no amp, as the bass rigs do.
+                bool sub808 = false;
+                for (auto &st : q.settings) if (!std::strcmp(st.code, guitar808::kInfo.subtype)) sub808 = true;
+                if (sub808) continue;
                 double r[5] = {0}, lift = 0;
                 for (int head = 1; head <= 4; head++) {
                     frostcab::Preset p = q; p.settings.push_back({"rig", "Amp", (float)head});

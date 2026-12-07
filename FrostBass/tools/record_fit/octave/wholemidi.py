@@ -9,7 +9,7 @@
 import soundfile as sf, numpy as np, csv, sys
 from scipy.signal import resample_poly
 S, T = sys.argv[1:3]; OCT = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0; MAIN = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0; HI = float(sys.argv[5]) if len(sys.argv) > 5 else MAIN
-sr = 48000; N = '~/RiderProjects/FrostBass/reference/notes'
+sr = 48000; N = '/Users/plasmalazer/RiderProjects/FrostBass/reference/notes'
 def mono(p):
     x, r = sf.read(p); x = x.mean(1) if x.ndim > 1 else x
     return resample_poly(x, 480, 441) if r == 44100 else x
