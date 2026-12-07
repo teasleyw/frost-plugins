@@ -52,6 +52,28 @@ with nothing killed.
 Render a file through the rack: `./build/racktest render in.wav out.wav "Drugs hook" 140.5 6`.
 `./build/racktest list` prints every parameter id (block slot x 100 + index; index 0 is the block's On).
 
+## 2026-12-07: "not like the record", "the effects ruin the voice"
+
+Graded on his dry take against the record's hook vocal (the Demucs stem, 10-60 s), offline, nothing played:
+
+| Reading | Record's hook | His dry take | Drugs hook before | Drugs hook now |
+|---|---|---|---|---|
+| Clean tone: median harmonics-to-noise of the sung frames, dB | 11.7 (a stem can lose reverb: a ceiling) | 10.2 | 3.3 | 7.3 |
+| Tone gap to the record, third octaves 100 Hz-6.4 kHz, dB | 0 | 4.8 | 5.2 | 4.4 |
+| Left/right alike | 0.50 | 1.00 | 0.46 | 0.49 |
+
+- VOCAL DOUBLE was the worst damage: each copy came 0-45 ms after its Delay through a 45 ms window, two arrivals 22 ms
+  apart inside every copy, and the hook's Delay 90 with four voices put copies 70-205 ms late (an echo cloud); it also came
+  out +2.4 dB louder. Now a centred 12 ms window with a +-1.5 ms wander, the stack scaled back to the voice's loudness
+  (within 1 dB), and the hook copies land 18-43 ms after the voice. Drugs hook: Two voices, Detune 4, Delay 10, Mix 50
+  (the record's doubles are hard-tuned takes, near the same pitch); Drugs intro Delay 15.
+- TUNE lands each hop on the best-matching wave within a quarter period, not blindly one period away.
+- Drugs hook FILTER 330 Hz-3 kHz -> 200 Hz-4.5 kHz: the old edges were the stem's 5th/95th energy percentiles, not filter
+  edges, and thinned him further from the record than no effects at all (grid of 20 settings, `rec/fit.py` in the
+  session's scratch).
+- NOT fixed yet: DEEP VOICE still moves the throat with the pitch (a slowed-tape monster, -5 st envelope at -5); it needs a
+  formant-keeping shifter. The intro's 366 Hz-1.24 kHz filter was not re-fitted. Not installed until FL Studio is closed.
+
 ## How the record was measured (tools/, run with tools/py.sh)
 
 Song and Demucs stems: `~/Music/FL Samples/7 Songs/Travis Scott - Drugs You Should Try It/`.

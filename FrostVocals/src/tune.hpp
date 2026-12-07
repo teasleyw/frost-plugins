@@ -215,8 +215,8 @@ public:
                 double P = std::clamp(period, sr / 1200.0, sr / 50.0);
                 // a big upward shift eats into the cushion while a crossfade runs: keep that much more of it
                 double low = dmin + std::max(0.0, ratio - 1) * 0.006 * sr + 2;
-                if (delay < low) hop(delay + P, P);
-                else if (delay > low + P * 1.02) hop(delay - P, P);
+                if (delay < low) hop(match(delay, delay + P, P, low), P);
+                else if (delay > low + P * 1.02) hop(match(delay, delay - P, P, low), P);
             }
             float oL, oR;
             if (fading) {
@@ -241,6 +241,31 @@ private:
         // LIVE off: far enough back that the reading for the read point has already arrived, plus one hop to
         // interpolate towards
         dmin = live ? 0.0015 * sr : (det.lag() + 2.5 * det.hopSeconds()) * sr;
+    }
+    // where to land a hop (2026-12-07, his "the effects ruin the voice"): one period away is only where the next wave
+    // SHOULD be; the detector's period is a few samples off and a voice's waves are not all alike, so a blind hop joined
+    // two waves that did not match about one time in ten (a rough, gritty join). Look a quarter period either side for
+    // the landing whose last stretch of voice best matches the stretch the read point is leaving.
+    double match(double from, double to, double P, double low) const {
+        const int M = (int)std::clamp(P, 32.0, 0.012 * sr), J = (int)std::lround(0.25 * P);
+        const float *b0 = line[0].data(), *b1 = line[1].data(); const int mask = kLine - 1;
+        const int a0 = w - (int)std::lround(from);
+        double ea = 0; for (int k = 0; k < M; k++) { float v = b0[(a0 - k) & mask] + b1[(a0 - k) & mask]; ea += (double)v * v; }
+        if (ea < 1e-9) return to;
+        double best = to, bestScore = -2;
+        for (int j = -J; j <= J; j++) {
+            double t = to + j;
+            if (t < low || t > kLine - M - 8) continue;
+            const int a1 = w - (int)std::lround(t);
+            double xy = 0, eb = 0;
+            for (int k = 0; k < M; k++) {
+                float u = b0[(a0 - k) & mask] + b1[(a0 - k) & mask], v = b0[(a1 - k) & mask] + b1[(a1 - k) & mask];
+                xy += (double)u * v; eb += (double)v * v;
+            }
+            double sc = xy / std::sqrt(ea * eb + 1e-18) - 0.1 * std::fabs((double)j) / std::max(1, J);   // ties go to the period
+            if (sc > bestScore) { bestScore = sc; best = t; }
+        }
+        return best;
     }
     void hop(double to, double P) {
         delay2 = to; fading = true; fade = 0;

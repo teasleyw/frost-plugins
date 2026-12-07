@@ -17,7 +17,7 @@ enum { kVoicesP, kDetune, kDelay, kWidth, kMix, kNumParams };
 inline constexpr frost::Param kParams[] = {
     {"Voices", 0, 1, 0, frost::Unit::Indexed, kVoices},
     {"Detune", 0, 50, 10, frost::Unit::Generic},          // cents each copy sits off the voice
-    {"Delay", 0, 200, 22, frost::Unit::Milliseconds},     // how late the first copy is; the others are spaced from it
+    {"Delay", 0, 200, 22, frost::Unit::Milliseconds},     // how late the first copy is, on average; the others are spaced from it
     {"Width", 0, 100, 100, frost::Unit::Percent},
     {"Mix", 0, 100, 50, frost::Unit::Percent},            // 50 = copies as loud as the voice; 100 = copies only
 };
@@ -27,7 +27,7 @@ class Engine {
 public:
     void prepare(double sampleRate, int /*maxBlock*/) {
         sr = sampleRate; size = 1; while (size < (int)(sr * 0.5)) size <<= 1;
-        line.assign(size, 0.f); win = 0.045 * sr; reset();
+        line.assign(size, 0.f); win = 0.012 * sr; reset();
     }
     void reset() {
         std::fill(line.begin(), line.end(), 0.f); w = 0;
@@ -58,15 +58,21 @@ public:
                 double ratio = std::exp2(kSign[v] * detSm / 1200.0);
                 ph[v] += (1.0 - ratio) / win; ph[v] -= std::floor(ph[v]);           // the slide, as a share of the window
                 lfo[v] += kRate[v] / sr; lfo[v] -= std::floor(lfo[v]);
-                double base = 2 + dSm * 0.001 * sr * kTime[v] + (0.0004 * sr) * (1 + std::sin(6.283185307179586 * lfo[v]));
+                // 2026-12-07 (his "the effects ruin the voice"): the copy is centred on its Delay, read through a 12 ms
+                // window (it was 45 ms, read from the Delay onwards: copies landed Delay + 0..45 ms late, two arrivals
+                // 22 ms apart inside each copy, a comb and a cloud of echoes), and wanders +-1.5 ms like a second take.
+                double base = 2 + 0.5 * win + 0.0015 * sr + dSm * 0.001 * sr * kTime[v] + (0.0015 * sr) * std::sin(6.283185307179586 * lfo[v]);
                 double p1 = ph[v], p2 = p1 + 0.5; if (p2 >= 1) p2 -= 1;
                 double g1 = std::sin(3.141592653589793 * p1), g2 = std::sin(3.141592653589793 * p2);    // sin^2 pair sums to 1
-                double y = g1 * g1 * read(base + p1 * win) + g2 * g2 * read(base + p2 * win);
+                double y = g1 * g1 * read(base + (p1 - 0.5) * win) + g2 * g2 * read(base + (p2 - 0.5) * win);
                 double pan = kPan[v] * wSm, gl = std::sqrt(0.5 * (1 - pan)), gr = std::sqrt(0.5 * (1 + pan));
                 wl += y * gl; wr += y * gr;
             }
-            double gw = std::min(1.0, 2 * mSm) * (voices == 4 ? 1.0 : 1.4142135623730951), gd = mSm <= 0.5 ? 1.0 : 2 * (1 - mSm);
-            L[i] = (float)(gd * L[i] + gw * wl); R[i] = (float)(gd * R[i] + gw * wr);
+            // the stack comes out as loud as the voice went in (it was +4 LU louder with peaks 6 dB up): the mix
+            // is scaled back to the voice's own loudness
+            double gw = std::min(1.0, 2 * mSm), gd = mSm <= 0.5 ? 1.0 : 2 * (1 - mSm);
+            double keep = 1.0 / std::sqrt(gd * gd + gw * gw * (voices == 4 ? 1.3 : 0.4));   // measured on his dry take: copies this close add less than their own power
+            L[i] = (float)(keep * (gd * L[i] + gw * wl)); R[i] = (float)(keep * (gd * R[i] + gw * wr));
             w = (w + 1) & (size - 1);
         }
     }
@@ -78,7 +84,7 @@ private:
         double c1 = 0.5 * (x1 - xm), c2 = xm - 2.5 * x0 + 2 * x1 - 0.5 * x2, c3 = 0.5 * (x2 - xm) + 1.5 * (x0 - x1);
         return ((c3 * f + c2) * f + c1) * f + x0;
     }
-    double sr = 48000, win = 2160; int size = 1, w = 0, voices = 2;
+    double sr = 48000, win = 576; int size = 1, w = 0, voices = 2;
     std::vector<float> line; double ph[4] = {0, 0, 0, 0}, lfo[4] = {0, 0, 0, 0};
     double detune = 10, delayMs = 22, width = 1, mix = 0.5, dSm = 22, detSm = 10, wSm = 1, mSm = 0.5;
 };

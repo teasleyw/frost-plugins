@@ -208,6 +208,16 @@ inline int idNamed(int slot, const char *name) { for (const auto &p : params()) 
 // ------------------------------------------------------------------------------------------------ starting points
 struct Setting { int slot; const char *knob; float value; };
 struct StartingPoint { const char *name, *about; std::vector<Setting> set; };
+// 2026-12-07, his "not like the record" and "the effects ruin the voice": the Drugs hook's FILTER was 330 Hz-3 kHz,
+// read off the 5th and 95th percentiles of the stem's energy, which are not filter edges; it thinned his voice further
+// from the record's hook (third-octave tone gap 100 Hz-6.4 kHz, the stem's 10-60 s against the rendered dry take: 5.2 dB)
+// than no effects at all (4.8). A grid of low cut 100-330 x high cut 3-9 kHz put 200 Hz / 4.5 kHz closest (4.3 dB); most
+// of what is left is a 400 Hz note the record holds, which no filter gives. DOUBLE's Delay: 90 -> 18 (hook), 40 -> 15
+// (intro), so every copy lands inside about 45 ms and thickens the voice instead of echoing it.
+// The record's hook voice is CLEAN (median harmonics-to-noise of the sung frames, tools: 11.7 dB on the stem, his dry take
+// 10.2; a Demucs stem may lose some reverb, so 11.7 is a ceiling) and the old hook took his voice to 3.3. DOUBLE was most
+// of it (5.3 with, 8.3 without): the record's doubles are hard-tuned takes, near the same pitch and time. Two voices,
+// Detune 4, Delay 10, Mix 50 reads 7.3 and is as wide as the record (left/right alike 0.49; the stem 0.50).
 // Booth knobs are 0..100 of the booth's own 0..1. Reverb "Decay" 63 = 3.6 s set, 3.0 s measured on a render;
 // "High damp" 18 and "High cut" 30 are about 1.7 and 2.5 kHz; echo "Time" 6.67 = 2 steps = an eighth note; "Cutoff" 59 = 3 kHz.
 // COMPRESSOR (2026-11-25, per section): how evenly the record's vocal stem (Demucs) holds its 400 ms level, as the
@@ -229,8 +239,8 @@ inline const std::vector<StartingPoint> &startingPoints() {
         {"Drugs hook", "Measured from the hook of the Travis Scott record: hard tune in C# minor, squeezed hard, the voice band-limited, stacked wide, an eighth-note echo crossing sides, a dark 3 second reverb.",
          {{sTune, "On", 1}, {sTune, "Key", 1}, {sTune, "Scale", 2}, {sTune, "Speed", 0}, {sTune, "Amount", 100},
           {sComp, "On", 1}, {sComp, "Hit", 92}, {sComp, "Mode", 2}, {sComp, "Auto gain", 1}, {sGlobal, "Limit", 12},
-          {sFilter, "On", 1}, {sFilter, "Low cut", 330}, {sFilter, "High cut", 3000}, {sFilter, "Slope", 0},
-          {sDouble, "On", 1}, {sDouble, "Voices", 1}, {sDouble, "Detune", 12}, {sDouble, "Delay", 90}, {sDouble, "Width", 100}, {sDouble, "Mix", 65},
+          {sFilter, "On", 1}, {sFilter, "Low cut", 200}, {sFilter, "High cut", 4500}, {sFilter, "Slope", 0},
+          {sDouble, "On", 1}, {sDouble, "Voices", 0}, {sDouble, "Detune", 4}, {sDouble, "Delay", 10}, {sDouble, "Width", 100}, {sDouble, "Mix", 50},
           {sEcho, "On", 1}, {sEcho, "Feedback mode", 2}, {sEcho, "Time", 6.6667f}, {sEcho, "Feedback", 45}, {sEcho, "Cutoff", 59}, {sEcho, "Wet", 55},
           {sReverb, "On", 1}, {sReverb, "Pre-delay", 8}, {sReverb, "Room size", 75}, {sReverb, "Decay", 63}, {sReverb, "High damp", 18}, {sReverb, "High cut", 30}, {sReverb, "Early", 20}, {sReverb, "Wet", 45}}},
         {"Drugs verse", "The record's verse: the same tune, squeezed harder than the hook (the verse is the most even part of the record), the voice in the middle and full range, a quieter echo and reverb.",
@@ -243,7 +253,7 @@ inline const std::vector<StartingPoint> &startingPoints() {
          {{sTune, "On", 1}, {sTune, "Key", 1}, {sTune, "Scale", 2}, {sTune, "Speed", 0},
           {sComp, "On", 1}, {sComp, "Hit", 95}, {sComp, "Mode", 2}, {sComp, "Auto gain", 1}, {sGlobal, "Limit", 8},
           {sFilter, "On", 1}, {sFilter, "Low cut", 366}, {sFilter, "High cut", 1240}, {sFilter, "Slope", 1},
-          {sDouble, "On", 1}, {sDouble, "Voices", 0}, {sDouble, "Detune", 10}, {sDouble, "Delay", 40}, {sDouble, "Mix", 45},
+          {sDouble, "On", 1}, {sDouble, "Voices", 0}, {sDouble, "Detune", 10}, {sDouble, "Delay", 15}, {sDouble, "Mix", 45},
           {sEcho, "On", 1}, {sEcho, "Feedback mode", 2}, {sEcho, "Time", 6.6667f}, {sEcho, "Feedback", 45}, {sEcho, "Cutoff", 50}, {sEcho, "Wet", 35},
           {sReverb, "On", 1}, {sReverb, "Pre-delay", 8}, {sReverb, "Room size", 85}, {sReverb, "Decay", 62}, {sReverb, "High damp", 25}, {sReverb, "High cut", 30}, {sReverb, "Early", 10}, {sReverb, "Wet", 60}}},
         // GAUNTLET NARRATOR (2026-11-26): fitted by rendering his 58 announcer takes (Voice booth takes/will/tdm.*) and
