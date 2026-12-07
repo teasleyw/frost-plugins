@@ -126,7 +126,7 @@ private:
                     if (best > 1e-12) mark = (double)at;
                 }
             } else {
-                const int h = std::max(1, (int)std::lround(p / 6)), half = (int)std::lround(0.5 * p);
+                const int h = std::max(1, (int)std::lround(p / 10)), half = (int)std::lround(0.5 * p);
                 const long long ref = (long long)std::lround(lastMark);
                 double best = -2; long long at = m0;
                 for (long long t = m0 - h; t <= m0 + h; t++) {
@@ -141,27 +141,45 @@ private:
         }
         // the period of THIS wave, measured where it is cut (the detector's reading is ~14 ms older and, on his sung take
         // against pYIN, an octave or a twelfth low about one time in five: a 268 Hz note read as 90 and 135 Hz. Tune does
-        // not care, a note an octave off is still in the key, but a cut two periods long keeps the old pitch). Candidates:
-        // the last wave's period, the detector's, and a half, a third and a quarter of the detector's; the shortest that
-        // repeats nearly as well as the best wins, then it is fine-tuned within 8%.
+        // not care, a note an octave off is still in the key, but a cut two periods long keeps the old pitch). Inside a
+        // note it follows the last wave's period (fine-tuned within 8%) while that still repeats; at a new note it takes
+        // the shortest of the detector's period, its half, third and quarter that repeats within 10% as well as the best.
         if (sung) {
             const long long c = (long long)std::lround(mark);
-            auto rep = [&](double lag) {
-                const int g = (int)std::lround(lag), L = std::max(2 * g, (int)(0.006 * sr)), q = g / 8;
-                double xy = 0, ea = 0, eb = 0;
-                for (int k = 0; k < L; k++) { const long long t = c + q - k; double u = sample(t), v = sample(t - g); xy += u * v; ea += u * u; eb += v * v; }
+            const double pMin = sr / vocaltune::kRangeHi[1];
+            // every candidate is scored over the same stretch (two of the longest candidate's periods), so the scores
+            // compare: scored over two of its OWN periods, a lag of 3P won over P in the middle of a held note
+            auto rep = [&](double lag, int L) {
+                const int g = (int)std::lround(lag); double xy = 0, ea = 0, eb = 0;
+                for (int k = 0; k < L; k++) { const long long t = c + g / 8 - k; double u = sample(t), v = sample(t - g); xy += u * v; ea += u * u; eb += v * v; }
                 return xy / std::sqrt(ea * eb + 1e-18);
             };
-            const double pMin = sr / vocaltune::kRangeHi[1];
-            double cand[6]; int nc = 0;
-            if (lastVoiced) cand[nc++] = lastP;
-            for (int k = 1; k <= 4; k++) if (pDet / k >= pMin) cand[nc++] = pDet / k;
-            double r[6], best = -2; for (int i = 0; i < nc; i++) { r[i] = rep(cand[i]); best = std::max(best, r[i]); }
-            double pick = p, shortest = 1e9;
-            for (int i = 0; i < nc; i++) if (r[i] > 0.5 && r[i] >= 0.85 * best && cand[i] < shortest) { shortest = cand[i]; pick = cand[i]; }
-            double bestR = -2; const int lo = (int)std::floor(pick * 0.92), hi = (int)std::ceil(pick * 1.08);
-            for (int g = std::max(lo, (int)pMin); g <= std::min(hi, (int)pMax); g++) { double v = rep(g); if (v > bestR) { bestR = v; p = g; } }
-            if (bestR < 0.3) p = pick;
+            auto refine = [&](double around, double &out) {          // the best lag within 8%
+                const int L = (int)std::lround(2 * std::min(around * 1.08, pMax)); double bestR = -2; out = around;
+                for (int g = std::max((int)std::floor(around * 0.92), (int)pMin); g <= std::min((int)std::ceil(around * 1.08), (int)pMax); g++) {
+                    double v = rep(g, L); if (v > bestR) { bestR = v; out = g; }
+                }
+                return bestR;
+            };
+            double pr = p, rr = lastVoiced ? refine(lastP, pr) : -2;
+            if (rr > 0.4) {                                             // inside a note: follow the last wave's period,
+                p = pr;                                                 //   unless a half or a third of it repeats as well
+                const int L = (int)std::lround(2 * std::min(pr, pMax));   //   (twice the period repeats too, so a note
+                for (int k = 3; k >= 2; k--) if (pr / k >= pMin) {         //   started on it would otherwise keep it)
+                    double sub = pr / k, rs = refine(sub, sub);
+                    if (rs > 0.6 && rs >= 0.9 * rep(pr, L)) { p = sub; break; }
+                }
+            }
+            else {                                                      // a new note, or the period stopped repeating
+                double cand[6]; int nc = 0;
+                for (int k = 1; k <= 4; k++) if (pDet / k >= pMin) cand[nc++] = pDet / k;
+                if (lastVoiced) cand[nc++] = lastP;                     // the detector's reading can be wrong at every share
+                const int L = (int)std::lround(2 * std::min(std::max(pDet, lastVoiced ? lastP : 0.0), pMax));
+                double r[6], best = -2; for (int i = 0; i < nc; i++) { r[i] = rep(cand[i], L); best = std::max(best, r[i]); }
+                double pick = pDet, shortest = 1e9;
+                for (int i = 0; i < nc; i++) if (r[i] > 0.6 && r[i] >= 0.9 * best && cand[i] < shortest) { shortest = cand[i]; pick = cand[i]; }
+                double pf = pick; p = refine(pick, pf) > 0.3 ? pf : pick;
+            }
         }
         lastMark = mark; lastVoiced = sung; lastP = p;
         const double ps = p / ratio;                                  // the new spacing: the new period

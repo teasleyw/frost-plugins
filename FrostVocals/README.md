@@ -76,16 +76,16 @@ Graded on his dry take against the record's hook vocal (the Demucs stem, 10-60 s
   at the new spacing. Measured on the sung take and his spoken takes (pYIN on frames sung at 80 Hz and up, the output lined
   up by its measured delay; control: the dry take shifted 23.0 ms reads 23.0):
 
-  | Pitch -5 | Envelope moved | Pitch within 0.5 st of -5, sung / spoken | Level | Delay |
-  |---|---|---|---|---|
-  | Old (tape) | -5.00 st | 99% / 88% | -0.1 dB | ~3-12 ms, reported 0 |
-  | New | 0.00 st (-12: 0.00) | 99% / 89% (-12: 97% / 87%) | 0.0 dB | 23 ms, reported to FL |
+  | Pitch -5 | Envelope moved | Pitch within 0.5 st of -5, sung / spoken | Clean tone, loud frames, median / worst tenth: sung (dry 10.2 / 4.6), spoken (dry 9.1 / 0.1) | Level | Delay |
+  |---|---|---|---|---|---|
+  | Old (tape) | -5.00 st | 99% / 88% | 9.3 / 3.1, 7.2 / -1.6 | -0.1 dB | ~3-12 ms, reported 0 |
+  | New | 0.00 st (-12: 0.00) | 96% / 90% (-12: 94% / 71%; +5 sung: 95%) | 9.9 / 3.5, 6.8 / -2.3 | 0.0 dB | 23 ms, reported to FL |
 
   Tune's detector reads a sung note an octave or a twelfth low about one time in five (a 268 Hz note read as 90 and
-  135 Hz; Tune does not care, the note is still in the key), so Deep measures each wave's own period where it cuts it.
-  ROUGHER in its worst moments, still open: harmonics-to-noise of the loud frames, median / worst tenth, sung take dry
-  10.2 / 4.6, old Deep 9.4 / 3.1, new 9.1 / -0.1; spoken dry 9.1 / 0.1, old 7.3 / -1.6, new 6.4 / -2.3. A 40 ms hold
-  instead of 150 did not change it. Not yet listened to.
+  135 Hz; Tune does not care, the note is still in the key), so Deep measures each wave's own period where it cuts it,
+  follows it through a note (also checking its half and third), and only re-picks at a new note. The first version
+  re-picked at every cut and jumped to 2-3x the period mid-note: that was its roughness (sung worst tenth -0.1).
+  Still open: speech is about half a dB rougher than the old Deep, and speech at -12 lands 71%. Not yet listened to.
 - The intro's 366 Hz-1.24 kHz filter was not re-fitted. Not installed until FL Studio is closed.
 
 ## How the record was measured (tools/, run with tools/py.sh)
