@@ -217,7 +217,8 @@ the Dumble session's question, relayed to every session).
 - **The circuit solver stays useful OFFLINE**: a test tool may solve the real circuit (mna.hpp, `mna::Ind`) to
   make a reference and grade the cheap engine against it. It never ships in the plugin.
 - **The pedals built as circuit sims before this rule are rebuilt light** (his pick 2026-11-22, "Rebuild them
-  light"): Tube Screamer circuit, DS-1 circuit, Blue Box + Phase 90, Bass Maker. Same names, subtypes and parameter
+  light"): Tube Screamer circuit, DS-1 circuit, Blue Box + Phase 90, Bass Maker (since 2026-12-08 Green Drive,
+  Hard Clip, Sub Fuzz + Phaser: see PedalCircuits/README.md, "Names"). Same names, subtypes and parameter
   order, so his saved projects still open them; the old circuit engine becomes the offline reference their tests
   grade against.
 - **Budget**: measure the share of one core at 48 kHz with FL's 208-sample buffer sliced 2-208. Aim for 1% or

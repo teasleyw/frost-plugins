@@ -5,4 +5,4 @@
 #include "../../FrostSuite/kit/pedal_au.hpp"
 #include "../src/ds1.hpp"
 // its drawn window is DS1View.mm (built into this bundle); the window macro also adds the "On" footswitch
-FROST_PEDAL_AU_WINDOW(ds1, "com.frostmilano.ds1", "FrostDS1ViewFactory_2")
+FROST_PEDAL_AU_WINDOW(ds1, "com.frostmilano.ds1", "FrostDS1ViewFactory_3")

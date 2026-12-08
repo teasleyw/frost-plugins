@@ -1,18 +1,24 @@
-// FROST CAB's own window: a stage (one of three painted walls, his picks 2026-11-22: HENDRIX, BLUES HALL, OASIS) with
-// the chosen amp head standing on the chosen cabinet, and the pedals that are on the board standing on the floor in
-// front, in signal order, each a 3D render (art/build_cab.py). His ask, 2026-11-22: "lots of the cab has unreadable
-// text and stuff i also wanted the ui to be more like frost room where you actually switch out the cab head and pedals";
-// his picks: 3D like Frost Room; the floor shows only the pedals you put down (they always run in the board's order);
-// click a thing and its knobs show big along the bottom.
+// FROST CAB's own window: a stage (one of three rooms, the owner's picks 2026-11-22: HENDRIX, BLUES HALL, OASIS) with the
+// chosen amp head standing on the chosen cabinet, and in front of it the pedal board with the pedals that are on it, in
+// signal order, everything a 3D render (art/build_cab.py). The owner's ask, 2026-11-22: "lots of the cab has unreadable text and
+// stuff i also wanted the ui to be more like frost room where you actually switch out the cab head and pedals"; the owner's
+// picks: 3D like Frost Room; the board shows only the pedals you put down (they always run in the board's order); click
+// a thing and its knobs show big along the bottom.
+// The owner's ask, 2026-12-08: the pedals "should look more like a real boss stompbox and they should be oriented towards you
+// like fl's hardcore plugin. the background is also obviously ai generated and ugly". So each pedal is now a compact
+// stompbox seen from straight above, toe towards you, on a carpeted board (board.jpg) that runs the width of the window
+// under the stack; the rooms are built and lit in Blender instead of painted (wall-*.jpg, the whole window); and the
+// knobs on each pedal's face show their values (a white pointer, drawn here) and turn like the strip's.
 //
 // Every name and knob drawn here comes from the plugin's parameter table (src/frostcab.hpp), which is the pedals' and
 // amps' own kInfo and kParams: this file types no pedal's name and no knob's name.
 //
 // Mouse: click the head, the cabinet or a pedal to bring its knobs up in the strip at the bottom. The arrows beside the
 // head and the cabinet (and in the strip) swap them; in the strip the arrows swap the chosen pedal for one not on the
-// floor. The empty spot on the floor puts the next pedal down; TAKE IT OFF lifts the chosen one. A pedal on the floor
-// is on: the board's On switch is the floor (so FL's saved songs keep every setting). Knobs: drag up/down (Shift =
-// fine), double-click for the default, scroll to nudge. A choice: its arrows, or click it to step.
+// board. The empty spot on the board puts the next pedal down; TAKE IT OFF lifts the chosen one. A pedal on the board
+// is on: the board's On switch is the board (so FL's saved songs keep every setting). Knobs, in the strip and on a
+// pedal's face: drag up/down (Shift = fine), double-click for the default, scroll to nudge (a face knob picks its pedal
+// too). A choice: its arrows, or click it to step.
 // Never by colour alone (he is colour-blind): the chosen piece has white corner brackets, a switch that is on is a
 // filled white lamp and one that is off a hollow ring, the chosen theme is bright and the others dim (no underline).
 // Words are never smaller than kCabMinTextPt and never cut off: each is fitted to its room, and the window keeps a
@@ -37,7 +43,7 @@ namespace {
 constexpr CGFloat kW = 1280, kH = 800;
 constexpr CGFloat kBarH = 52;          // the top bar
 constexpr CGFloat kStripY = 650;       // the knob strip
-constexpr CGFloat kPedalY = 594;       // the pedals' front edge on the floor
+constexpr CGFloat kPedalY = 600;       // the pedals' front edge (toe) on the board, as art/build_cab.py renders them (FRONT_Y)
 constexpr CGFloat kKnobY = kStripY + 44, kKnobD = 46;
 static_assert(kArtW == kW && kArtH == kH, "the art is rendered for this window");
 static_assert(kCabArtCount == cabinet::kModelCount + 2, "a picture per cabinet, then the rotary speaker as a 122 and a Vibratone");
@@ -57,7 +63,7 @@ NSRect rectOf(const CGFloat *r) { return NSMakeRect(r[0], r[1], r[2] - r[0], r[3
 
 NSFont *inkFont(CGFloat size) { return [NSFont fontWithName:@"AvenirNextCondensed-Heavy" size:size] ?: [NSFont boldSystemFontOfSize:size]; }
 // Plain words on the window (owner, 2026-11-27: "Plain knobs, keep amp names"): each pedal keeps its real plugin's names (the suite's
-// one-source rule: FL shows "Frost: Fuzz Face circuit" for the pedal on its own), and only the window says them as a player reads them,
+// one-source rule: FL shows "Frost: Wah circuit" for the pedal on its own), and only the window says them as a player reads them,
 // from the suite's one list (FrostSuite/kit/plain_words.hpp). The website's window (FrostMilano js/frost-cab-window.js PLAIN) mirrors it.
 static NSString *plainName(const char *raw) {
     char plain[128];
@@ -423,6 +429,28 @@ static void brackets(CGContextRef c, NSRect r) {
     for (size_t i = 0; i < ks.size(); i++) { CGFloat w = need[i] * k; [self control:*ks[i] cell:NSMakeRect(x, kStripY, w, kH - kStripY) ctx:c]; x += w; }
 }
 
+// a knob on a pedal's face (the art has the knob, without a pointer): its pointer at the value, white over a dark edge so
+// it reads on any cap, the same sweep as the strip's knobs; its click area turns the knob and picks the pedal (dir = the
+// pedal). While it turns, its value shows over the pedal, as the strip's does under its knob.
+- (void)faceKnob:(const frostcab::ParamDesc &)d at:(NSPoint)kc radius:(CGFloat)rad pedal:(int)b ctx:(CGContextRef)c {
+    CGFloat t = (_val[d.id] - d.p.min) / std::max(1e-6f, d.p.max - d.p.min);
+    CGFloat a0 = M_PI * 0.75, a1 = M_PI * 2.25, a = a0 + std::clamp<CGFloat>(t, 0, 1) * (a1 - a0);
+    CGContextSaveGState(c);
+    CGContextSetLineCap(c, kCGLineCapRound);
+    for (int pass = 0; pass < 2; pass++) {
+        CGContextSetLineWidth(c, pass ? std::max<CGFloat>(1.6, rad * 0.2) : std::max<CGFloat>(3.2, rad * 0.38));
+        if (pass) CGContextSetRGBStrokeColor(c, 1, 1, 1, 1); else CGContextSetRGBStrokeColor(c, 0, 0, 0, 0.8);
+        CGContextMoveToPoint(c, kc.x + cos(a) * rad * 0.18, kc.y + sin(a) * rad * 0.18);
+        CGContextAddLineToPoint(c, kc.x + cos(a) * rad * 0.86, kc.y + sin(a) * rad * 0.86);
+        CGContextStrokePath(c);
+    }
+    CGContextRestoreGState(c);
+    const CGFloat grab = std::max<CGFloat>(rad + 3, 11);   // never under 22 pt across, however small the row
+    _hots.push_back({NSMakeRect(kc.x - grab, kc.y - grab, 2 * grab, 2 * grab), kHotFaceKnob, d.id, b});
+    if (_drag == (long)d.id)
+        [self ink:[self valueText:d] in:NSMakeRect(kc.x - 60, kc.y - grab - 24, 120, 20) size:14 lines:1 align:1 fill:white()];
+}
+
 // ---------------------------------------------------------------- the picture
 - (void)drawRect:(NSRect)dirty {
     CGContextRef c = NSGraphicsContext.currentContext.CGContext;
@@ -430,9 +458,9 @@ static void brackets(CGContextRef c, NSRect r) {
     int amp = [self amp], cabArt = [self cabArt], seat = [self seat];
     if ([self pedalChosen] && ![self placed:_sel]) _sel = kPieceHead;
 
-    // ---- the wall (16:9, as wide as the window; the strip covers what it does not reach)
+    // ---- the room: the whole window (the board and the strip cover its floor)
     CGContextSetRGBFillColor(c, 0.04, 0.035, 0.04, 1); CGContextFillRect(c, self.bounds);
-    drawImage(c, [self image:@(kThemes[_theme].art)], NSMakeRect(0, 0, kW, kW * 9 / 16));
+    drawImage(c, [self image:@(kThemes[_theme].art)], NSMakeRect(0, 0, kW, kH));
 
     // ---- the cabinet, the head on it
     NSRect cabHit = NSZeroRect, headHit = NSZeroRect;
@@ -475,15 +503,19 @@ static void brackets(CGContextRef c, NSRect r) {
         _hots.push_back({NSMakeRect(x0 + 26, r.origin.y, w - 52, 70), kHotSelect, kPieceCab, 0});
     }
 
-    // ---- the pedals on the floor, in the board's order, then the empty spot
+    // ---- the board, in front of the stack: the pedals stand on it
+    drawImage(c, [self image:@"board"], rectOf(kBoardRect));
+
+    // ---- the pedals on the board, in the board's order, then the empty spot
     std::vector<int> on;
     for (int b = 0; b < frostcab::kBoardCount; b++) if ([self placed:b]) on.push_back(b);
     int spots = (int)on.size() + ((int)on.size() < frostcab::kBoardCount ? 1 : 0);
-    // each pedal gets a spot as wide as its own picture (a Blue Box + Phase 90 is twice a Micro Amp), never under 70 pt so
-    // its name fits, and the whole row shrinks by ONE scale when it is too wide: with an equal spot each, the wide ones
-    // ran into their neighbours (2026-12-02, fifteen on the floor: Blue Box over Octavia and Fuzz Face)
+    // each pedal gets a spot as wide as its own picture (the Sub Fuzz + Phaser is two compacts side by side), never under
+    // 70 pt so its name fits, and the whole row shrinks by ONE scale when it is too wide: with an equal spot each, the wide
+    // ones ran into their neighbours (2026-12-02, fifteen on the floor). The empty spot is as wide as one compact.
     auto artOf = [&](int b) { for (int k = 0; k < kPedalArtCount; k++) if (!strcmp(kPedalArtCode[k], frostcab::kBoard[b].info.subtype)) return k; return -1; };
-    auto natural = [&](int i) -> CGFloat { if (i >= (int)on.size()) return 72; int a = artOf(on[i]); return a >= 0 ? kPedalHit[a][2] - kPedalHit[a][0] : 72; };
+    const CGFloat compactW = kPedalHit[0][2] - kPedalHit[0][0], compactH = kPedalHit[0][3] - kPedalHit[0][1];   // the art's first pedal is a compact
+    auto natural = [&](int i) -> CGFloat { if (i >= (int)on.size()) return compactW; int a = artOf(on[i]); return a >= 0 ? kPedalHit[a][2] - kPedalHit[a][0] : compactW; };
     const CGFloat room = kW - 30, kGap = 8, kMinSpot = 70;
     CGFloat sc = 1, total = 0;
     for (int pass = 0; pass < 60; pass++) {
@@ -509,15 +541,26 @@ static void brackets(CGContextRef c, NSRect r) {
                 drawImage(c, [self image:[NSString stringWithFormat:@"pedal-%s", code]], scaled(NSOffsetRect(rectOf(kPedalCrop[art]), dx, dy)));
                 pedalHit[b] = scaled(NSOffsetRect(rectOf(kPedalHit[art]), dx, dy));
             } else {
-                pedalHit[b] = NSMakeRect(cx - 36, kPedalY - 60, 72, 60);
+                pedalHit[b] = NSMakeRect(cx - compactW / 2 * sc, kPedalY - compactH * sc, compactW * sc, compactH * sc);
             }
             [self ink:plainName(frostcab::kBoard[b].info.name) in:labelR size:15 lines:2 align:1 fill:b == _sel ? white() : soft()];
             _hots.push_back({NSUnionRect(pedalHit[b], labelR), kHotSelect, (unsigned)b, 0});
-        } else {   // the empty spot: a dashed pedal outline with a plus
-            NSRect r = NSMakeRect(cx - 34, kPedalY - 58, 68, 54);
+            // the knobs on its face: a pointer at each one's value, and each one turns (after the pedal's own click area, so
+            // a click on a knob is the knob's: the mouse looks from the last area back)
+            if (art >= 0)
+                for (int k = 0; k < kPedalKnobCount[art]; k++) {
+                    const CGFloat *kn = kPedalKnob[art][k];
+                    auto it = _byId.find(frostcab::slotBase(frostcab::kBoard[b].slot) + 1 + (unsigned)kn[0]);
+                    if (it == _byId.end()) continue;
+                    const frostcab::ParamDesc &d = *it->second;
+                    NSPoint kc = NSMakePoint(cx + (kn[1] - kPedalAnchor[0]) * sc, kPedalY + (kn[2] - kPedalAnchor[1]) * sc);
+                    [self faceKnob:d at:kc radius:kn[3] * sc pedal:b ctx:c];
+                }
+        } else {   // the empty spot: a dashed compact, toe on the board's line, with a plus
+            NSRect r = NSMakeRect(cx - compactW / 2 * sc + 4, kPedalY - compactH * sc + 4, compactW * sc - 8, compactH * sc - 8);
             CGFloat dash[2] = {7, 6};
             CGContextSetLineDash(c, 0, dash, 2); CGContextSetLineWidth(c, 2.5); CGContextSetRGBStrokeColor(c, 1, 1, 1, 0.85);
-            CGPathRef p = CGPathCreateWithRoundedRect(r, 8, 8, nullptr); CGContextAddPath(c, p); CGContextStrokePath(c); CGPathRelease(p);
+            CGPathRef p = CGPathCreateWithRoundedRect(r, 7, 7, nullptr); CGContextAddPath(c, p); CGContextStrokePath(c); CGPathRelease(p);
             CGContextSetLineDash(c, 0, nullptr, 0);
             CGContextSetLineWidth(c, 4); CGContextSetLineCap(c, kCGLineCapRound); CGContextSetRGBStrokeColor(c, 1, 1, 1, 0.95);
             CGContextMoveToPoint(c, NSMidX(r) - 12, NSMidY(r)); CGContextAddLineToPoint(c, NSMidX(r) + 12, NSMidY(r));
@@ -531,7 +574,7 @@ static void brackets(CGContextRef c, NSRect r) {
     NSRect selR = _sel == kPieceHead ? headPlace : _sel == kPieceCab ? cabPlace : [self pedalChosen] ? pedalHit[_sel] : NSZeroRect;
     if (!NSIsEmptyRect(selR)) {
         NSRect br = NSInsetRect(selR, -7, -7);
-        // a pedal's name sits just under it (kPedalY + 6): its brackets stop above the name, never through its letters
+        // a pedal's name sits just under its toe (kPedalY + 6): its brackets stop above the name, never through its letters
         if ([self pedalChosen]) br.size.height = std::min(NSMaxY(br), kPedalY + 2) - br.origin.y;
         brackets(c, br);
     }
@@ -622,6 +665,9 @@ static void brackets(CGContextRef c, NSRect r) {
     if (!h) return;
     BOOL back = (e.modifierFlags & NSEventModifierFlagOption) != 0;
     switch (h->kind) {
+        case kHotFaceKnob:   // a knob on a pedal's face: the pedal is picked too, so the strip shows the same knob big
+            _sel = h->dir;
+            [[fallthrough]];
         case kHotKnob:
             if (e.clickCount == 2) { [self setOnce:h->id to:_byId[h->id]->p.def]; return; }
             _drag = h->id; _lastY = p.y; [self gesture:h->id begin:YES]; [self setNeedsDisplay:YES]; return;
@@ -675,7 +721,8 @@ static void brackets(CGContextRef c, NSRect r) {
 - (void)mouseUp:(NSEvent *)e { if (_drag >= 0) { [self gesture:(unsigned)_drag begin:NO]; _drag = -1; [self setNeedsDisplay:YES]; } }
 - (void)scrollWheel:(NSEvent *)e {
     const Hot *h = [self hotAt:[self convertPoint:e.locationInWindow fromView:nil]];
-    if (!h || h->kind != kHotKnob) return;
+    if (!h || (h->kind != kHotKnob && h->kind != kHotFaceKnob)) return;
+    if (h->kind == kHotFaceKnob) _sel = h->dir;   // as a click does: the strip shows the knob being turned
     const frost::Param &q = _byId[h->id]->p;
     [self set:h->id to:_val[h->id] + e.scrollingDeltaY * (e.hasPreciseScrollingDeltas ? 0.002 : 0.01) * (q.max - q.min)];
 }

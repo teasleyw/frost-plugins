@@ -4,4 +4,4 @@
 #include "../../FrostSuite/kit/pedal_au.hpp"
 #include "../src/ce2.hpp"
 // its drawn window is CE2View.mm (built into this bundle); the window macro also adds the "On" footswitch
-FROST_PEDAL_AU_WINDOW(ce2, "com.frostmilano.ce2", "FrostCE2ViewFactory_2")
+FROST_PEDAL_AU_WINDOW(ce2, "com.frostmilano.ce2", "FrostCE2ViewFactory_3")

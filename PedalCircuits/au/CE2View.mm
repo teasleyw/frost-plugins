@@ -1,18 +1,22 @@
-// DESIGN 2026-11-23, wired the same day: the plugin's own window (FROST_PEDAL_AU_WINDOW, FrostSuite/kit/pedal_au.hpp,
-// built into its bundle by au/build-*.sh); also drawn without a plugin by tools/design-views.sh. The real pedal, Frost version (his rule 2026-11-23): its real shape, colour and knob places
-// (measured off photos of the real one), FROST where the maker's logo was; anything the real pedal lacks sits beside it. Every word 13 pt or more (FrostSuite SUITE.md "Readable windows"); he is colour-blind,
-// so choices read by frame, lightness and words. An ON switch marked PROPOSED is a parameter the pedal does not have yet.
+// WARM CHORUS's window: the bucket-brigade chorus circuit (src/ce2.hpp).
+// The plugin's own window (FROST_PEDAL_AU_WINDOW, FrostSuite/kit/pedal_au.hpp, built into its bundle by au/build-*.sh);
+// also drawn without a plugin by tools/design-views.sh. Anything a compact has no room for sits beside it. Every word
+// 13 pt or more (FrostSuite SUITE.md "Readable windows"); the owner is colour-blind, so choices read by frame, lightness and
+// words. An ON switch marked PROPOSED is a parameter the pedal does not have yet.
+// 2026-12-08: renamed (the owner's ask: pedals that are "probably not close to the real thing" get a name of their own), so the
+// plate prints the Frost name from kInfo and a word for what it does, not the maker's model number. The body is the
+// kit's compact (bossBody), as it has always been; its colour matches this pedal on the Frost Cab board.
 #include "../src/ce2.hpp"
 using ce2::kParams;
 typedef frost::Param ParamSpec;
-#define VIEW_CLASS FrostCE2View_2
-#define FACTORY_CLASS FrostCE2ViewFactory_2
-#define PV_BASE FrostCE2ViewBase_2
+#define VIEW_CLASS FrostCE2View_3
+#define FACTORY_CLASS FrostCE2ViewFactory_3
+#define PV_BASE FrostCE2ViewBase_3
 #include "pedal_view.h"
 using namespace ce2;
 static const int kOn = (int)std::size(kParams);                       // PROPOSED parameter
 static const CGFloat W = 450, H = 650;
-static const NSRect kBody = NSMakeRect(60, 36, 330, 580);              // a Boss compact, 73 x 129 mm
+static const NSRect kBody = NSMakeRect(60, 36, 330, 580);              // a compact, 73 x 129 mm
 static CGFloat bx(CGFloat f) { return kBody.origin.x + f * kBody.size.width; }
 static CGFloat by(CGFloat f) { return kBody.origin.y + f * kBody.size.height; }
 static const Ctl kKnobs[] = { {kRate, bx(0.25), by(0.095), 32, kParams[kRate].name}, {kDepth, bx(0.75), by(0.095), 32, kParams[kDepth].name}, };
@@ -24,11 +28,11 @@ static const Ctl kKnobs[] = { {kRate, bx(0.25), by(0.095), 32, kParams[kRate].na
 - (void)drawRect:(NSRect)dirty {
     CGContextRef g = [NSGraphicsContext currentContext].CGContext;
     [self floor:g];
-    [self bossBody:kBody color:0x8fc6ea ink:0x111111 name:@"Chorus" model:@"CE-2" onParam:kOn g:g];
+    [self bossBody:kBody color:0x8fc6ea ink:0x111111 name:@(kInfo.name) model:@"Chorus" onParam:kOn g:g];
     for (const Ctl &k : kKnobs) [self capKnob:k labelDY:48 ink:0x111111 g:g];
 }
 
 - (int)knobAt:(NSPoint)p { return pvKnobAt(kKnobs, p); }
 - (int)switchAt:(NSPoint)p { return [self onBossPlate:p body:kBody] ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost CE2")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Warm Chorus")

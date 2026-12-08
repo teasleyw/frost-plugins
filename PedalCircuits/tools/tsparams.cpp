@@ -20,7 +20,7 @@ static OSType reg(const char *bundle, const char *factoryName, OSType sub) {
     auto f = (AudioComponentFactoryFunction)CFBundleGetFunctionPointerForName(b, fn);
     if (!f) { printf("no factory %s in %s\n", factoryName, bundle); exit(1); }
     AudioComponentDescription d{kAudioUnitType_Effect, sub, 'FrML', 0, 0};
-    AudioComponentRegister(&d, CFSTR("Frost: Tube Screamer circuit (test)"), 1, f);
+    AudioComponentRegister(&d, CFSTR("Frost: Green Drive (test)"), 1, f);
     return sub;
 }
 static AudioUnit open(OSType sub) {
@@ -80,9 +80,9 @@ int main(int argc, char **argv) {
     if (pn.size() == po.size() + 1) {
         const P &m = pn.back();
         bool ok = m.id == po.size() && m.name == "Model" && m.mn == 0 && m.mx == 2 && m.def == 0 && m.unit == kAudioUnitParameterUnit_Indexed &&
-                  m.strings == std::vector<std::string>{"TS808", "TS9", "TS10"};
+                  m.strings == std::vector<std::string>{"Classic", "Bright", "Thick"};
         if (!ok) fails++;
-        printf("%s appended parameter %u is Model 0..2 default 0, choices TS808 / TS9 / TS10\n", ok ? "ok  " : "FAIL", m.id);
+        printf("%s appended parameter %u is Model 0..2 default 0, choices Classic / Bright / Thick (the TS808, TS9 and TS10 circuits)\n", ok ? "ok  " : "FAIL", m.id);
     }
     // control: the comparison must notice a parameter that is not the same (the new Model against the old Input)
     if (!po.empty() && !pn.empty()) {

@@ -134,7 +134,7 @@
     },
     {
       "subtype": "BBP9",
-      "name": "Blue Box + Phase 90",
+      "name": "Sub Fuzz + Phaser",
       "folder": "PedalCircuits",
       "engine": "src/rig.hpp",
       "kind": "pedal",
@@ -143,7 +143,7 @@
     },
     {
       "subtype": "DS1c",
-      "name": "DS-1 circuit",
+      "name": "Hard Clip",
       "folder": "PedalCircuits",
       "engine": "src/ds1.hpp",
       "kind": "pedal",
@@ -173,7 +173,7 @@
     },
     {
       "subtype": "MAmp",
-      "name": "Micro Amp circuit",
+      "name": "Clean Boost",
       "folder": "PedalCircuits",
       "engine": "src/microamp.hpp",
       "kind": "pedal",
@@ -182,7 +182,7 @@
     },
     {
       "subtype": "TS80",
-      "name": "Tube Screamer circuit",
+      "name": "Green Drive",
       "folder": "PedalCircuits",
       "engine": "src/tubescreamer.hpp",
       "kind": "pedal",
@@ -195,7 +195,7 @@
     },
     {
       "subtype": "FzFc",
-      "name": "Fuzz Face circuit",
+      "name": "Round Fuzz",
       "folder": "PedalCircuits",
       "engine": "src/fuzzface.hpp",
       "kind": "pedal",
@@ -209,7 +209,7 @@
     },
     {
       "subtype": "PH3s",
-      "name": "PH-3 Phase Shifter",
+      "name": "Spiral Phaser",
       "folder": "PedalCircuits",
       "engine": "src/ph3.hpp",
       "kind": "pedal",
@@ -324,7 +324,7 @@
     },
     {
       "subtype": "CE2c",
-      "name": "CE-2 Chorus circuit",
+      "name": "Warm Chorus",
       "folder": "PedalCircuits",
       "engine": "src/ce2.hpp",
       "kind": "pedal",
@@ -337,7 +337,7 @@
     },
     {
       "subtype": "Octv",
-      "name": "Octavia",
+      "name": "Octave Fuzz",
       "folder": "PedalCircuits",
       "engine": "src/octavia.hpp",
       "kind": "pedal",
@@ -368,7 +368,7 @@
     },
     {
       "subtype": "UVib",
-      "name": "Uni-Vibe circuit",
+      "name": "Lamp Vibe",
       "folder": "PedalCircuits",
       "engine": "src/univibe.hpp",
       "kind": "pedal",

@@ -18,7 +18,7 @@
 			<key>subtype</key><string>FWah</string>
 			<key>manufacturer</key><string>FrML</string>
 			<key>name</key><string>Frost: Wah circuit</string>
-			<key>description</key><string>The Vox V846 and Dunlop Cry Baby GCB-95 wah pedals, simulated part by part, with an auto mode</string>
+			<key>description</key><string>A two-transistor inductor wah, Vintage (no buffer) or Buffered, with an auto mode</string>
 			<key>version</key><integer>65536</integer>
 			<key>factoryFunction</key><string>wah_PedalAUFactory</string>
 			<key>sandboxSafe</key><true/>

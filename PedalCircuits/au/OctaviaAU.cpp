@@ -5,4 +5,4 @@
 #include "../../FrostSuite/kit/pedal_au.hpp"
 #include "../src/octavia.hpp"
 // its drawn window is OctaviaView.mm (built into this bundle); the window macro also adds the "On" footswitch
-FROST_PEDAL_AU_WINDOW(octavia, "com.frostmilano.octavia", "FrostOctaviaViewFactory_2")
+FROST_PEDAL_AU_WINDOW(octavia, "com.frostmilano.octavia", "FrostOctaviaViewFactory_3")

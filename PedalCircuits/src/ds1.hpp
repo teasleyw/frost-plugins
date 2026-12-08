@@ -46,7 +46,7 @@ inline constexpr frost::Param kParams[] = {
     {"Input volts at 0 dBFS", 0.25f, 10.0f, 1.0f, frost::Unit::Generic},
 };
 inline constexpr frost::PedalInfo kInfo = {
-    "DS-1 circuit", "DS1c", "DS1", kParams, std::size(kParams), frost::Io::MonoIn};
+    "Hard Clip", "DS1c", "DS1", kParams, std::size(kParams), frost::Io::MonoIn};
 
 // The schematic's parts and the device models (the same numbers src/ds1_circuit.hpp builds the reference from).
 namespace part {

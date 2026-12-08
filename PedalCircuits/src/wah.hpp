@@ -56,7 +56,7 @@
 namespace wah {
 
 // ---------------------------------------------------------------- the knobs (append only: FL keeps them by index)
-inline constexpr const char *kModelNames[] = {"Vox V846 (1967)", "Cry Baby GCB-95"};
+inline constexpr const char *kModelNames[] = {"Vintage", "Buffered"};   // the 1967 V846 and the GCB-95 circuits (renamed 2026-12-08)
 enum ParamId { kPedal = 0, kModel, kAuto, kSpeed, kGuitarVolume, kGuitarTone };
 inline constexpr frost::Param kParams[] = {
     {"Pedal", 0, 100, 50, frost::Unit::Percent},              // 0 = heel down (bass) .. 100 = toe down (treble)

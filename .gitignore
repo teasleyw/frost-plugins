@@ -12,3 +12,6 @@ renders/
 reference/
 .DS_Store
 __pycache__/
+
+# Blender keeps the previous save beside the scene
+*.blend1

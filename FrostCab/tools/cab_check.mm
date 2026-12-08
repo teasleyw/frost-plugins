@@ -129,7 +129,7 @@ int main(int argc, char **argv) {
         AudioUnitGetProperty(u, kAudioUnitProperty_ClassInfo, kAudioUnitScope_Global, 0, &state, &sz);
         AudioUnitSetParameter(u, drive, kAudioUnitScope_Global, 0, 5, 0);
         AudioUnitSetProperty(u, kAudioUnitProperty_ClassInfo, kAudioUnitScope_Global, 0, &state, sizeof state);
-        check("a saved state comes back (Tube Screamer Drive 77 -> 5 -> restored)", drive && param(u, drive) == 77.f,
+        check("a saved state comes back (the overdrive's Drive 77 -> 5 -> restored)", drive && param(u, drive) == 77.f,
               [NSString stringWithFormat:@"%.1f", param(u, drive)]);
         if (state) CFRelease(state);
 
@@ -141,7 +141,7 @@ int main(int argc, char **argv) {
             NSBundle *vb = [NSBundle bundleForClass:[v class]];
             int missing = 0; NSString *firstMissing = @"";
             auto need = [&](NSString *name) { if (![vb URLForResource:name withExtension:nil]) { if (!missing++) firstMissing = name; } };
-            for (int t = 0; t < 3; t++) need(@[@"wall-hendrix.jpg", @"wall-blues.jpg", @"wall-oasis.jpg"][t]);
+            for (NSString *f in @[@"wall-hendrix.jpg", @"wall-blues.jpg", @"wall-oasis.jpg", @"board.jpg"]) need(f);
             for (int k = 0; k < kCabArtCount; k++) need([NSString stringWithFormat:@"cab-%d.png", k]);
             for (int j = 0; j < frostcab::kAmpCount; j++) for (int k = 0; k < kSeatCount; k++) need([NSString stringWithFormat:@"head-%d-%d.png", j, k]);
             int noArt = 0;
@@ -211,19 +211,21 @@ int main(int argc, char **argv) {
                 for (size_t i = 0; i + 1 < rs.size(); i++) if (NSIntersectsRect(NSInsetRect(rs[i], 1, 1), NSInsetRect(rs[i + 1], 1, 1))) bad++;
                 return std::make_pair(bad, (int)rs.size()); };
             {   // PLAIN WORDS (2026-11-27): every pedal picked in turn, its frame says the pedal's name without " circuit" and no
-                // "volts at 0 dBFS"; the Tube Screamer's says "Tube Screamer" and "Input level". The control: the engine's own table
-                // still files them under the real names (au/CabView.mm plainName changes the window only).
+                // "volts at 0 dBFS"; the overdrive's (Green Drive since 2026-12-08) says its own name and "Input level". The control:
+                // the engine's own table still files them under the real names (au/CabView.mm plainName changes the window only).
                 int plainBad = 0, realNamed = 0; NSString *firstPlain = @""; BOOL tsSaid = NO;
+                char tsPlainBuf[128];
+                NSString *tsName = frost::plainWord(tubescreamer::kInfo.name, tsPlainBuf, sizeof tsPlainBuf) ? @(tsPlainBuf) : @(tubescreamer::kInfo.name);
                 int ringBad = 0, ringKnobs = 0; NSString *ringFirst = @"";
                 for (int b = 0; b < frostcab::kBoardCount; b++) {
                     [v selectPiece:b]; frost::hostcheck::cachedSnapshot(v);
                     { auto [c1, k1] = ringClashes(); if (c1 && !ringBad++) ringFirst = @(frostcab::kBoard[b].info.name); ringKnobs += k1; }
                     NSArray *ws = [[v textReport] valueForKey:@"text"];
                     for (NSString *w in ws) if ([w hasSuffix:@" circuit"] || [w containsString:@"volts at 0 dBFS"]) if (!plainBad++) firstPlain = w;
-                    if (&frostcab::kBoard[b].info == &tubescreamer::kInfo) { tsSaid = [ws containsObject:@"Tube Screamer"] && [ws containsObject:@"Input level"]; shot(v, [NSString stringWithFormat:@"%@-tube-screamer-picked.png", prefix]); }
+                    if (&frostcab::kBoard[b].info == &tubescreamer::kInfo) { tsSaid = [ws containsObject:tsName] && [ws containsObject:@"Input level"]; shot(v, [NSString stringWithFormat:@"%@-overdrive-picked.png", prefix]); }
                 }
                 for (auto &dd : table) if (strstr(dd.name.c_str(), "volts at 0 dBFS") || strstr(dd.name.c_str(), " circuit:")) realNamed++;
-                check("plain words: no pedal's frame says \"circuit\" or \"volts at 0 dBFS\"; the Tube Screamer's says \"Tube Screamer\" and \"Input level\"; the engine keeps the real names (control)",
+                check("plain words: no pedal's frame says \"circuit\" or \"volts at 0 dBFS\"; the overdrive's says its name and \"Input level\"; the engine keeps the real names (control)",
                       plainBad == 0 && tsSaid && realNamed > 10, [NSString stringWithFormat:@"%d plain-word misses %@; TS said %d; %d real names in the table", plainBad, firstPlain, tsSaid, realNamed]);
                 check("every piece picked in turn: no two knob rings in the bottom bar run into each other", ringBad == 0 && ringKnobs > 40,
                       [NSString stringWithFormat:@"%d pieces with overlapping rings (first %@), %d knobs read", ringBad, ringFirst, ringKnobs]);
@@ -258,6 +260,23 @@ int main(int argc, char **argv) {
             clickDrag(v, NSMakePoint(NSMidX(kr), NSMidY(kr)), NSMakePoint(NSMidX(kr), NSMidY(kr) + 60), 4);
             check("dragging that knob down in the strip turns it down in the plugin", !NSIsEmptyRect(kr) && param(u, kid) < k0,
                   [NSString stringWithFormat:@"%s %.1f -> %.1f", i1.params[k1].name, k0, param(u, kid)]);
+            {   // 2026-12-08: the knobs on a pedal's own face turn too (the owner's ask: pedals like real stompboxes). Drag that pedal's
+                // first face knob down from the middle of its range, with the head picked: its own parameter goes down and the
+                // pedal is picked, so the strip shows the same knob big. Its click area is found by the parameter it says it turns.
+                int art = -1;
+                for (int k = 0; k < kPedalArtCount; k++) if (!strcmp(kPedalArtCode[k], frostcab::kBoard[1].info.subtype)) art = k;
+                const unsigned fid = art >= 0 && kPedalKnobCount[art] > 0 ? frostcab::slotBase(frostcab::kBoard[1].slot) + 1 + (unsigned)kPedalKnob[art][0][0] : 0;
+                const frostcab::ParamDesc *fd = nullptr;
+                for (auto &dd : table) if (fid && dd.id == fid) fd = &dd;
+                if (fd) { setp(fid, (fd->p.min + fd->p.max) / 2); [v readAll]; }
+                [v selectPiece:kPieceHead];
+                NSRect fr = [(frost::hostcheck::cachedSnapshot(v), v) rectForKind:kHotFaceKnob id:fid nth:0];
+                float f0 = param(u, fid);
+                if (!NSIsEmptyRect(fr)) clickDrag(v, NSMakePoint(NSMidX(fr), NSMidY(fr)), NSMakePoint(NSMidX(fr), NSMidY(fr) + 60), 4);
+                check("dragging a knob on a pedal's own face turns its parameter down and picks that pedal",
+                      fd && !NSIsEmptyRect(fr) && param(u, fid) < f0 && [v selectedPiece] == 1,
+                      [NSString stringWithFormat:@"%s %.1f -> %.1f, picked %d", fd ? fd->name.c_str() : "no face knob", f0, param(u, fid), [v selectedPiece]]);
+            }
             r = [(frost::hostcheck::cachedSnapshot(v), v) rectForKind:kHotSelect id:kPieceCab nth:0];
             click(v, NSMakePoint(NSMidX(r), NSMidY(r)));
             check("a click on the cabinet picks the cabinet", [v selectedPiece] == kPieceCab);

@@ -4,4 +4,4 @@
 #include "../../FrostSuite/kit/pedal_au.hpp"
 #include "../src/ph3.hpp"
 // its drawn window is PH3View.mm (built into this bundle); the window macro also adds the "On" footswitch
-FROST_PEDAL_AU_WINDOW(ph3, "com.frostmilano.ph3", "FrostPH3ViewFactory_2")
+FROST_PEDAL_AU_WINDOW(ph3, "com.frostmilano.ph3", "FrostPH3ViewFactory_3")

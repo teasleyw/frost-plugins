@@ -17,8 +17,8 @@
 			<key>type</key><string>aufx</string>
 			<key>subtype</key><string>PH3s</string>
 			<key>manufacturer</key><string>FrML</string>
-			<key>name</key><string>Frost: PH-3 Phase Shifter</string>
-			<key>description</key><string>The BOSS PH-3 Phase Shifter: 4/8/10/12-stage, Rise, Fall and Step, modelled from its published behaviour</string>
+			<key>name</key><string>Frost: Spiral Phaser</string>
+			<key>description</key><string>A phaser with 4, 8, 10 and 12 stages, endless Rise and Fall sweeps and a random Step</string>
 			<key>version</key><integer>65536</integer>
 			<key>factoryFunction</key><string>ph3_PedalAUFactory</string>
 			<key>sandboxSafe</key><true/>

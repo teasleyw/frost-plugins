@@ -93,7 +93,7 @@
 namespace octavia {
 
 enum Voicing { Tycobrahe = 0, Mayer, kVoicings };
-inline constexpr const char *kVoicingNames[] = {"Tycobrahe (transformer)", "Roger Mayer (transistor)"};
+inline constexpr const char *kVoicingNames[] = {"Transformer", "Transistor"};   // the Tycobrahe and Roger Mayer circuits (renamed 2026-12-08)
 
 enum { kBoost = 0, kVolume, kVoicing, kGuitarVolume, kGuitarTone };   // only ever APPEND (projects keep values by index)
 inline constexpr frost::Param kParams[] = {
@@ -103,7 +103,7 @@ inline constexpr frost::Param kParams[] = {
     guitar::kParams[guitar::kVolume],
     guitar::kParams[guitar::kTone],
 };
-inline constexpr frost::PedalInfo kInfo = {"Octavia", "Octv", "Octavia", kParams, std::size(kParams), frost::Io::MonoIn};
+inline constexpr frost::PedalInfo kInfo = {"Octave Fuzz", "Octv", "Octavia", kParams, std::size(kParams), frost::Io::MonoIn};
 
 // ---- device models (see the header comment) ----
 inline constexpr double kVT = parts::kVT;                 // thermal voltage at 27 C (parts.hpp)

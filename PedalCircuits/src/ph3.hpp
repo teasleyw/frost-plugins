@@ -46,7 +46,7 @@ inline constexpr frost::Param kParams[] = {
     {"Res", 0, 100, 30, frost::Unit::Percent},
     {"Mode", 0, kModes - 1, Stage4, frost::Unit::Indexed, kModeNames},
 };
-inline constexpr frost::PedalInfo kInfo = {"PH-3 Phase Shifter", "PH3s", "PH3", kParams, std::size(kParams), frost::Io::MonoIn};
+inline constexpr frost::PedalInfo kInfo = {"Spiral Phaser", "PH3s", "PH3", kParams, std::size(kParams), frost::Io::MonoIn};
 
 // the modelled numbers, in one place (the test reads these, so a change here is a change the test sees)
 inline constexpr double kSweepLoHz = 80.0, kSweepHiHz = 3200.0;

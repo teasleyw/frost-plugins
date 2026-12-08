@@ -73,7 +73,7 @@ inline constexpr frost::Param kParams[] = {
     {"Volume", 0, 100, 80, frost::Unit::Percent},                // 100K log
     {"Chorus/Vibrato", 0, 1, 0, frost::Unit::Indexed, kModeNames},
 };
-inline constexpr frost::PedalInfo kInfo = {"Uni-Vibe circuit", "UVib", "UniVibe", kParams, std::size(kParams), frost::Io::MonoIn};
+inline constexpr frost::PedalInfo kInfo = {"Lamp Vibe", "UVib", "UniVibe", kParams, std::size(kParams), frost::Io::MonoIn};
 enum { kSpeed = 0, kIntensity, kVolume, kMode };
 
 // ---------------- part values ----------------

@@ -1,14 +1,21 @@
 #!/bin/bash
-# After art/build_cab.py has rendered art/out: the window's pictures into au/Resources (the three stage walls as JPEG,
-# every head, cabinet and pedal as PNG with its transparency, its edges faded so a cut shadow leaves no rectangle) and
-# where everything lands into au/CabLayout.h.
+# After art/build_cab.py has rendered art/out: the window's pictures into au/Resources (the three rooms and the board
+# as JPEG, every head, cabinet and pedal as PNG with its transparency, its edges faded so a cut shadow leaves no
+# rectangle) and where everything lands into au/CabLayout.h.
 #   /Applications/Blender.app/Contents/MacOS/Blender -b -P art/build_cab.py -- art/out 128 && tools/make_art.sh
+# Any Blender's own Python will do (it has numpy and OpenImageIO): the newest one found, or BLENDER_PY.
 set -e
 cd "$(dirname "$0")/.."
 OUT=art/out; RES=au/Resources
+PY=${BLENDER_PY:-}
+if [ -z "$PY" ]; then
+    for p in /Applications/Blender.app/Contents/Resources/*/python/bin/python3.[0-9]*; do case "$p" in *-config) ;; *) PY=$p ;; esac; done
+fi
+[ -x "$PY" ] || { echo "no Blender Python found: set BLENDER_PY"; exit 1; }
+for f in wall-hendrix wall-blues wall-oasis board; do [ -f "$OUT/$f.jpg" ] || { echo "missing $OUT/$f.jpg: render first"; exit 1; }; done
 rm -rf "$RES" && mkdir -p "$RES"
-for t in hendrix blues oasis; do sips -s format jpeg -s formatOptions 88 "concept/walls/$t.png" --out "$RES/wall-$t.jpg" >/dev/null; done
-/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13 - "$OUT" "$RES" <<'PY'
+cp "$OUT"/wall-hendrix.jpg "$OUT"/wall-blues.jpg "$OUT"/wall-oasis.jpg "$OUT"/board.jpg "$RES"/
+"$PY" - "$OUT" "$RES" <<'PY'
 import sys, glob, os, numpy as np, OpenImageIO as oiio
 src, dst = sys.argv[1], sys.argv[2]
 n = 0
@@ -20,7 +27,7 @@ for f in sorted(glob.glob(src + "/cab-*.png") + glob.glob(src + "/head-*.png") +
     o = oiio.ImageBuf(oiio.ImageSpec(w, h, 4, oiio.UINT8)); o.set_pixels(oiio.ROI(), np.clip(a * fe[:, :, None], 0, 1)); o.write(dst + "/" + os.path.basename(f)); n += 1
 print(n, "pictures feathered")
 PY
-/usr/bin/python3 - "$OUT/layout.json" au/CabLayout.h <<'PY'
+"$PY" - "$OUT/layout.json" au/CabLayout.h <<'PY'
 import json, sys
 L = json.load(open(sys.argv[1])); o = []
 r = lambda a: "{" + ", ".join("%.1f" % v for v in a) + "}"
@@ -42,7 +49,14 @@ o.append("static const char *const kPedalArtCode[%d] = {%s};" % (np_, ", ".join(
 o.append("static const CGFloat kPedalCrop[%d][4] = {%s};   // in the pedal camera's frame" % (np_, ", ".join(r(p["crop"]) for p in L["pedals"])))
 o.append("static const CGFloat kPedalHit[%d][4] = {%s};" % (np_, ", ".join(r(p["hit"]) for p in L["pedals"])))
 o.append("static const CGFloat kPedalAnchor[2] = %s;   // the pedals' front edge, centre, in that frame" % r(L["pedalAnchor"]))
+nk = max(len(p["knobs"]) for p in L["pedals"])
+pad = lambda ks: ks + [[0, 0, 0, 0]] * (nk - len(ks))
+o.append("// the knobs on each pedal's face, in the pedal camera's frame: {index in the pedal's own kParams, centre x, centre y, radius}")
+o.append("static const int kPedalKnobMax = %d;" % nk)
+o.append("static const int kPedalKnobCount[%d] = {%s};" % (np_, ", ".join(str(len(p["knobs"])) for p in L["pedals"])))
+o.append("static const CGFloat kPedalKnob[%d][%d][4] = {%s};" % (np_, nk, ", ".join("{" + ", ".join(r(k) for k in pad(p["knobs"])) + "}" for p in L["pedals"])))
+o.append("static const CGFloat kBoardRect[4] = %s;   // board.jpg, in the window" % r(L["board"]))
 o.append("static const CGFloat kStageFloorY = %.1f;" % L["floorY"])
-open(sys.argv[2], "w").write("\n".join(o) + "\n"); print("wrote", sys.argv[2])
+open(sys.argv[2], "w", newline="\n").write("\n".join(o) + "\n"); print("wrote", sys.argv[2])
 PY
 du -sh "$RES"

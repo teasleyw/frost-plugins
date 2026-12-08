@@ -5,4 +5,4 @@
 #include "../../FrostSuite/kit/pedal_au.hpp"
 #include "../src/microamp.hpp"
 // its drawn window is MicroAmpView.mm (built into this bundle); the window macro also adds the "On" footswitch
-FROST_PEDAL_AU_WINDOW(microamp, "com.frostmilano.microamp", "FrostMicroAmpViewFactory_1")
+FROST_PEDAL_AU_WINDOW(microamp, "com.frostmilano.microamp", "FrostMicroAmpViewFactory_2")

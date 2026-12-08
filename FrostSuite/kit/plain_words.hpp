@@ -35,24 +35,16 @@ inline constexpr PlainWord kPlainWords[] = {
     {"No: guitar in High Treble", "Bright only"},
     {"No: guitar in Normal", "Normal only"},
     {"Yes: both channels", "Both channels"},
-    {"Vox V846 (1967)", "Vox V846"},
-    {"Tycobrahe (transformer)", "Tycobrahe"},
-    {"Roger Mayer (transistor)", "Roger Mayer"},
     {"Germanium (NKT275 / AC128)", "Germanium"},
     {"Silicon (BC108C / BC183L)", "Silicon"},
-    {"RE-201 mode 1 (head 1)", "Space Echo head 1"},
-    {"RE-201 mode 2 (head 2)", "Space Echo head 2"},
-    {"RE-201 mode 3 (head 3)", "Space Echo head 3"},
-    {"RE-201 mode 4 (heads 2+3)", "Space Echo heads 2+3"},
-    {"RE-201 heads 1+2+3 (mode 11, no spring)", "Space Echo heads 1+2+3"},
     {"Amp tank (AB763)", "Amp's own tank"},
-    {"6G15 unit", "Fender reverb unit"},
+    {"6G15 unit", "Reverb unit"},
     {"Slow (chorale)", "Slow"},
     {"Fast (tremolo)", "Fast"},
     {"Vibratone (Leslie 16)", "Vibratone"},
     {"Leslie 122/147", "Leslie"},
 };
-// a pedal's engine name ends " circuit" ("Micro Amp circuit", for FL's list); its window just says "Micro Amp"
+// a pedal's engine name ends " circuit" ("Wah circuit", for FL's list); its window just says "Wah"
 inline constexpr const char *kPlainDropSuffix = " circuit";
 
 // a knob whose value is metric: shown as value * scale + offset, `decimals` places, then the unit

@@ -49,7 +49,7 @@
 namespace tubescreamer {
 
 enum Model { TS808 = 0, TS9 = 1, TS10 = 2 };
-inline constexpr const char *kModels[] = {"TS808", "TS9", "TS10"};
+inline constexpr const char *kModels[] = {"Classic", "Bright", "Thick"};   // the TS808, TS9 and TS10 circuits (renamed 2026-12-08)
 
 enum ParamId { kDrive = 0, kTone = 1, kLevel = 2, kInput = 3, kModel = 4 };
 inline constexpr frost::Param kParams[] = {
@@ -60,7 +60,7 @@ inline constexpr frost::Param kParams[] = {
     {"Model", 0, 2, 0, frost::Unit::Indexed, kModels},          // appended 2026-11-22: saved projects keep 0..3
 };
 inline constexpr frost::PedalInfo kInfo = {
-    "Tube Screamer circuit", "TS80", "TubeScreamer", kParams, std::size(kParams), frost::Io::MonoIn};
+    "Green Drive", "TS80", "TubeScreamer", kParams, std::size(kParams), frost::Io::MonoIn};
 
 // The schematic's parts, shared by this engine and the circuit reference (one place for every value).
 namespace part {

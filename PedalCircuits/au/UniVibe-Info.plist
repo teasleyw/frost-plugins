@@ -17,8 +17,8 @@
 			<key>type</key><string>aufx</string>
 			<key>subtype</key><string>UVib</string>
 			<key>manufacturer</key><string>FrML</string>
-			<key>name</key><string>Frost: Uni-Vibe circuit</string>
-			<key>description</key><string>The Shin-ei Uni-Vibe built from its schematic: four uneven phase stages, four LDRs lit by one lagging lamp, Chorus/Vibrato</string>
+			<key>name</key><string>Frost: Lamp Vibe</string>
+			<key>description</key><string>A lamp-and-photocell vibe: four uneven phase stages, four light cells lit by one lagging lamp, Chorus or Vibrato</string>
 			<key>version</key><integer>65536</integer>
 			<key>factoryFunction</key><string>univibe_PedalAUFactory</string>
 			<key>sandboxSafe</key><true/>

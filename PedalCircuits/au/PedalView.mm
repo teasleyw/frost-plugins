@@ -44,8 +44,10 @@ static const CGFloat kModeX = 108, kModeY = 430;                    // the octav
     // lettering: cream silkscreen
     NSColor *cream = rgb(0xf3ead3);
     text(@"OCTAVES  \u2192  FUZZ  \u2192  PHASE", 168, 38, font(@"AvenirNextCondensed-DemiBold", 15), cream, 2.2, -1);
-    text(@"POLYPHONIC OCTAVES \u00b7 BLUE BOX FUZZ \u00b7 PHASE 90", 168, 57,
-         font(@"AvenirNextCondensed-Medium", 10), rgb(0xf3ead3, 0.65), 1.4, -1);
+    // what each section is, in words, not the names of the pedals the circuits came from (2026-12-08), at 13 pt, the
+    // suite's smallest (FrostSuite SUITE.md "Readable windows"; it was 10 pt)
+    text(@"POLY OCTAVES \u00b7 SUB FUZZ \u00b7 PHASER", 168, 59,
+         font(@"AvenirNextCondensed-Medium", 13), rgb(0xf3ead3, 0.75), 1.0, -1);
 
     // the three sections
     for (CGFloat x : {kDiv1, kDiv2}) {

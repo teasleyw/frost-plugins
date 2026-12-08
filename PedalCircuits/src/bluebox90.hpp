@@ -71,7 +71,7 @@ inline constexpr frost::Param kParams[] = {
 };
 enum { kOctOn = 0, kDry, kSub2, kSub1, kUp1, kUp2, kFuzzOn, kFuzzOut, kPhaseOn, kSpeed, kInput, kMono, kNumParams };
 static_assert(kNumParams == std::size(kParams), "one knob table");
-inline constexpr frost::PedalInfo kInfo = {"Blue Box + Phase 90", "BBP9", "BlueBoxPhase90", kParams, std::size(kParams), frost::Io::MonoIn};
+inline constexpr frost::PedalInfo kInfo = {"Sub Fuzz + Phaser", "BBP9", "BlueBoxPhase90", kParams, std::size(kParams), frost::Io::MonoIn};
 
 // =================================================================================================================
 // THE FUZZ (the Blue Box at Blend 0, circuits.hpp BlueBoxFuzz)

@@ -27,7 +27,7 @@ Free builds of most of them are at https://frostmilano.com/shop.
 | `FrostAutoPan` | Auto Pan: moves a sound between your ears in time with the song (made for hi-hats) |
 | `PedalCircuits` | Guitar pedals modelled from their circuits |
 | `FrostAmps` | Guitar amp heads |
-| `FrostCab` | Cabinet and pedal wall that hosts the pedals and amps |
+| `FrostCab` | A whole guitar rig in one plugin: the pedals on a board, an amp head, a cabinet and mic |
 | `FrostVoice` | Every vocal effect in one plugin, Frost Cab's amps and pedals too: each block is the installed plugin itself |
 | `FrostSuite` | Shared kit code and the rules every plugin follows |
 | `FrostSampler` | Record an instrument, cut it, play it from MIDI (in progress) |

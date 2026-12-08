@@ -69,7 +69,7 @@ inline constexpr frost::Param kParams[] = {
     {"Rate", 0, 100, 50, frost::Unit::Percent},
     {"Depth", 0, 100, 50, frost::Unit::Percent},
 };
-inline constexpr frost::PedalInfo kInfo = {"CE-2 Chorus circuit", "CE2c", "CE2", kParams, std::size(kParams), frost::Io::MonoIn};
+inline constexpr frost::PedalInfo kInfo = {"Warm Chorus", "CE2c", "CE2", kParams, std::size(kParams), frost::Io::MonoIn};
 
 // ---------------- parts (the schematic's names) ----------------
 // device numbers: the suite's one parts list (src/parts.hpp), never retyped here

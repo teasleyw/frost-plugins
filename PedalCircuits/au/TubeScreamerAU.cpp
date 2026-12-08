@@ -4,4 +4,4 @@
 #include "../../FrostSuite/kit/pedal_au.hpp"
 #include "../src/tubescreamer.hpp"
 // its drawn window is TubeScreamerView.mm (built into this bundle); the window macro also adds the "On" footswitch
-FROST_PEDAL_AU_WINDOW(tubescreamer, "com.frostmilano.tubescreamer", "FrostTubeScreamerViewFactory_2")
+FROST_PEDAL_AU_WINDOW(tubescreamer, "com.frostmilano.tubescreamer", "FrostTubeScreamerViewFactory_3")

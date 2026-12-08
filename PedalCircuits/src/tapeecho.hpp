@@ -54,8 +54,8 @@
 namespace tapeecho {
 
 inline constexpr const char *kMachines[] = {
-    "Echoplex EP-3", "RE-201 mode 1 (head 1)", "RE-201 mode 2 (head 2)", "RE-201 mode 3 (head 3)",
-    "RE-201 mode 4 (heads 2+3)", "RE-201 heads 1+2+3 (mode 11, no spring)"};
+    "Moving head", "Head 1", "Head 2", "Head 3", "Heads 2+3", "Heads 1+2+3"};   // the EP-3, then the RE-201's echo modes 1-4 and 11
+    // (no spring); renamed 2026-12-08 so no choice wears a real machine's name
 
 enum { kTime = 0, kRepeats, kMix, kWow, kAge, kMachine };
 

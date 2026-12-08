@@ -18,7 +18,7 @@
 			<key>subtype</key><string>TpEc</string>
 			<key>manufacturer</key><string>FrML</string>
 			<key>name</key><string>Frost: Tape Echo</string>
-			<key>description</key><string>Maestro Echoplex EP-3 tape echo from its schematic, with Roland RE-201 echo-only head modes</string>
+			<key>description</key><string>A tape echo: a moving-head machine and a three-head machine's echo modes, wow, flutter and tape age</string>
 			<key>version</key><integer>65536</integer>
 			<key>factoryFunction</key><string>tapeecho_PedalAUFactory</string>
 			<key>sandboxSafe</key><true/>

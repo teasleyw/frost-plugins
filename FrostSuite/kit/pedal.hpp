@@ -7,7 +7,7 @@
 //
 //   inline constexpr frost::Param kParams[] = { {"Fuzz", 0, 100, 100, frost::Unit::Percent}, ... };
 //   inline constexpr frost::PedalInfo kInfo = {
-//       "Fuzz Face circuit",   // name: FL shows "Frost: <name>"; Info.plist <name> MUST be "Frost: " + this
+//       "Round Fuzz",          // name: FL shows "Frost: <name>"; Info.plist <name> MUST be "Frost: " + this
 //       "FzFc",                // AU subtype (4 chars, unique in the suite; manufacturer is always FrML)
 //       "FuzzFace",            // short: health log file name, bundle name Frost<short>.component
 //       kParams, std::size(kParams),

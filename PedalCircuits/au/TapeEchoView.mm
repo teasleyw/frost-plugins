@@ -9,6 +9,8 @@
 //    where the Roland logo was. REPEAT RATE is TIME, INTENSITY is REPEATS, ECHO VOLUME is MIX, the MODE SELECTOR picks
 //    the RE-201 machine (the engine has modes 1-4 and 11; the others are printed dim). The RE-201's knobs this engine
 //    does not have (mic and instrument volume, bass, treble, reverb volume) are drawn dim and do not turn.
+// 2026-12-08: no maker's name or model number is printed any more (the owner's ask: what is not exactly the real thing gets
+// a name of its own): the cover says TAPE ECHO, the strip TAPE ECHO 3 HEADS, the machine choice One head / Three heads.
 // Wow/flutter, tape age, the machine choice and the ON light (the footswitch) are not on the real units: they sit
 // beside it. Every word 13 pt or more (FrostSuite SUITE.md "Readable windows"); he is colour-blind, so choices read
 // by frame, lightness and words. ON is the PROPOSED parameter (the pedal has none yet).
@@ -40,7 +42,7 @@ static const Ctl kREKnobs[] = { {kTime, rx(452), ry(270), 24, "Repeat rate"}, {k
 static const Ctl kSideKnobs[] = { {kWow, 1100, 440, 28, kParams[kWow].name}, {kAge, 1240, 440, 28, kParams[kAge].name} };
 static const NSPoint kMode = {rx(342), ry(222)};
 static const int kModeNumber[] = {0, 1, 2, 3, 4, 11};                  // machine index -> RE-201 dial position
-static const char *const kMachineGroups[] = {"Echoplex EP-3", "Roland RE-201"};
+static const char *const kMachineGroups[] = {"One head", "Three heads"};
 static const Picker kPickers[] = { {kMachine, 1050, 160, 240, 50, 2, true} };
 static const NSPoint kLed = {1135, 82};
 static const int kPrint = 0xf0f0f0;
@@ -104,7 +106,7 @@ static const int kPrint = 0xf0f0f0;
     base.lineWidth = 2; [base stroke];
     NSBezierPath *ring = [NSBezierPath bezierPathWithOvalInRect:NSMakeRect(c.x - 62, c.y - 62, 124, 124)]; ring.lineWidth = 3; [ring stroke];
     [rgb(0x141416) setFill]; [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(c.x - 60, c.y - 60, 120, 120)] fill];
-    text(@"ECHOPLEX", c.x, c.y, font(@"Futura-CondensedExtraBold", [self pt:24]), rgb(0xe8e8ea), 1.5);
+    text(@"TAPE ECHO", c.x, c.y, font(@"Futura-CondensedExtraBold", [self pt:24]), rgb(0xe8e8ea), 1.5);
     CGContextRestoreGState(g);
     [self screw:NSMakePoint(kCover.origin.x + 0.12 * kCover.size.width, NSMaxY(kCover) - 50)];
     [self screw:NSMakePoint(NSMaxX(kCover) - 0.04 * kCover.size.width, NSMaxY(kCover) - 50)];
@@ -157,8 +159,8 @@ static const int kPrint = 0xf0f0f0;
     NSRect jacks = NSMakeRect(rx(28), ry(307), 742 * kS, 55 * kS);
     [silver drawInRect:top angle:-90]; [silver drawInRect:jacks angle:-90];
     [[[NSGradient alloc] initWithColors:@[rgb(0x161618), rgb(0x0b0b0c)]] drawInRect:panel angle:-90];
-    text(@"SPACE ECHO", rx(70), ry(110), font(@"Futura-Bold", 22 * kS), rgb(0x141416), 2, -1);
-    text(@"RE-201", rx(240), ry(112), font(@"Futura-Bold", 16 * kS), rgb(0x141416), 1, -1);
+    text(@"TAPE ECHO", rx(70), ry(110), font(@"Futura-Bold", 22 * kS), rgb(0x141416), 2, -1);
+    text(@"3 HEADS", rx(240), ry(112), font(@"Futura-Bold", 16 * kS), rgb(0x141416), 1, -1);
     text(@"❄ FROST", rx(715), ry(110), font(@"Futura-CondensedExtraBold", [self pt:18]), rgb(0x141416), 1.5);
     // the two green panels
     NSColor *green = rgb(0x2e4a33);

@@ -17,8 +17,8 @@
 			<key>type</key><string>aufx</string>
 			<key>subtype</key><string>DS1c</string>
 			<key>manufacturer</key><string>FrML</string>
-			<key>name</key><string>Frost: DS-1 circuit</string>
-			<key>description</key><string>The Boss DS-1 Distortion: its schematic run as light filters and clipping tables</string>
+			<key>name</key><string>Frost: Hard Clip</string>
+			<key>description</key><string>A bright hard-clipping distortion with one tone knob, run as light filters and clipping tables</string>
 			<key>version</key><integer>65536</integer>
 			<key>factoryFunction</key><string>ds1_PedalAUFactory</string>
 			<key>sandboxSafe</key><true/>

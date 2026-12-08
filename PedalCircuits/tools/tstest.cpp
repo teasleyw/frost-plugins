@@ -401,7 +401,7 @@ static std::string registryName(const char *subtype) {
 }
 static void hostChecks() {
     const std::string reg = registryName(kInfo.subtype);
-    if (kParams[kModel].def != 0 || std::string(kModels[0]) != "TS808" || kInfo.paramCount != 5 ||
+    if (kParams[kModel].def != 0 || std::string(kModels[0]) != "Classic" || kInfo.paramCount != 5 ||
         reg.empty() || std::string(kInfo.name) != reg || std::string(kInfo.subtype) != "TS80") {
         printf("  kParams / kInfo are not what saved projects and FL expect (register's name for %s: \"%s\") FAIL\n", kInfo.subtype, reg.c_str()); fails++;
     } else printf("  kInfo: \"%s\" %s (as FrostSuite/suite.json registers it), %zu params, Model default %s (a project saved\n"

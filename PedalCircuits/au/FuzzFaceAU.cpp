@@ -4,4 +4,4 @@
 #include "../../FrostSuite/kit/pedal_au.hpp"
 #include "../src/fuzzface.hpp"
 // its drawn window is FuzzFaceView.mm (built into this bundle); the window macro also adds the "On" footswitch
-FROST_PEDAL_AU_WINDOW(fuzzface, "com.frostmilano.fuzzface", "FrostFuzzFaceViewFactory_2")
+FROST_PEDAL_AU_WINDOW(fuzzface, "com.frostmilano.fuzzface", "FrostFuzzFaceViewFactory_3")

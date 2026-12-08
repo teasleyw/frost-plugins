@@ -61,7 +61,7 @@ inline constexpr frost::Param kParams[] = {
     {"Input volts at 0 dBFS", 0.25f, 10.0f, 2.0f, frost::Unit::Generic},   // the Tube Screamer's: one meaning on the board
 };
 inline constexpr frost::PedalInfo kInfo = {
-    "Micro Amp circuit", "MAmp", "MicroAmp", kParams, std::size(kParams), frost::Io::MonoIn};
+    "Clean Boost", "MAmp", "MicroAmp", kParams, std::size(kParams), frost::Io::MonoIn};
 
 // The schematic's parts (ElectroSmash's names), shared by this engine, the test and the window.
 namespace part {

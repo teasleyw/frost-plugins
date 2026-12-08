@@ -17,8 +17,8 @@
 			<key>type</key><string>aufx</string>
 			<key>subtype</key><string>BBP9</string>
 			<key>manufacturer</key><string>FrML</string>
-			<key>name</key><string>Frost: Blue Box + Phase 90</string>
-			<key>description</key><string>The MXR Blue Box octave fuzz into the MXR Phase 90, both simulated part by part from their schematics</string>
+			<key>name</key><string>Frost: Sub Fuzz + Phaser</string>
+			<key>description</key><string>Octaves down and up into a fuzz, then a four-stage phaser: two pedals in one box</string>
 			<key>version</key><integer>131072</integer>
 			<key>factoryFunction</key><string>PedalAUFactory</string>
 			<key>sandboxSafe</key><true/>

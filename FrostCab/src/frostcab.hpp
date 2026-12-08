@@ -242,7 +242,7 @@ inline const std::vector<Preset> &presets() {
          {{"rig", "Amp", 2}, {"rig", "Cabinet", 1}, {"rig", "Mic position", 30}, {"rig", "Mic distance (cm)", 3}, {"rig", "Room", 15}, {"rig", "Input", 0}, {"rig", "Output", -6}, {"BfAB", "Volume", 7.06f}, {"BfAB", "Treble", 4.76f}, {"BfAB", "Reverb", 1}}},
         {"Neck live: clean guitar, soft reverb",
          {{"rig", "Amp", 2}, {"rig", "Cabinet", 1}, {"rig", "Mic position", 30}, {"rig", "Mic distance (cm)", 3}, {"rig", "Room", 15}, {"rig", "Input", 0}, {"rig", "Output", -6}, {"BfAB", "Bass", 3.93f}, {"BfAB", "Reverb", 1.71f}}},
-        {"Left 4 Dead 2 reel: red Strat (Tube Screamer)",
+        {"Left 4 Dead 2 reel: red Strat (Green Drive)",
          {{"rig", "Amp", 3}, {"rig", "Cabinet", 0}, {"rig", "Mic position", 13.44f}, {"rig", "Mic distance (cm)", 3}, {"rig", "Room", 15}, {"rig", "Input", 0}, {"rig", "Output", -6}, {"TS80", "Drive", 36.18f}, {"TS80", "Tone", 75.42f}, {"TS80", "Model", 2}}},
         {"Frost 4 Dead reel: banjo",
          {{"rig", "Amp", 2}, {"rig", "Cabinet", 3}, {"rig", "Mic position", 13.99f}, {"rig", "Mic distance (cm)", 44.84f}, {"rig", "Room", 0}, {"rig", "Input", 0}, {"rig", "Output", 2.8f}, {"TS80", "Drive", 44.72f}, {"TS80", "Tone", 64.75f}, {"TS80", "Level", 91.93f}, {"TpEc", "Time", 45}, {"TpEc", "Repeats", 30}, {"TpEc", "Mix", 0}, {"BfAB", "Model", 2}, {"BfAB", "Volume", 7.31f}, {"BfAB", "Treble", 7.12f}, {"BfAB", "Bright", 1}, {"BfAB", "Reverb", 1.9f}, {"BfAB", "Speed", 3.63f}}},
@@ -258,7 +258,7 @@ inline const std::vector<Preset> &testRigs() {
     static const std::vector<Preset> p = {
         {"Clean: Super Reverb", {{"rig", "Amp", 2}, {"rig", "Cabinet", 2}, {"BfAB", "Model", 1}, {"BfAB", "Channel", 1},
                                  {"BfAB", "Volume", 3}, {"BfAB", "Reverb", 3}}},
-        {"SRV: Tube Screamer into a Vibroverb",
+        {"SRV: Green Drive into a Vibroverb",
          {{"rig", "Amp", 2}, {"rig", "Cabinet", 1}, {"rig", "Mic position", 35}, {"rig", "Mic distance (cm)", 4},
           {"TS80", "Model", 1}, {"TS80", "Drive", 25}, {"TS80", "Tone", 60}, {"TS80", "Level", 90},
           {"BfAB", "Model", 0}, {"BfAB", "Channel", 1}, {"BfAB", "Volume", 6}, {"BfAB", "Treble", 6}, {"BfAB", "Middle", 5},
@@ -266,10 +266,10 @@ inline const std::vector<Preset> &testRigs() {
         {"SRV: Dumble into the Vibratone",
          {{"rig", "Amp", 3}, {"rig", "Cabinet", (float)kCabRotary}, {"DmSS", "Volume", 5}, {"DmSS", "Treble", 6},
           {"Rtry", "Cabinet", 0}, {"Rtry", "Speed", 0}, {"Rtry", "Drive", 10}}},
-        {"Hendrix: wah and Fuzz Face into a Plexi",
+        {"Hendrix: wah and Round Fuzz into a Plexi",
          {{"rig", "Amp", 1}, {"rig", "Cabinet", 0}, {"rig", "Mic position", 25}, {"FWah", "Pedal", 55}, {"FWah", "Model", 0},
           {"FzFc", "Fuzz", 100}, {"FzFc", "Volume", 80}, {"Plx9", "Volume I (High Treble)", 8}, {"Plx9", "Presence", 6}}},
-        {"Hendrix: Octavia and Uni-Vibe into a Plexi",
+        {"Hendrix: Octave Fuzz and Lamp Vibe into a Plexi",
          {{"rig", "Amp", 1}, {"rig", "Cabinet", 0}, {"Octv", "Boost", 90}, {"Octv", "Volume", 60}, {"UVib", "Speed", 35},
           {"UVib", "Intensity", 75}, {"UVib", "Chorus/Vibrato", 0}, {"Plx9", "Volume I (High Treble)", 7}}},
         {"Khruangbin: chorus and tape echo, clean Deluxe",
@@ -294,7 +294,7 @@ inline const std::vector<Preset> &testRigs() {
           {"BsMk", "Chords play root", 1}, {"BsPr", "Growl", 45}, {"BsPr", "Attack", 3}}},
         // 2026-11-25, his ask "i need a clean boost pedal": the Micro Amp pushing a small clean Deluxe into the edge of
         // breakup (+18 dB at 70%; at Volume 2 the Deluxe is clean without it). Our starting point, not anybody's documented settings; nobody has listened to it yet.
-        {"Boost: Micro Amp into a clean Deluxe",
+        {"Boost: Clean Boost into a clean Deluxe",
          {{"rig", "Amp", 2}, {"rig", "Cabinet", 3}, {"MAmp", "Gain", 70}, {"BfAB", "Model", 2}, {"BfAB", "Channel", 1},
           {"BfAB", "Volume", 2}, {"BfAB", "Reverb", 2}}},
         // 2026-11-26: the Bassbreaker 15 (his own amp) on its own defaults, into the 1x12 it has in its combo; the owner asked for its level to match
