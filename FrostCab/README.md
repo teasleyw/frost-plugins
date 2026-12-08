@@ -32,14 +32,28 @@ Changed 2026-12-08 (the owner's ask: the pedals "should look more like a real bo
 towards you like fl's hardcore plugin. the background is also obviously ai generated and ugly"):
 
 - Each pedal is a compact stompbox seen from straight above, toe towards you, on a carpeted board that runs the
-  width of the window. The two-in-one Sub Fuzz + Phaser is a twin. The white pointers on
+  width of the window. The two-in-one Deep Freeze is a twin. The white pointers on
   the face knobs are drawn by the window, so they show the real values.
 - The three rooms are modelled and lit in Blender like the amps, replacing the painted walls:
   - HENDRIX is a velvet drape with two lava lamps.
   - BLUES HALL is a brick wall with timber posts and two bare bulbs.
   - OASIS is a night courtyard: a low adobe wall with a tile band and brass lanterns, then dunes, palms, a moon and
     stars beyond it.
-- The pedals were renamed where they are not exact copies of the real ones; see `PedalCircuits/README.md`, "Names".
+- The pedals have winter names, and only a BOSS replica the owner can match keeps its code (the DS-1); see
+  `PedalCircuits/README.md`, "Names". Their names on the board, the presets and the cabinet choice (Blizzard, the
+  rotary speaker) follow.
+- Each pedal on the board carries its print, as a real compact does (the owner's pick, "Add small knob labels"):
+  - its name in capitals, and its kind under it, on its label strip (a twin: its name on the left strip, its kind on
+    the right);
+  - each knob's name under the knob, all at one size per pedal: the biggest at which no name runs off the panel and
+    two neighbours keep 2.5 pt apart. Where the plain words do not fit at 5 pt, a pedal maker's short form does
+    (`kPrintShort` in `au/CabView.mm`: F.BACK, INTENS., WOW, OUTPUT, SPEED, -2, -1);
+  - dark ink where the rendered paint is light (over 0.3 linear luminance: orange, silver, cream, light blue) and
+    light ink on the rest, as real pedals are printed.
+  The print scales with the pedal picture: 5.5 to 9 pt with up to eleven pedals down, from 3.1 pt with all sixteen.
+  It is the window's one lettering under 13 pt (FrostSuite SUITE.md "Readable windows"; `kCabMinPrintPt` 2.8 pt in
+  `au/cab_ui.h`). cab_check checks that it fits and is never smaller than that, and that every pedal prints its
+  name, its kind and one name per face knob.
 
 ## The pictures
 
@@ -47,7 +61,9 @@ Everything you see is a render of one Blender scene, `art/build_cab.py`. It rend
 every seat, every pedal, the board and the three rooms to `art/out` (committed). It also writes `layout.json`, which
 records where each picture lands in the 1280 x 800 window. Then `tools/make_art.sh` puts them in `au/Resources`, with
 the PNGs' edges faded. It writes `au/CabLayout.h` from the layout: each picture's place, each pedal's face knobs, the
-board, the stack's floor line.
+board, the stack's floor line, where each pedal's print goes (its label strips; the spot under each knob and how wide a
+name may be there), and how light the rendered pedal is under that print (measured on the renders, so the lights'
+lift counts: the paint colour alone chose wrong ink for seven pedals).
 
 ```
 /Applications/Blender.app/Contents/MacOS/Blender -b -P art/build_cab.py -- art/out 96

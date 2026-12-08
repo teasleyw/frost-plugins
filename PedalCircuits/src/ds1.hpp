@@ -45,8 +45,10 @@ inline constexpr frost::Param kParams[] = {
     {"Level", 0, 100, 50, frost::Unit::Percent},
     {"Input volts at 0 dBFS", 0.25f, 10.0f, 1.0f, frost::Unit::Generic},
 };
+// Its name (2026-12-08, the owner's ruling): a BOSS replica the owner has the real pedal of keeps its model code, and
+// is tuned against recordings of that pedal until it matches. See README "Names" and "Matching the real pedals".
 inline constexpr frost::PedalInfo kInfo = {
-    "Hard Clip", "DS1c", "DS1", kParams, std::size(kParams), frost::Io::MonoIn};
+    "DS-1", "DS1c", "DS1", kParams, std::size(kParams), frost::Io::MonoIn, "Distortion"};
 
 // The schematic's parts and the device models (the same numbers src/ds1_circuit.hpp builds the reference from).
 namespace part {

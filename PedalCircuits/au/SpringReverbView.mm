@@ -16,9 +16,9 @@
 #include <iterator>
 using springreverb::kParams;
 typedef frost::Param ParamSpec;
-#define VIEW_CLASS FrostSpringReverbView_2
-#define FACTORY_CLASS FrostSpringReverbViewFactory_2
-#define PV_BASE FrostSpringReverbViewBase_2
+#define VIEW_CLASS FrostSpringReverbView_3
+#define FACTORY_CLASS FrostSpringReverbViewFactory_3
+#define PV_BASE FrostSpringReverbViewBase_3
 #include "pedal_view.h"
 using namespace springreverb;
 
@@ -77,8 +77,8 @@ static const int kPrint = 0xf0ede4;
     text(@"NORMAL", ax(0.0535), kAKY + 49, lab, rgb(kPrint, 0.7), 1);
     text(@"VIBRATO", ax(0.33), kAKY + 49, lab, rgb(kPrint, 0.7), 1);
     [rgb(0xb8b8bc, 0.35) setFill]; NSRectFill(NSMakeRect(ax(0.281), kAPanel.origin.y + 12, 1.5, kAPanel.size.height - 26));
-    text(@"Deluxe Reverb", ax(0.827), kAKY - 12, font(@"SnellRoundhand-Bold", 22), rgb(kPrint));
-    text(@"-Amp", ax(0.827) + 16, kAKY + 14, font(@"SnellRoundhand-Bold", 19), rgb(kPrint));
+    // its own name in the panel's script (2026-12-08; it said "Deluxe Reverb-Amp")
+    text(@(kInfo.name), ax(0.827), kAKY + 2, font(@"SnellRoundhand-Bold", 24), rgb(kPrint));
     text(@"FROST ELECT. INST. CO.", ax(0.827), kAKY + 49, lab, rgb(kPrint, 0.85), 0.5);
     [self lamp:kJewel radius:11 on:[self get:kOn] >= 0.5f g:g];
     [self grille:kAGrille wheat:NO g:g];
@@ -111,4 +111,4 @@ static const int kPrint = 0xf0ede4;
     return [self amp] && std::hypot(p.x - kJewel.x, p.y - kJewel.y) <= 16 ? kOn : -1;
 }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Spring Reverb")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Cold Spring")

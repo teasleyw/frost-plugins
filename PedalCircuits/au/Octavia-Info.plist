@@ -17,7 +17,7 @@
 			<key>type</key><string>aufx</string>
 			<key>subtype</key><string>Octv</string>
 			<key>manufacturer</key><string>FrML</string>
-			<key>name</key><string>Frost: Octave Fuzz</string>
+			<key>name</key><string>Frost: Avalanche</string>
 			<key>description</key><string>An octave-up fuzz with two voicings, a transformer splitter and a transistor splitter, solved in closed form at 4x</string>
 			<key>version</key><integer>65536</integer>
 			<key>factoryFunction</key><string>octavia_PedalAUFactory</string>

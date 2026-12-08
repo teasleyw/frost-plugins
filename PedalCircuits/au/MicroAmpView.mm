@@ -34,7 +34,7 @@ static const Ctl kKnobs[] = { {kGain, bx(0.5), by(0.17), 40, kParams[kGain].name
 - (void)drawRect:(NSRect)dirty {
     CGContextRef g = [NSGraphicsContext currentContext].CGContext;
     [self floor:g];
-    [self bossBody:kBody color:0xeadcb2 ink:0x161616 name:@(kInfo.name) model:@"Boost" onParam:kOn g:g];
+    [self bossBody:kBody color:0xeadcb2 ink:0x161616 name:@(kInfo.name) model:@(kInfo.kind) onParam:kOn g:g];
     [self capKnob:kKnobs[0] labelDY:-56 ink:0x161616 g:g];   // one big GAIN knob; its boost in dB shows while you turn it
     // beside the pedal: the input trim
     [self aside:565 y:190];
@@ -48,4 +48,4 @@ static const Ctl kKnobs[] = { {kGain, bx(0.5), by(0.17), 40, kParams[kGain].name
 - (int)knobAt:(NSPoint)p { return pvKnobAt(kKnobs, p); }
 - (int)switchAt:(NSPoint)p { return [self onBossPlate:p body:kBody] ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Clean Boost")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Icebreaker")

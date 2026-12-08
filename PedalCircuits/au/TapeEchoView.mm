@@ -18,9 +18,9 @@
 #include <iterator>
 using tapeecho::kParams;
 typedef frost::Param ParamSpec;
-#define VIEW_CLASS FrostTapeEchoView_2
-#define FACTORY_CLASS FrostTapeEchoViewFactory_2
-#define PV_BASE FrostTapeEchoViewBase_2
+#define VIEW_CLASS FrostTapeEchoView_3
+#define FACTORY_CLASS FrostTapeEchoViewFactory_3
+#define PV_BASE FrostTapeEchoViewBase_3
 #include "pedal_view.h"
 using namespace tapeecho;
 
@@ -106,7 +106,7 @@ static const int kPrint = 0xf0f0f0;
     base.lineWidth = 2; [base stroke];
     NSBezierPath *ring = [NSBezierPath bezierPathWithOvalInRect:NSMakeRect(c.x - 62, c.y - 62, 124, 124)]; ring.lineWidth = 3; [ring stroke];
     [rgb(0x141416) setFill]; [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(c.x - 60, c.y - 60, 120, 120)] fill];
-    text(@"TAPE ECHO", c.x, c.y, font(@"Futura-CondensedExtraBold", [self pt:24]), rgb(0xe8e8ea), 1.5);
+    text(@(kInfo.name).uppercaseString, c.x, c.y, font(@"Futura-CondensedExtraBold", [self pt:24]), rgb(0xe8e8ea), 1.5);
     CGContextRestoreGState(g);
     [self screw:NSMakePoint(kCover.origin.x + 0.12 * kCover.size.width, NSMaxY(kCover) - 50)];
     [self screw:NSMakePoint(NSMaxX(kCover) - 0.04 * kCover.size.width, NSMaxY(kCover) - 50)];
@@ -159,7 +159,7 @@ static const int kPrint = 0xf0f0f0;
     NSRect jacks = NSMakeRect(rx(28), ry(307), 742 * kS, 55 * kS);
     [silver drawInRect:top angle:-90]; [silver drawInRect:jacks angle:-90];
     [[[NSGradient alloc] initWithColors:@[rgb(0x161618), rgb(0x0b0b0c)]] drawInRect:panel angle:-90];
-    text(@"TAPE ECHO", rx(70), ry(110), font(@"Futura-Bold", 22 * kS), rgb(0x141416), 2, -1);
+    text(@(kInfo.name).uppercaseString, rx(70), ry(110), font(@"Futura-Bold", 22 * kS), rgb(0x141416), 2, -1);
     text(@"3 HEADS", rx(240), ry(112), font(@"Futura-Bold", 16 * kS), rgb(0x141416), 1, -1);
     text(@"❄ FROST", rx(715), ry(110), font(@"Futura-CondensedExtraBold", [self pt:18]), rgb(0x141416), 1.5);
     // the two green panels
@@ -272,4 +272,4 @@ static const int kPrint = 0xf0f0f0;
 }
 - (int)switchAt:(NSPoint)p { return std::hypot(p.x - kLed.x, p.y - kLed.y) <= 16 ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Tape Echo")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Glacier")

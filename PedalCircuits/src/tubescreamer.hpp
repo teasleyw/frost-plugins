@@ -59,8 +59,10 @@ inline constexpr frost::Param kParams[] = {
     {"Input volts at 0 dBFS", 0.25f, 10.0f, 2.0f, frost::Unit::Generic},
     {"Model", 0, 2, 0, frost::Unit::Indexed, kModels},          // appended 2026-11-22: saved projects keep 0..3
 };
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
 inline constexpr frost::PedalInfo kInfo = {
-    "Green Drive", "TS80", "TubeScreamer", kParams, std::size(kParams), frost::Io::MonoIn};
+    "Thaw", "TS80", "TubeScreamer", kParams, std::size(kParams), frost::Io::MonoIn, "Overdrive"};
 
 // The schematic's parts, shared by this engine and the circuit reference (one place for every value).
 namespace part {

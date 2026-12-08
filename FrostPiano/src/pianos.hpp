@@ -23,7 +23,7 @@ struct Registration {
     float click;             // the key contacts' click, 0 none ... 1 a worn organ's
     int leslie;              // 0 the organ's own speaker, 1 a Leslie 122 on slow (chorale), 2 on fast (tremolo); the mod wheel
                              // (CC 1) switches a Leslie between them
-    float leslieDrive;       // the Leslie's own tube amp, the Rotary Speaker's Drive knob (0..100)
+    float leslieDrive;       // the Leslie's own tube amp, the rotary speaker's (Blizzard's) Drive knob (0..100)
 };
 
 // ---- a CLAVINET's own numbers (src/clav.hpp plays it): a row that names one is a Hohner Clavinet, not a piano.

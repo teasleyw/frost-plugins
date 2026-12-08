@@ -1,4 +1,4 @@
-// rotarytest: the Frost Rotary Speaker (src/rotary.hpp) measured from its OUTPUT AUDIO against published numbers and
+// rotarytest: Blizzard, the Frost rotary speaker (src/rotary.hpp) measured from its OUTPUT AUDIO against published numbers and
 // against answers worked out by hand from the geometry, each with a control that proves the measurement can fail.
 //   rotarytest test                                  every check; exit 1 on any FAIL
 //   rotarytest render in.wav outL.wav outR.wav [cab=0 speed=1 accel=50 dist=90 spread=120 drive=20 switch=-1]

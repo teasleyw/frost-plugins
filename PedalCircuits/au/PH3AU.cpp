@@ -1,4 +1,4 @@
-// Audio Unit (v2) effect for FL Studio: the BOSS PH-3 Phase Shifter (src/ph3.hpp), through the Frost suite's one
+// Audio Unit (v2) effect for FL Studio: Frost: Polar, the BOSS PH-3 Phase Shifter (src/ph3.hpp), through the Frost suite's one
 // pedal adapter. Name, knobs and subtype all come from ph3::kInfo / ph3::kParams -- nothing is retyped here.
 // Its own bundle FrostPH3.component (FrML/PH3s). Build: au/build-ph3.sh.
 #include "../../FrostSuite/kit/pedal_au.hpp"

@@ -11,5 +11,5 @@ using bluebox90::kUp2; using bluebox90::kFuzzOn; using bluebox90::kFuzzOut; usin
 using bluebox90::kSpeed; using bluebox90::kInput; using bluebox90::kMono; using bluebox90::kNumParams;
 
 // Objective-C class names live in one process-wide namespace: keep these unique to this plugin and version
-// (_1 was the two-section window, _2 the window before the MONO switch, _3 before the window kit au/pedal_view.h; a host that loaded one must not get it back).
-#define kViewFactoryClass "FrostPedalCircuitsViewFactory_4"
+// (_1 was the two-section window, _2 the window before the MONO switch, _3 before the window kit au/pedal_view.h, _4 before its name went on it (2026-12-08); a host that loaded one must not get it back).
+#define kViewFactoryClass "FrostPedalCircuitsViewFactory_5"

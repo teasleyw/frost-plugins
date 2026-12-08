@@ -36,7 +36,7 @@ static const Picker kPickers[] = { {kMode, 455, 160, 270, 48, 2, true} };
 - (void)drawRect:(NSRect)dirty {
     CGContextRef g = [NSGraphicsContext currentContext].CGContext;
     [self floor:g];
-    [self bossBody:kBody color:0x5a3a8a ink:0xf2f2f2 name:@(kInfo.name) model:@"Vibe" onParam:kOn g:g];
+    [self bossBody:kBody color:0x5a3a8a ink:0xf2f2f2 name:@(kInfo.name) model:@(kInfo.kind) onParam:kOn g:g];
     [self capKnob:kKnobs[0] labelDY:44 ink:0xf2f2f2 g:g];
     [self capKnob:kKnobs[1] labelDY:44 ink:0xf2f2f2 g:g];
     [self capKnob:kKnobs[2] labelDY:-42 ink:0xf2f2f2 g:g];
@@ -49,4 +49,4 @@ static const Picker kPickers[] = { {kMode, 455, 160, 270, 48, 2, true} };
 - (int)choiceAt:(NSPoint)p param:(int *)param { return pvPickerAt(kPickers, p, param); }
 - (int)switchAt:(NSPoint)p { return [self onBossPlate:p body:kBody] ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Lamp Vibe")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Snow Globe")

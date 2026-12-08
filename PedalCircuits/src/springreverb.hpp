@@ -77,7 +77,9 @@ inline constexpr frost::Param kParams[] = {
     {"Tone", 0, 10, 6, frost::Unit::Generic},        // 6G15 only (the amp has no reverb tone control)
     {"Voice", 0, kVoices - 1, AmpTank, frost::Unit::Indexed, kVoiceNames},
 };
-inline constexpr frost::PedalInfo kInfo = {"Spring Reverb", "SpRv", "SpringReverb", kParams, std::size(kParams), frost::Io::MonoIn};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Cold Spring", "SpRv", "SpringReverb", kParams, std::size(kParams), frost::Io::MonoIn, "Spring Reverb"};
 
 // ------------------------------------------------------------------------------------------------ tank numbers
 inline constexpr double kSpringDelaySec[2] = {0.033, 0.041};   // published, Type 4

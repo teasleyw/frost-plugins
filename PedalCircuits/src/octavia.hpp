@@ -103,7 +103,9 @@ inline constexpr frost::Param kParams[] = {
     guitar::kParams[guitar::kVolume],
     guitar::kParams[guitar::kTone],
 };
-inline constexpr frost::PedalInfo kInfo = {"Octave Fuzz", "Octv", "Octavia", kParams, std::size(kParams), frost::Io::MonoIn};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Avalanche", "Octv", "Octavia", kParams, std::size(kParams), frost::Io::MonoIn, "Octave Fuzz"};
 
 // ---- device models (see the header comment) ----
 inline constexpr double kVT = parts::kVT;                 // thermal voltage at 27 C (parts.hpp)

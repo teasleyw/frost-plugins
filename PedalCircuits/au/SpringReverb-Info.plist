@@ -17,7 +17,7 @@
 			<key>type</key><string>aufx</string>
 			<key>subtype</key><string>SpRv</string>
 			<key>manufacturer</key><string>FrML</string>
-			<key>name</key><string>Frost: Spring Reverb</string>
+			<key>name</key><string>Frost: Cold Spring</string>
 			<key>description</key><string>The Fender long spring tank (4AB3C1B) with the blackface amp's reverb driver and recovery, or the 6G15 reverb unit</string>
 			<key>version</key><integer>65536</integer>
 			<key>factoryFunction</key><string>springreverb_PedalAUFactory</string>

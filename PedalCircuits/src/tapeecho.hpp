@@ -67,8 +67,10 @@ inline constexpr frost::Param kParams[] = {
     {"Tape age", 0, 100, 30, frost::Unit::Percent},
     {"Machine", 0, 5, 0, frost::Unit::Indexed, kMachines},
 };
-inline constexpr frost::PedalInfo kInfo = {"Tape Echo", "TpEc", "TapeEcho", kParams, std::size(kParams),
-                                           frost::Io::MonoIn};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Glacier", "TpEc", "TapeEcho", kParams, std::size(kParams),
+                                           frost::Io::MonoIn, "Tape Echo"};
 
 // ---- published / drawn numbers ----
 inline constexpr double kEp3MinMs = 80, kEp3MaxMs = 800;                 // Guitar World

@@ -71,7 +71,9 @@ inline constexpr frost::Param kParams[] = {
 };
 enum { kOctOn = 0, kDry, kSub2, kSub1, kUp1, kUp2, kFuzzOn, kFuzzOut, kPhaseOn, kSpeed, kInput, kMono, kNumParams };
 static_assert(kNumParams == std::size(kParams), "one knob table");
-inline constexpr frost::PedalInfo kInfo = {"Sub Fuzz + Phaser", "BBP9", "BlueBoxPhase90", kParams, std::size(kParams), frost::Io::MonoIn};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Deep Freeze", "BBP9", "BlueBoxPhase90", kParams, std::size(kParams), frost::Io::MonoIn, "Sub Fuzz + Phaser"};
 
 // =================================================================================================================
 // THE FUZZ (the Blue Box at Blend 0, circuits.hpp BlueBoxFuzz)

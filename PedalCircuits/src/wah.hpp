@@ -1,5 +1,5 @@
 // The wah pedal in the Frost suite's pedal shape (../../FrostSuite/kit/pedal.hpp): the same Engine is the FL plugin
-// "Frost: Wah circuit" (au/WahAU.cpp) and the wah in any chain that #includes this file.
+// "Frost: Icicle" (au/WahAU.cpp) and the wah in any chain that #includes this file.
 //
 // Two models of one circuit (the Vox / Thomas Organ two-transistor inductor wah), each with its own part values:
 //   0  Vox V846 (1967)  -- Hendrix and Stevie Ray Vaughan. No input buffer, BC109B transistors, R4 470R, R8 82k,
@@ -66,7 +66,9 @@ inline constexpr frost::Param kParams[] = {
     guitar::kParams[guitar::kVolume],                           // the guitar's own knobs, by reference (src/guitar.hpp)
     guitar::kParams[guitar::kTone],
 };
-inline constexpr frost::PedalInfo kInfo = {"Wah circuit", "FWah", "Wah", kParams, std::size(kParams), frost::Io::MonoIn};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Icicle", "FWah", "Wah", kParams, std::size(kParams), frost::Io::MonoIn, "Wah"};
 
 // ---------------------------------------------------------------- the rocker -> the pot's wiper
 // measured from the grounded end (1 = heel: all of Q1's signal reaches Q2, the most Miller capacitance, the lowest

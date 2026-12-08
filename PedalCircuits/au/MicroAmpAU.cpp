@@ -1,4 +1,4 @@
-// Audio Unit (v2) effect for FL Studio: MICRO AMP (src/microamp.hpp), the MXR M-133 clean boost, through the Frost
+// Audio Unit (v2) effect for FL Studio: Frost: Icebreaker (src/microamp.hpp), the MXR M-133 clean boost, through the Frost
 // suite's one pedal adapter. Name, knobs and subtype all come from microamp::kInfo / kParams -- nothing is retyped here.
 // Its own bundle FrostMicroAmp.component (FrML/MAmp). Build: au/build-microamp.sh. The same Engine is a pedal on Frost
 // Cab's board.

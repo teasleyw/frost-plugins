@@ -156,8 +156,8 @@ int main(int argc, char **argv) {
 
             // the words, for every piece the strip can show: no word under kCabMinTextPt, none cut off or broken
             auto setp = [&](unsigned id, float val) { AudioUnitSetParameter(u, id, kAudioUnitScope_Global, 0, val, 0); };
-            int frames = 0, words = 0, bad = 0, spec = 0; NSString *firstBad = @"", *firstSpec = @"";
-            CGFloat smallest = 1e9;
+            int frames = 0, words = 0, bad = 0, spec = 0, prints = 0, printBad = 0; NSString *firstBad = @"", *firstSpec = @"", *firstPrintBad = @"";
+            CGFloat smallest = 1e9, smallestPrint = 1e9;
             // a spec-sheet word still on the window: any FrostSuite/kit/plain_words.hpp "from", a name ending " circuit", a value in cm or °C
             auto specWord = [](NSString *w) {
                 for (const frost::PlainWord &pw : frost::kPlainWords) if ([w caseInsensitiveCompare:@(pw.from)] == NSOrderedSame) return true;
@@ -167,6 +167,12 @@ int main(int argc, char **argv) {
                 frost::hostcheck::cachedSnapshot(v); frames++;
                 for (NSDictionary *t in [v textReport]) {
                     if (specWord(t[@"text"]) && !spec++) firstSpec = [NSString stringWithFormat:@"%@: \"%@\"", what, t[@"text"]];
+                    if ([t[@"print"] boolValue]) {   // the print on a pedal: its own floor (cab_ui.h kCabMinPrintPt), and whole
+                        prints++; smallestPrint = std::min<CGFloat>(smallestPrint, [t[@"size"] doubleValue]);
+                        if ([t[@"size"] doubleValue] < kCabMinPrintPt - 1e-3 || ![t[@"fits"] boolValue])
+                            if (!printBad++) firstPrintBad = [NSString stringWithFormat:@"%@: \"%@\" at %.1f pt%@", what, t[@"text"], [t[@"size"] doubleValue], [t[@"fits"] boolValue] ? @"" : @", does not fit"];
+                        continue;
+                    }
                     words++; smallest = std::min<CGFloat>(smallest, [t[@"size"] doubleValue]);
                     if ([t[@"size"] doubleValue] < kCabMinTextPt - 1e-3 || ![t[@"fits"] boolValue])
                         if (!bad++) firstBad = [NSString stringWithFormat:@"%@: \"%@\" at %.1f pt%@", what, t[@"text"], [t[@"size"] doubleValue], [t[@"fits"] boolValue] ? @"" : @", does not fit"];
@@ -201,6 +207,8 @@ int main(int argc, char **argv) {
             }
             check([NSString stringWithFormat:@"every word is %.0f pt or more and whole, for every piece and choice", kCabMinTextPt].UTF8String,
                   bad == 0 && words > 1000, [NSString stringWithFormat:@"%d frames, %d words, smallest %.1f pt; %d bad %@", frames, words, smallest, bad, firstBad]);
+            check([NSString stringWithFormat:@"the print on the board's pedals (2026-12-08): every word whole and %.1f pt or more, with every pedal down", kCabMinPrintPt].UTF8String,
+                  printBad == 0 && prints > 1000, [NSString stringWithFormat:@"%d printed words, smallest %.1f pt; %d bad %@", prints, smallestPrint, printBad, firstPrintBad]);
             check("plain words for every piece and choice: no spec-sheet name (FrostSuite/kit/plain_words.hpp), no cm or °C on the window",
                   spec == 0 && words > 1000, [NSString stringWithFormat:@"%d spec words, first %@", spec, firstSpec]);
             // KNOB RINGS (2026-12-02): in the last frame drawn, how many neighbouring knobs' travel rings run into each other.
@@ -211,14 +219,31 @@ int main(int argc, char **argv) {
                 for (size_t i = 0; i + 1 < rs.size(); i++) if (NSIntersectsRect(NSInsetRect(rs[i], 1, 1), NSInsetRect(rs[i + 1], 1, 1))) bad++;
                 return std::make_pair(bad, (int)rs.size()); };
             {   // PLAIN WORDS (2026-11-27): every pedal picked in turn, its frame says the pedal's name without " circuit" and no
-                // "volts at 0 dBFS"; the overdrive's (Green Drive since 2026-12-08) says its own name and "Input level". The control:
+                // "volts at 0 dBFS"; the overdrive's (Thaw since 2026-12-08) says its own name and "Input level". The control:
                 // the engine's own table still files them under the real names (au/CabView.mm plainName changes the window only).
                 int plainBad = 0, realNamed = 0; NSString *firstPlain = @""; BOOL tsSaid = NO;
                 char tsPlainBuf[128];
                 NSString *tsName = frost::plainWord(tubescreamer::kInfo.name, tsPlainBuf, sizeof tsPlainBuf) ? @(tsPlainBuf) : @(tubescreamer::kInfo.name);
                 int ringBad = 0, ringKnobs = 0; NSString *ringFirst = @"";
+                int printMiss = 0, printed = 0; NSString *firstMiss = @"";
+                int expectPrint = 0;   // every pedal is down: each prints its name, its kind if it has one, and one word a face knob
+                for (int b = 0; b < frostcab::kBoardCount; b++)
+                    for (int k = 0; k < kPedalArtCount; k++)
+                        if (!strcmp(kPedalArtCode[k], frostcab::kBoard[b].info.subtype)) expectPrint += 1 + (frostcab::kBoard[b].info.kind ? 1 : 0) + kPedalKnobCount[k];
                 for (int b = 0; b < frostcab::kBoardCount; b++) {
                     [v selectPiece:b]; frost::hostcheck::cachedSnapshot(v);
+                    {   // ITS PRINT (2026-12-08): its name in capitals and its kind on it, and as many knob names as its face has knobs
+                        const frost::PedalInfo &in = frostcab::kBoard[b].info;
+                        char pb[128]; NSString *nm = (frost::plainWord(in.name, pb, sizeof pb) ? @(pb) : @(in.name)).uppercaseString;
+                        int art = -1, mine = 0; BOOL hasName = NO, hasKind = !in.kind;
+                        for (int k = 0; k < kPedalArtCount; k++) if (!strcmp(kPedalArtCode[k], in.subtype)) art = k;
+                        for (NSDictionary *t in [v textReport]) if ([t[@"print"] boolValue]) {
+                            mine++; hasName |= [t[@"text"] isEqualToString:nm]; hasKind |= in.kind && [t[@"text"] isEqualToString:@(in.kind)];
+                        }
+                        printed += mine;
+                        if (!hasName || !hasKind || art < 0 || mine != expectPrint)
+                            if (!printMiss++) firstMiss = [NSString stringWithFormat:@"%s: name %d kind %d, %d printed of %d", in.name, hasName, hasKind, mine, expectPrint];
+                    }
                     { auto [c1, k1] = ringClashes(); if (c1 && !ringBad++) ringFirst = @(frostcab::kBoard[b].info.name); ringKnobs += k1; }
                     NSArray *ws = [[v textReport] valueForKey:@"text"];
                     for (NSString *w in ws) if ([w hasSuffix:@" circuit"] || [w containsString:@"volts at 0 dBFS"]) if (!plainBad++) firstPlain = w;
@@ -226,7 +251,9 @@ int main(int argc, char **argv) {
                 }
                 for (auto &dd : table) if (strstr(dd.name.c_str(), "volts at 0 dBFS") || strstr(dd.name.c_str(), " circuit:")) realNamed++;
                 check("plain words: no pedal's frame says \"circuit\" or \"volts at 0 dBFS\"; the overdrive's says its name and \"Input level\"; the engine keeps the real names (control)",
-                      plainBad == 0 && tsSaid && realNamed > 10, [NSString stringWithFormat:@"%d plain-word misses %@; TS said %d; %d real names in the table", plainBad, firstPlain, tsSaid, realNamed]);
+                      plainBad == 0 && tsSaid && realNamed >= 4,   /* the Thaw, DS-1, Icebreaker and Deep Freeze "Input volts at 0 dBFS" (no pedal is a " circuit" since 2026-12-08) */ [NSString stringWithFormat:@"%d plain-word misses %@; TS said %d; %d real names in the table", plainBad, firstPlain, tsSaid, realNamed]);
+                check("every pedal on the board has its print: its name in capitals and its kind on it, a name under every knob on its face",
+                      printMiss == 0 && printed > 0, [NSString stringWithFormat:@"%d pedals short %@; %d printed words", printMiss, firstMiss, printed]);
                 check("every piece picked in turn: no two knob rings in the bottom bar run into each other", ringBad == 0 && ringKnobs > 40,
                       [NSString stringWithFormat:@"%d pieces with overlapping rings (first %@), %d knobs read", ringBad, ringFirst, ringKnobs]);
             }

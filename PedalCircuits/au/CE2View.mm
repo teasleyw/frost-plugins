@@ -28,11 +28,11 @@ static const Ctl kKnobs[] = { {kRate, bx(0.25), by(0.095), 32, kParams[kRate].na
 - (void)drawRect:(NSRect)dirty {
     CGContextRef g = [NSGraphicsContext currentContext].CGContext;
     [self floor:g];
-    [self bossBody:kBody color:0x8fc6ea ink:0x111111 name:@(kInfo.name) model:@"Chorus" onParam:kOn g:g];
+    [self bossBody:kBody color:0x8fc6ea ink:0x111111 name:@(kInfo.name) model:@(kInfo.kind) onParam:kOn g:g];
     for (const Ctl &k : kKnobs) [self capKnob:k labelDY:48 ink:0x111111 g:g];
 }
 
 - (int)knobAt:(NSPoint)p { return pvKnobAt(kKnobs, p); }
 - (int)switchAt:(NSPoint)p { return [self onBossPlate:p body:kBody] ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Warm Chorus")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Aurora")

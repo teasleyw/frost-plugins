@@ -2,42 +2,125 @@
 
 Each pedal is its own files and its own bundle; one section per pedal below.
 
-## Names, 2026-12-08: a pedal that is not exactly the real one does not wear its name
+## Names, 2026-12-08: winter names, and a model code only for a pedal that matches
 
-The owner's ask: "change the name and look of all the pedals that we modeled that are probably not close to the real thing ...
-the tube screamer plugin for example does not work exactly like a tube screamer but similar it should have a diff
-name". So every pedal named after a real product now has a name of its own that says what it does. The sections below
-still say which circuit each one follows (that is where its numbers come from), but FL, Frost Cab and the pedal's own
-window show only the new name.
+The owner's rulings that day. First: "change the name and look of all the pedals that we modeled that are probably
+not close to the real thing ... the tube screamer plugin for example does not work exactly like a tube screamer but
+similar it should have a diff name". Then, for the naming system: "All winter names no code unless its specifically
+tryign to be a boss pedal and then we should be making iterations to see if we can get an exact match of the pedal".
+So:
 
-| Was (FL name) | Now | Code (unchanged) |
-|---|---|---|
-| Tube Screamer circuit | **Green Drive** (Model: Classic / Bright / Thick = the TS808, TS9, TS10 circuits) | TS80 |
-| DS-1 circuit | **Hard Clip** | DS1c |
-| CE-2 Chorus circuit | **Warm Chorus** | CE2c |
-| PH-3 Phase Shifter | **Spiral Phaser** | PH3s |
-| Fuzz Face circuit | **Round Fuzz** | FzFc |
-| Octavia | **Octave Fuzz** (Voicing: Transformer / Transistor = the Tycobrahe and Roger Mayer circuits) | Octv |
-| Uni-Vibe circuit | **Lamp Vibe** | UVib |
-| Micro Amp circuit | **Clean Boost** | MAmp |
-| Blue Box + Phase 90 | **Sub Fuzz + Phaser** | BBP9 |
+- Every pedal modelled on a real one has a **winter name**. FL lists it as "Frost: <name>"; Frost Cab's board and the
+  pedal's own window print it.
+- A pedal keeps a real **model code** only when it is a BOSS replica that the owner has the real pedal of, so that it
+  can be tuned against recordings of that pedal until it matches ("Matching the real pedals", below). Today that is
+  the **DS-1** alone. The CE-2 and PH-3 are BOSS circuits too, but the owner has neither, so nothing can check them:
+  they get winter names. If the owner ever gets one, it can take its code back once it matches.
+- What each one is (its **kind**: "Overdrive", "Tape Echo") is `kInfo.kind` (FrostSuite/kit/pedal.hpp). It is printed
+  under the name: on the compact windows (the kit's `bossBody`), and on the label strip of each pedal on Frost Cab's
+  board.
+- Pedals that never copied a real one keep their names: Bass Maker, Bass Presence, Choir Lead, Guitar 808.
 
-Wah, Tape Echo, Spring Reverb and Rotary Speaker already had plain names; their choices lost the makers' names (Wah
-Model: Vintage / Buffered; Tape Echo Machine: Moving head, Head 1, Head 2, Head 3, Heads 2+3, Heads 1+2+3) and the
-Tape Echo window no longer prints ECHOPLEX or SPACE ECHO RE-201. Amps and cabinets keep their names (the owner's rule
-2026-11-27, "keep amp names"). "Hard Clip" and not "Crunch": three other plugins have a knob called Crunch, and the
-suite check (RETYPED) would read that as a pedal's name typed by hand.
+| The circuit it follows | Name (FL: "Frost: ...") | Kind | Earlier on 2026-12-08 | Code (unchanged) |
+|---|---|---|---|---|
+| Tube Screamer (TS808 / TS9 / TS10, the Model choice) | **Thaw** | Overdrive | Green Drive | TS80 |
+| BOSS DS-1 | **DS-1** | Distortion | Hard Clip | DS1c |
+| BOSS CE-2 | **Aurora** | Chorus | Warm Chorus | CE2c |
+| BOSS PH-3 | **Polar** | Phaser | Spiral Phaser | PH3s |
+| Fuzz Face | **Frostbite** | Fuzz | Round Fuzz | FzFc |
+| Octavia (the Voicing choice) | **Avalanche** | Octave Fuzz | Octave Fuzz | Octv |
+| Uni-Vibe | **Snow Globe** | Vibe | Lamp Vibe | UVib |
+| MXR Micro Amp | **Icebreaker** | Boost | Clean Boost | MAmp |
+| Blue Box + Phase 90 | **Deep Freeze** | Sub Fuzz + Phaser | Sub Fuzz + Phaser | BBP9 |
+| Vox V846 / Cry Baby GCB-95 wah | **Icicle** | Wah | Wah circuit | FWah |
+| Echoplex EP-3 / Roland RE-201 | **Glacier** | Tape Echo | Tape Echo | TpEc |
+| Fender long spring tank | **Cold Spring** | Spring Reverb | Spring Reverb | SpRv |
+| Fender Vibratone / Leslie 122 | **Blizzard** | Rotary Speaker | Rotary Speaker | Rtry |
+
+Before 2026-12-08 most were "<model> circuit" (Tube Screamer circuit, DS-1 circuit, ...). The choices lost the
+makers' names the same morning (Wah Model: Vintage / Buffered; Tape Echo Machine: Moving head, Head 1, ...). Amps and
+cabinets keep their names (the owner's rule 2026-11-27, "keep amp names"). None of the new names is another plugin's
+name or knob (the suite check's RETYPED reads a string equal to one as a name typed by hand).
 
 **Nothing a song saved is lost.** The codes (subtypes), the bundles, the parameter order and every choice's index are
-the same, so FL finds each plugin and every saved knob under its new name. Only the words changed.
+the same, so FL finds each plugin, and every saved knob, under its new name. FL's plugin list shows the new names
+after its next plugin scan. Frost Cab's presets name the pedals by the new names; they are found by position, so
+nothing saved changes.
 
-**Their windows (the look).** The old windows drew each real pedal (rule 2026-11-23: "stay the color and keep the
-knobs where they are"); that rule is replaced. Green Drive, Round Fuzz, Octave Fuzz, Lamp Vibe and Clean Boost now
-draw a Frost compact stompbox (the kit's `bossBody`, as Hard Clip, Warm Chorus and Spiral Phaser always did) in the
-same colour as the pedal on Frost Cab's board, their name from `kInfo`. Controls a compact has no room for sit beside
-it, as before. The window classes moved to `_3` (Clean Boost `_2`) so a host that loaded an old one gets the new one.
+**Their windows.** The old windows drew each real pedal (rule 2026-11-23: "stay the color and keep the knobs where
+they are"); that rule is replaced. Thaw, Frostbite, Avalanche, Snow Globe and Icebreaker draw a Frost compact
+stompbox (the kit's `bossBody`, as DS-1, Aurora and Polar always did) in the same colour as the pedal on Frost Cab's
+board, with their name and kind from `kInfo`. Glacier, Cold Spring and Blizzard keep their drawings but print their
+own names where TAPE ECHO, "Deluxe Reverb-Amp" and VIBRATONE were; Icicle's toe plate says ICICLE (or "icicle")
+where it said WAH-WAH or "cry baby"; Deep Freeze's header is its name. Every window that changed got new class names
+(`_3`; Icebreaker `_2`; Deep Freeze `_5`), so a host that loaded an old one gets the new one.
 
-## Spiral Phaser (from the BOSS PH-3) — `src/ph3.hpp` (namespace `ph3`), FL name **Frost: Spiral Phaser**
+**On Frost Cab's board** (the owner's pick, "Add small knob labels"): each pedal carries its print as a real compact
+does. Its name in capitals with its kind under it are on its label strip; each knob's name is under the knob. The
+print is part of the pedal's picture and shrinks with it, so it is the one lettering under the suite's 13 pt
+(FrostSuite SUITE.md "Readable windows"). See FrostCab/README.md.
+
+## Matching the real pedals (2026-12-08)
+
+The owner's own pedals, and what each can be matched against:
+
+| The owner's pedal | The nearest model here | To match it |
+|---|---|---|
+| BOSS DS-1 | **DS-1** (`src/ds1.hpp`) | ready: `ds1test render ... vfs=` and `tools/match.py`. The first one. |
+| MXR Poly Blue Octave | **Deep Freeze**'s octaves and fuzz (`src/bluebox90.hpp`) | ready: `bbp90test render ... phase=0 vfs= p<i>=` (the octave sliders by index) |
+| "an old wah" (which one: to ask) | **Icicle** (`src/wah.hpp`: V846 / GCB-95) | `wahtest render in out model pedal_pct auto speed`; the treadle has no fixed positions: heel down and toe down only |
+| MXR Eric Gales Raw Dawg overdrive | none | a new model: record it first, the takes are the spec |
+| "canyons reverb" (which one: to ask) | none (Cold Spring is a spring tank) | a new model, once it is known which pedal it is |
+
+Only the DS-1 keeps its code if it matches (the ruling above); the others keep their winter names, matched or not.
+
+**What a match is.** `tools/match.py` plays the same 32 s probe through both: a click (for timing), a quiet sweep
+(tone), sines at 110, 440 and 1760 Hz stepped from -48 to -6 dBFS (how the pedal drives), and plucked notes and a
+chord (a phrase). It grades the real recording against the model's render in dB: TONE (third-octave bands of the
+sweep), DRIVE (each step's level), HARMONICS (H2..H5 against each step's fundamental, at half weight), PHRASE (its
+bands). SCORE is their RMS. The aim is under 0.5 dB on every take, with no band or step more than 1 dB off.
+
+**Recording the takes** (once, about 10 minutes, on the Mac with FL or any recorder):
+
+1. `python3 tools/match.py probe ~/Music/FrostMatch/probe.wav` (outside the repo: no audio is ever committed).
+2. Interface at 48 kHz. Its output 1 goes to the pedal's input, and the pedal's output to input 1. The pedal runs on
+   its usual 9 V supply, effect on. Set input 1's gain once so the loudest take does not clip, then leave it alone.
+3. **Loopback**: output 1 cabled straight into input 1, same gain. Play the probe and record it as `loopback.wav`. This
+   takes the interface's own delay, level and tone out of every comparison.
+4. **Each take**: set the knobs, start recording input 1, play the probe from output 1, and stop after it ends. Name
+   it by its knobs, as percent of each pot's turn (fully left 0, straight up 50, fully right 100). For the DS-1:
+   `ds1_dist0_tone50_level50.wav`. The grid: Level 50; Dist 0 / 50 / 100 × Tone 0 / 50 / 100 (9 takes), and
+   `ds1_dist100_tone50_level100.wav`. Fully left and fully right are exact on any pot; noon is the pot's own.
+   In FL: the probe on a playlist track whose mixer track goes to Out 1, and a mixer track on In 1, armed and recorded.
+
+**Each iteration** (on the Mac):
+
+```
+clang++ -std=c++17 -O3 -arch arm64 -I src tools/ds1test.cpp -o build/ds1test
+# once: the interface's volts at full scale, from the cleanest take (it belongs to the interface, not the pedal)
+python3 tools/match.py fit probe.wav takes/ds1_dist0_tone50_level50.wav --loop takes/loopback.wav \
+    --render "build/ds1test render {in} {out} dist={dist} tone={tone} level={level} vfs={x}" --x 0.5,1,1.5,2,3,4,6
+# every iteration: all the takes, one line each and ALL
+python3 tools/match.py batch probe.wav takes --loop takes/loopback.wav \
+    --render "build/ds1test render {in} {out} dist={dist} tone={tone} level={level} vfs=<fitted>" --json ~/Music/FrostMatch/run.json
+```
+
+Read it as: TONE per band, + where the real one is louder; DRIVE per step, + where the real one is louder at that
+input (more gain, or it clips later); HARMONICS, the worst per pitch; "INVERTED" if the real one's polarity is the
+other way. Change one thing in `src/ds1.hpp` (a part value, the diode pair, a pot's taper), run `batch` again, and keep
+the change if ALL went down. Note each run here:
+
+| Date | Change | ALL (dB) | Worst take |
+|---|---|---|---|
+| | not run yet: no recordings of the owner's DS-1 | | |
+
+The tool itself was checked on 2026-12-08 against stand-ins only, on the Windows laptop. The site's DS-1 engine
+(wasm) rendered a "real" take at 2.6 V full scale through a made-up interface: 150 samples late, -4 dB, a 9 kHz
+roll-off, hiss. The tool found the 150 samples, took the interface out, scored the same model 0.12 dB and a 1.6 V one
+1.86 dB, `fit` picked 2.6 from 1..6, and it read an inverted take, a 44.1 kHz stereo take with one silent channel, and
+refused a file that is not its probe. It has not seen a real recording yet.
+
+## Polar (from the BOSS PH-3) — `src/ph3.hpp` (namespace `ph3`), FL name **Frost: Polar**
 
 On Mark Speer's (Khruangbin) board. A Frost suite pedal (`FrostSuite/kit/pedal.hpp` shape): its own plugin
 `FrostPH3.component` (aufx / `PH3s` / FrML) and the same `ph3::Engine` in any chain that `#include`s it.
@@ -75,7 +158,7 @@ Res 100 adds a 9.5 dB peak and decays >= 222 dB by 0.95 s; 0.11–0.23 % of one 
 slices. Mutants that must go red and did: "4 Stage" built with 6 stages, Rate mapping doubled. The AU, loaded from
 the build folder in a test host, matches the engine sample for sample. **Nobody has listened to it.**
 
-## Rotary Speaker — `src/rotary.hpp` (namespace `rotary`), FL name **Frost: Rotary Speaker**
+## Blizzard (the rotary speaker) — `src/rotary.hpp` (namespace `rotary`), FL name **Frost: Blizzard**
 
 A rotating-speaker cabinet, two cabinets on one knob: the **Fender Vibratone** (Leslie 16 design: one 10" speaker
 firing into a rotating styrofoam drum; Stevie Ray Vaughan, "Cold Shot") and the **Leslie 122/147** (40 W tube amp,
@@ -141,7 +224,7 @@ the engine sample for sample in FL-sized slices with a speed switch (control: th
 differs by 0.015). Offline renders of the Blitzkrieg guitar take: `renders/rotary/` (not played).
 **Nobody has listened to it.** Not installed yet: built with `NOINSTALL=1` while FL was running.
 
-## Tape Echo — `src/tapeecho.hpp` (namespace `tapeecho`), FL name **Frost: Tape Echo**
+## Glacier (the tape echo) — `src/tapeecho.hpp` (namespace `tapeecho`), FL name **Frost: Glacier**
 The Maestro Echoplex EP-3 from its schematic (`schematics/echoplex-ep3-12961-28591.png`, Maestro service manual,
 serials 12961–28591; sources and quoted manual lines in `schematics/echoplex-ep3-SOURCE.txt`), with the Roland RE-201
 Space Echo's echo-only head modes as a Machine choice (head times from UA's RE-201 manual; no RE-201 schematic used).
@@ -177,7 +260,7 @@ Wow 0 reads 0.0000 %; the peak finder reads a known 123.00 ms. The AU, loaded fr
 ASan build, nothing installed), shows the six knobs and passes open/render/state/reset/close: "lifecycle ok".
 **Nobody has listened to it.** Not installed yet: built with `NOINSTALL=1` while FL was running.
 
-## Round Fuzz (the Fuzz Face circuit) — `src/fuzzface.hpp` (namespace `fuzzface`), FL name **Frost: Round Fuzz**
+## Frostbite (the Fuzz Face circuit) — `src/fuzzface.hpp` (namespace `fuzzface`), FL name **Frost: Frostbite**
 
 The Dallas Arbiter Fuzz Face: Hendrix's main fuzz, also on Stevie Ray Vaughan's floor. A Frost suite pedal
 (`FrostSuite/kit/pedal.hpp` shape): its own plugin `FrostFuzzFace.component` (aufx / `FzFc` / FrML) and the same
@@ -231,7 +314,7 @@ silicon's clean-ish settings carry ~4 % THD where the circuit has 1-2 %).
 Renders: `renders/fuzzface/*.wav` — files only, **nobody has listened to them**. Build: `au/build-fuzzface.sh`
 (`NOINSTALL=1` builds only; it refuses to install while FL runs).
 
-## Spring Reverb — `src/springreverb.hpp` (namespace `springreverb`), FL name **Frost: Spring Reverb**
+## Cold Spring (the spring reverb) — `src/springreverb.hpp` (namespace `springreverb`), FL name **Frost: Cold Spring**
 
 The Fender long spring tank (Accutronics / Hammond Type 4, **4AB3C1B**: the tank in the Deluxe Reverb, Super Reverb
 and Vibroverb) with the reverb driver and recovery around it. Mark Speer of Khruangbin keeps it on all the time;
@@ -275,7 +358,7 @@ mix=3 tone=6 voice=0` writes a file; nothing is played. **Nobody has listened to
 **Build**: `au/build-springreverb.sh` (`NOINSTALL=1` while FL is open). Built 2026-11-22, not yet installed (FL was
 open); smoke-tested by registering the built bundle in-process and rendering through the AU API.
 
-## Warm Chorus (the BOSS CE-2 circuit) — `src/ce2.hpp` (namespace `ce2`), FL name **Frost: Warm Chorus**
+## Aurora (the BOSS CE-2 circuit) — `src/ce2.hpp` (namespace `ce2`), FL name **Frost: Aurora**
 
 On Mark Speer's (Khruangbin) board. A Frost suite pedal (`FrostSuite/kit/pedal.hpp` shape): its own plugin
 `FrostCE2.component` (aufx / `CE2c` / FrML) and the same `ce2::Engine` in any chain that `#include`s it. Its numbers
@@ -337,7 +420,7 @@ NOINSTALL=1 au/build-ce2.sh                                     # au/build-ce2.s
 - Renders (files only): `renders/ce2/` (plucks in; Rate/Depth 50/50, 100/100, 15/80). **Nobody has listened to
   it.** Not installed yet: built with `NOINSTALL=1` while FL was running.
 
-## Green Drive (the Tube Screamer circuits: TS808, TS9, TS10) — `src/tubescreamer.hpp` (namespace `tubescreamer`), FL name **Frost: Green Drive**
+## Thaw (the Tube Screamer circuits: TS808, TS9, TS10) — `src/tubescreamer.hpp` (namespace `tubescreamer`), FL name **Frost: Thaw**
 
 The Ibanez Tube Screamer for Stevie Ray Vaughan, with a **Model** switch: TS808 (built 2026-11-18), TS9 and TS10
 (added 2026-11-22). A Frost suite pedal (`FrostSuite/kit/pedal.hpp` shape): `FrostTubeScreamer.component` (aufx /
@@ -395,7 +478,7 @@ digit before and after the switch to `parts.hpp`):
 - Renders (files only): `renders/tubescreamer/` (his Blitzkrieg take; drive 50, tone 50, level 75, each model).
   **Nobody has listened to it.** Not installed yet: built with `NOINSTALL=1` while FL was running.
 
-## Wah — `src/wah.hpp` (namespace `wah`), FL name **Frost: Wah circuit**
+## Icicle (the wah) — `src/wah.hpp` (namespace `wah`), FL name **Frost: Icicle**
 
 The two-transistor inductor wah in two models behind one **Model** knob: **Vox V846 (1967)** (Hendrix, Stevie Ray
 Vaughan) and **Cry Baby GCB-95** (Mark Speer of Khruangbin). A Frost suite pedal (`FrostSuite/kit/pedal.hpp`
@@ -472,7 +555,7 @@ red as they must). The wah checks drive it from a signal generator, as the publi
   Model choices, latency 0, 600 blocks of 2–1024 frames finite.
 - **Nobody has listened to it.** Not installed yet: built with `NOINSTALL=1` while FL was running.
 
-## Lamp Vibe (the Uni-Vibe circuit) — `src/univibe.hpp` (namespace `univibe`), FL name **Frost: Lamp Vibe**
+## Snow Globe (the Uni-Vibe circuit) — `src/univibe.hpp` (namespace `univibe`), FL name **Frost: Snow Globe**
 
 The Shin-ei Uni-Vibe (Hendrix's "Machine Gun" and "Message to Love"; SRV used one). Knobs: **Speed** (the foot
 pedal, heel 0 % to toe 100 %), **Intensity**, **Volume**, **Chorus/Vibrato**. Subtype `UVib`, bundle
@@ -517,7 +600,7 @@ NOINSTALL=1 au/build-univibe.sh    # installs only when FL is closed
   latency 0, 10 s in random 2–1024-frame calls finite and sample-identical to the engine.
 - **Nobody has listened to it.** Not installed: built with `NOINSTALL=1` while FL was running.
 
-## Octave Fuzz (the Octavia circuits) — `src/octavia.hpp` (namespace `octavia`), FL name **Frost: Octave Fuzz**
+## Avalanche (the Octavia circuits) — `src/octavia.hpp` (namespace `octavia`), FL name **Frost: Avalanche**
 
 The octave-up fuzz on the Purple Haze solo. A Frost suite pedal (`FrostSuite/kit/pedal.hpp` shape): its own plugin
 `FrostOctavia.component` (aufx / `Octv` / FrML) and the same `octavia::Engine` in any chain that `#include`s it.
@@ -602,7 +685,7 @@ every result below is a number from a silent offline render. CPU is the share of
 208-sample buffers sliced 2..208 at random (this Mac was at load 15-35 from other sessions while measuring, so
 read the numbers as upper bounds).
 
-### Hard Clip (the BOSS DS-1 circuit) -- `src/ds1.hpp` (namespace `ds1`), FL name **Frost: Hard Clip** (FrML / DS1c, `FrostDS1.component`)
+### DS-1 (the BOSS DS-1 circuit) -- `src/ds1.hpp` (namespace `ds1`), FL name **Frost: DS-1** (FrML / DS1c, `FrostDS1.component`)
 Suite pedal shape; the stages are listed at the top of `src/ds1.hpp` (booster as one table lookup, IC1A/IC1B with
 their swing and slew, the clipper + tone stack + level as one 5-cap network with the diode pair solved in closed
 form). The part-by-part circuit it replaced is `src/ds1_circuit.hpp` (`CircuitEngine`, offline only).
@@ -612,7 +695,7 @@ Dist 20/70/100 % RMS -0.08 / +0.00 / +0.09 dB, worst third-octave 0.44 dB, r 0.9
 held stiff) fails 12 sine grades; the take grades stay inside their looser limits under it (-0.3 dB RMS, 1.7 dB worst band). **CPU 0.92-1.00 % of a core** (0.98-1.00 % with Dist and Tone automated); the
 circuit version cost about 17 %. Built `NOINSTALL=1` (FL was open).
 
-### Sub Fuzz + Phaser (the Blue Box and Phase 90 circuits) -- `src/bluebox90.hpp` (namespace `bluebox90`), FL name **Frost: Sub Fuzz + Phaser** (FrML / BBP9, `PedalCircuits.component`)
+### Deep Freeze (the Blue Box and Phase 90 circuits) -- `src/bluebox90.hpp` (namespace `bluebox90`), FL name **Frost: Deep Freeze** (FrML / BBP9, `PedalCircuits.component`)
 Octaves -> fuzz -> phase, twelve knobs in the old order. How each part is modelled is the comment at the top of
 `src/bluebox90.hpp`; the AU is the suite adapter plus the drawn window (`au/PedalAU.cpp`, `au/params.h` is now a
 shim over `bluebox90::kParams`, so the window reads the engine's table). The old circuit path (`src/circuits.hpp`,
@@ -678,7 +761,7 @@ polytest mode print the same numbers as before (only wall-clock timings move); 0
 names no PARTS or COPY finding in these files; what it still names is `au/health.hpp` pasted into FrostCompressor and
 the own Biquads of `src/guitar.hpp` and `src/springreverb.hpp`.
 
-## Clean Boost (the MXR Micro Amp circuit) — `src/microamp.hpp` (namespace `microamp`), FL name **Frost: Clean Boost** (FrML / MAmp, `FrostMicroAmp.component`)
+## Icebreaker (the MXR Micro Amp circuit) — `src/microamp.hpp` (namespace `microamp`), FL name **Frost: Icebreaker** (FrML / MAmp, `FrostMicroAmp.component`)
 
 His ask 2026-11-25, "i need a clean boost pedal"; asked, he picked the MXR Micro Amp (M133), in FL, on Frost Cab's board and on the
 shop. Sources: `schematics/microamp-SOURCES.txt` (ElectroSmash's analysis through the Internet Archive, the TI TL061 datasheet).
@@ -699,7 +782,7 @@ shop. Sources: `schematics/microamp-SOURCES.txt` (ElectroSmash's analysis throug
   cost (0.36% of a core). `au/build-microamp.sh` builds and installs (refuses while FL is open; NOINSTALL=1 builds only); auval ok;
   window_check 10/10 (`build-design/window_check <bundle> microamp_PedalAUFactory MAmp shots/microamp`). A new AU's auval "didn't
   find the component" until the USER's AudioComponentRegistrar is killed by PID.
-- **Frost Cab:** board slot 14, after the Fuzz Face and before the Tube Screamer; preset "Boost: Clean Boost into a clean Deluxe" (GAIN
+- **Frost Cab:** board slot 14, after the Fuzz Face and before the Tube Screamer; preset "Boost: Icebreaker into a clean Deluxe" (GAIN
   70%, the Deluxe at Volume 2, clean without it). cabtest group 7 checks that preset is louder (+7 dB) and compressed against the same
   preset without the pedal.
 
@@ -883,8 +966,8 @@ plugin; `DESIGN_SET="idx=val,..." tools/design-views.sh Name` sets parameters fi
 draws the RE-201, `DESIGN_SET=0=1 ... Rotary` the Leslie).
 
 **Replaced 2026-12-08** (see "Names" at the top): the renamed pedals' windows are Frost compacts now, and no window
-prints a maker's name or model number. What follows is the 2026-11-23 design, still true for Wah, Spring Reverb and
-Rotary Speaker. **The rule (owner, 2026-11-23): "the boss pedals should also stay the color and keep the knobs where they are but
+prints a maker's name or model number (each prints its own name). What follows is the 2026-11-23 design, still true
+for the drawings of Icicle, Glacier, Cold Spring and Blizzard. **The rule (owner, 2026-11-23): "the boss pedals should also stay the color and keep the knobs where they are but
 clearly be frost versions".** Every window draws the REAL pedal -- its colour, shape and knob places measured off a
 photo (each file's header names it) -- with FROST where the maker's logo was. The model name stays (DS-1, Space Echo
 RE-201, Fuzz Face...). Controls the real pedal does not have sit beside it under "NOT ON THE REAL PEDAL". A pedal with

@@ -35,7 +35,7 @@ static const Picker kPickers[] = { {kModel, 490, 170, 150, 50, 3, true} };
 - (void)drawRect:(NSRect)dirty {
     CGContextRef g = [NSGraphicsContext currentContext].CGContext;
     [self floor:g];
-    [self bossBody:kBody color:0x3d8a47 ink:0x111111 name:@(kInfo.name) model:@"Overdrive" onParam:kOn g:g];
+    [self bossBody:kBody color:0x3d8a47 ink:0x111111 name:@(kInfo.name) model:@(kInfo.kind) onParam:kOn g:g];
     [self capKnob:kKnobs[0] labelDY:44 ink:0x111111 g:g];
     [self capKnob:kKnobs[1] labelDY:44 ink:0x111111 g:g];
     [self capKnob:kKnobs[2] labelDY:-42 ink:0x111111 g:g];
@@ -50,4 +50,4 @@ static const Picker kPickers[] = { {kModel, 490, 170, 150, 50, 3, true} };
 - (int)choiceAt:(NSPoint)p param:(int *)param { return pvPickerAt(kPickers, p, param); }
 - (int)switchAt:(NSPoint)p { return [self onBossPlate:p body:kBody] ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Green Drive")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Thaw")

@@ -20,7 +20,7 @@ static OSType reg(const char *bundle, const char *factoryName, OSType sub) {
     auto f = (AudioComponentFactoryFunction)CFBundleGetFunctionPointerForName(b, fn);
     if (!f) { printf("no factory %s in %s\n", factoryName, bundle); exit(1); }
     AudioComponentDescription d{kAudioUnitType_Effect, sub, 'FrML', 0, 0};
-    AudioComponentRegister(&d, CFSTR("Frost: Green Drive (test)"), 1, f);
+    AudioComponentRegister(&d, CFSTR("Frost: Thaw (test)"), 1, f);
     return sub;
 }
 static AudioUnit open(OSType sub) {

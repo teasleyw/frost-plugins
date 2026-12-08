@@ -340,6 +340,8 @@ def knurled_knob(name, x, y, z, r, h=0.013):
     o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); own(put(o, knob_body))
     cyl(name + " cap", r * 0.74, h * 0.45, (x, y, z + h * 0.7 + h * 0.2), knob_top, verts=64, bevel=r * 0.22)
 
+PEDAL_FACE = {}   # code -> its label strips and where each knob's name goes: the window prints on them (how light
+                  # each spot is, for the ink, tools/make_art.sh measures on the rendered picture: the lights lift the paint)
 def compact(x0, w, col, knobs, plate=None, strip=None, led=True, big=False):
     """one compact stompbox (or one half of a twin) centred on PX + x0: the body, the raised back with its knobs, the
     hinged plate with its pad and label strip; returns the knob places [(index, x, y, r)] in world metres"""
@@ -359,7 +361,10 @@ def compact(x0, w, col, knobs, plate=None, strip=None, led=True, big=False):
     # the label strip between the pad and the hinge
     ly0, ly1 = 0.071, 0.083
     zl = 0.035 + (((ly0 + ly1) / 2) - py0 - 0.004) * math.tan(slope) + 0.0008
-    box("label", (w - 0.010, ly1 - ly0, 0.0012), (cx, (ly0 + ly1) / 2, zl), mat("strip " + strip, rgb(strip), 0.4) if strip else label_black, rot=(slope, 0, 0))
+    sm = mat("strip " + strip, rgb(strip), 0.4) if strip else label_black
+    box("label", (w - 0.010, ly1 - ly0, 0.0012), (cx, (ly0 + ly1) / 2, zl), sm, rot=(slope, 0, 0))
+    face = PEDAL_FACE.setdefault(CUR[0].removeprefix("pedal-"), {"plates": [], "knobPrint": []})
+    face["plates"].append(((cx - (w - 0.010) / 2, ly0, zl + 0.0007), (cx + (w - 0.010) / 2, ly1, zl + 0.0007)))
     # the battery thumbscrew at the toe
     cyl("thumbscrew", 0.0042, 0.006, (cx, -0.0005, 0.016), chrome, rot=(math.pi / 2, 0, 0), verts=24, bevel=0.0008)
     # the knobs, evenly across the raised back (one big one for a single-knob pedal)
@@ -373,6 +378,17 @@ def compact(x0, w, col, knobs, plate=None, strip=None, led=True, big=False):
             ky = CD - 0.0195
             knurled_knob(f"knob {x0} {i}", kx, ky, PANEL_Z, r)
             places.append((idx, kx, ky, r))
+            # where its name is printed (the owner's pick 2026-12-08, "Add small knob labels"): on the flat of the panel
+            # between the knob and the hinge, as a BOSS has it, centred under the knob, and the widest it may be before it
+            # runs off the panel (how it shares the row with its neighbours the window works out from their names); the
+            # one big knob fills the panel's depth, so its name goes beside it, right of the knob (the light is on the left)
+            flat_x0, flat_x1, flat_front = cx - w / 2 + 0.004, cx + w / 2 - 0.004, CD - PANEL_D + 0.004
+            if big:
+                lx = (kx + r + flat_x1) / 2; ly = ky; lw = flat_x1 - kx - r - 0.002
+            else:
+                lx, ly = kx, (ky - r + flat_front) / 2
+                lw = 2 * min(kx - flat_x0, flat_x1 - kx) - 0.002
+            face["knobPrint"].append((lx, ly, lw))
     if led:
         lx, ly = cx - w / 2 + 0.0068, CD - 0.0052
         cyl("led bezel", 0.0026, 0.0012, (lx, ly, PANEL_Z + 0.0006), bezel, verts=32)
@@ -405,18 +421,18 @@ PEDAL_SPECS = [
     ("ChLd", lambda: stompbox("242528", [0, 1, 2, 4], strip="f3ead3")),        # Choir Lead: Wet, Choir, Shimmer, Decay
     ("Gt88", lambda: stompbox(mat("candy red", rgb("b3141b"), 0.2, 0.25, **{"Coat Weight": 0.6, "Coat Roughness": 0.05}),
                               [0, 1, 5, 6], strip="f3ead3")),                  # Guitar 808: Wet, Level, Gate, Length
-    ("FWah", lambda: stompbox("1b1b1e", [0, 2, 3], plate=brushed_plate)),      # Wah: Pedal, Auto, Auto speed
-    ("Octv", lambda: stompbox("b4b8be", [1, 0])),                              # Octave Fuzz: Volume, Boost (paint is set below)
-    ("BBP9", lambda: twin("227c82", [2, 3, 1], [7, 9])),                       # Sub Fuzz + Phaser: -2, -1, Dry | Fuzz output, Speed
-    ("FzFc", lambda: stompbox("a3221b", [1, 0])),                              # Round Fuzz: Volume, Fuzz
-    ("MAmp", lambda: stompbox("eadcb2", [0], big=True)),                       # Clean Boost: Gain
-    ("TS80", lambda: stompbox("3d8a47", [0, 1, 2])),                           # Green Drive: Drive, Tone, Level
-    ("DS1c", lambda: stompbox("ee7f18", [2, 1, 0])),                           # Hard Clip: Level, Tone, Dist
-    ("UVib", lambda: stompbox("5a3a8a", [0, 1, 2])),                           # Lamp Vibe: Speed, Intensity, Volume
-    ("PH3s", lambda: stompbox("2c66ad", [0, 1, 2, 3])),                        # Spiral Phaser: Rate, Depth, Res, Mode
-    ("CE2c", lambda: stompbox("8cc3e6", [0, 1])),                              # Warm Chorus: Rate, Depth
-    ("TpEc", lambda: stompbox("6b5b3c", [0, 1, 2, 3])),                        # Tape Echo: Time, Repeats, Mix, Wow/Flutter
-    ("SpRv", lambda: stompbox("7a4529", [0, 1, 2])),                           # Spring Reverb: Dwell, Mix, Tone
+    ("FWah", lambda: stompbox("1b1b1e", [0, 2, 3], plate=brushed_plate)),      # Icicle: Pedal, Auto, Auto speed
+    ("Octv", lambda: stompbox("b4b8be", [1, 0])),                              # Avalanche: Volume, Boost (paint is set below)
+    ("BBP9", lambda: twin("227c82", [2, 3, 1], [7, 9])),                       # Deep Freeze: -2, -1, Dry | Fuzz output, Speed
+    ("FzFc", lambda: stompbox("a3221b", [1, 0])),                              # Frostbite: Volume, Fuzz
+    ("MAmp", lambda: stompbox("eadcb2", [0], big=True)),                       # Icebreaker: Gain
+    ("TS80", lambda: stompbox("3d8a47", [0, 1, 2])),                           # Thaw: Drive, Tone, Level
+    ("DS1c", lambda: stompbox("ee7f18", [2, 1, 0])),                           # DS-1: Level, Tone, Dist
+    ("UVib", lambda: stompbox("5a3a8a", [0, 1, 2])),                           # Snow Globe: Speed, Intensity, Volume
+    ("PH3s", lambda: stompbox("2c66ad", [0, 1, 2, 3])),                        # Polar: Rate, Depth, Res, Mode
+    ("CE2c", lambda: stompbox("8cc3e6", [0, 1])),                              # Aurora: Rate, Depth
+    ("TpEc", lambda: stompbox("6b5b3c", [0, 1, 2, 3])),                        # Glacier: Time, Repeats, Mix, Wow/Flutter
+    ("SpRv", lambda: stompbox("7a4529", [0, 1, 2])),                           # Cold Spring: Dwell, Mix, Tone
 ]
 paint_cache[("b4b8be", 0.0, 0.3)] = mat("paint silver", rgb("b4b8be"), 0.26, 0.75, **{"Coat Weight": 0.3, "Coat Roughness": 0.1})
 PEDALS = [(code, f) for code, f in PEDAL_SPECS]
@@ -747,7 +763,16 @@ for code, _ in PEDALS:
     knobs = []
     for idx, kx, ky, kr in PEDAL_KNOBS[code]:
         c = to_pt(PEDAL_CAM, (kx, ky, PANEL_Z + 0.013)); knobs.append([idx, c[0], c[1], kr * W / ORTHO])
-    layout["pedals"].append({"code": code, "hit": hit, "crop": pedal_crop(rect_of(PEDAL_CAM, f"pedal-{code}")), "knobs": knobs})
+    plates = []
+    for a, b in PEDAL_FACE[code]["plates"]:
+        pa, pb = to_pt(PEDAL_CAM, a), to_pt(PEDAL_CAM, b)
+        plates.append([min(pa[0], pb[0]), min(pa[1], pb[1]), max(pa[0], pb[0]), max(pa[1], pb[1])])
+    knob_print = []   # each knob's name: its centre and the widest it may be on the panel, in window points (knobs' order)
+    for lx, ly, lw in PEDAL_FACE[code]["knobPrint"]:
+        a, b = to_pt(PEDAL_CAM, (lx - lw / 2, ly, PANEL_Z)), to_pt(PEDAL_CAM, (lx + lw / 2, ly, PANEL_Z))
+        knob_print.append([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, abs(b[0] - a[0])])
+    layout["pedals"].append({"code": code, "hit": hit, "crop": pedal_crop(rect_of(PEDAL_CAM, f"pedal-{code}")), "knobs": knobs,
+                             "plates": plates, "knobPrint": knob_print})
 layout["pedalAnchor"] = anchor
 layout["floorY"] = to_pt(STACK_CAM, (0, 0, 0))[1]
 layout["board"] = [0, BOARD_TOP_Y, W, BOARD_BOTTOM_Y]

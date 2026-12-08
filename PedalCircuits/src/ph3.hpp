@@ -46,7 +46,9 @@ inline constexpr frost::Param kParams[] = {
     {"Res", 0, 100, 30, frost::Unit::Percent},
     {"Mode", 0, kModes - 1, Stage4, frost::Unit::Indexed, kModeNames},
 };
-inline constexpr frost::PedalInfo kInfo = {"Spiral Phaser", "PH3s", "PH3", kParams, std::size(kParams), frost::Io::MonoIn};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Polar", "PH3s", "PH3", kParams, std::size(kParams), frost::Io::MonoIn, "Phaser"};
 
 // the modelled numbers, in one place (the test reads these, so a change here is a change the test sees)
 inline constexpr double kSweepLoHz = 80.0, kSweepHiHz = 3200.0;

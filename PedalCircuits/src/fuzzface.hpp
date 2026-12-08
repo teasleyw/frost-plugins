@@ -66,7 +66,9 @@ inline constexpr frost::Param kParams[] = {
     {"Temperature C", 0, 45, 25, frost::Unit::Generic},
     guitar::kParams[guitar::kTone],
 };
-inline constexpr frost::PedalInfo kInfo = {"Round Fuzz", "FzFc", "FuzzFace", kParams, std::size(kParams), frost::Io::MonoIn};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Frostbite", "FzFc", "FuzzFace", kParams, std::size(kParams), frost::Io::MonoIn, "Fuzz"};
 
 // ---- the schematic's values ----
 inline constexpr double kSupply = 9.0, kCin = 2.2e-6, kR1 = 33e3, kRfb = 100e3, kFuzzPot = 1e3, kCfuzz = 20e-6;

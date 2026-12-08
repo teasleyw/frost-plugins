@@ -11,9 +11,9 @@
 #include <iterator>
 using wah::kParams;
 typedef frost::Param ParamSpec;
-#define VIEW_CLASS FrostWahView_2
-#define FACTORY_CLASS FrostWahViewFactory_2
-#define PV_BASE FrostWahViewBase_2
+#define VIEW_CLASS FrostWahView_3
+#define FACTORY_CLASS FrostWahViewFactory_3
+#define PV_BASE FrostWahViewBase_3
 #include "pedal_view.h"
 using namespace wah;
 
@@ -63,7 +63,9 @@ static const NSPoint kLed = {562, 76};
     NSRect tp = down ? NSOffsetRect(kToePlate, 0, 2) : kToePlate;
     [[[NSGradient alloc] initWithColors:@[rgb(0x1a1a1c), rgb(0x0a0a0b)]] drawInBezierPath:[NSBezierPath bezierPathWithRoundedRect:tp xRadius:6 yRadius:6] angle:-90];
     text(@"❄ FROST", NSMidX(tp), NSMinY(tp) + 0.34 * tp.size.height, font(vox ? @"Didot-Bold" : @"Futura-CondensedExtraBold", [self pt:26]), rgb(0xf2f2f2), vox ? 2 : 1);
-    text(vox ? @"WAH-WAH" : @"cry baby", NSMidX(tp), NSMinY(tp) + 0.72 * tp.size.height,
+    // under it the pedal's own name (2026-12-08: no maker's model name on a Frost pedal; it said WAH-WAH / cry baby),
+    // in the lettering of the model the setting picks
+    text(vox ? @(kInfo.name).uppercaseString : @(kInfo.name).lowercaseString, NSMidX(tp), NSMinY(tp) + 0.72 * tp.size.height,
          font(vox ? @"Didot-Bold" : @"MarkerFelt-Wide", [self pt:vox ? 22 : 24]), rgb(0xf2f2f2), vox ? 1.5 : 0.5);
 
     // the rubber tread with its lengthwise ribs, then where your foot has it
@@ -91,4 +93,4 @@ static const NSPoint kLed = {562, 76};
 - (const Ctl *)sliderFor:(int)param { return param == kPedal ? &kTreadle : nullptr; }
 - (int)switchAt:(NSPoint)p { return NSPointInRect(p, kToePlate) || std::hypot(p.x - kLed.x, p.y - kLed.y) <= 16 ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Wah circuit")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Icicle")

@@ -22,7 +22,8 @@
 // Never by colour alone (he is colour-blind): the chosen piece has white corner brackets, a switch that is on is a
 // filled white lamp and one that is off a hollow ring, the chosen theme is bright and the others dim (no underline).
 // Words are never smaller than kCabMinTextPt and never cut off: each is fitted to its room, and the window keeps a
-// record of what it drew (textReport) that tools/cab_check.mm reads for every piece.
+// record of what it drew (textReport) that tools/cab_check.mm reads for every piece. The print on a board pedal is the one
+// exception (cab_ui.h kCabMinPrintPt, -pedalPrint:).
 #import <Cocoa/Cocoa.h>
 #import <AudioUnit/AUCocoaUIView.h>
 #import <AudioToolbox/AudioToolbox.h>
@@ -34,6 +35,7 @@
 #include "../../FrostSuite/kit/live_au.hpp"
 #include "../../FrostSuite/kit/host_window.h"
 #include "../../FrostSuite/kit/plain_words.hpp"   // plainName: the suite's one list of plain words
+#include <array>
 #include <map>
 #include <string>
 #include <vector>
@@ -55,7 +57,7 @@ const Theme kThemes[] = {{"hendrix", "HENDRIX", "wall-hendrix"}, {"blues", "BLUE
 constexpr int kThemeCount = 3;
 
 struct Hot { NSRect r; CabHotKind kind; unsigned id; int dir; };
-struct TextLog { std::string s; CGFloat size; bool fits; NSRect r; };
+struct TextLog { std::string s; CGFloat size; bool fits; NSRect r; bool print = false; };   // print: on a pedal (see -pedalPrint:)
 
 NSHashTable *liveViews() { static NSHashTable *t; static dispatch_once_t o; dispatch_once(&o, ^{ t = [NSHashTable weakObjectsHashTable]; }); return t; }
 NSUserDefaults *prefs() { return [[NSUserDefaults alloc] initWithSuiteName:@"com.frostmilano.plugins"]; }
@@ -63,7 +65,7 @@ NSRect rectOf(const CGFloat *r) { return NSMakeRect(r[0], r[1], r[2] - r[0], r[3
 
 NSFont *inkFont(CGFloat size) { return [NSFont fontWithName:@"AvenirNextCondensed-Heavy" size:size] ?: [NSFont boldSystemFontOfSize:size]; }
 // Plain words on the window (owner, 2026-11-27: "Plain knobs, keep amp names"): each pedal keeps its real plugin's names (the suite's
-// one-source rule: FL shows "Frost: Wah circuit" for the pedal on its own), and only the window says them as a player reads them,
+// one-source rule: FL shows the same names for the plugins on their own), and only the window says them as a player reads them,
 // from the suite's one list (FrostSuite/kit/plain_words.hpp). The website's window (FrostMilano js/frost-cab-window.js PLAIN) mirrors it.
 static NSString *plainName(const char *raw) {
     char plain[128];
@@ -451,6 +453,94 @@ static void brackets(CGContextRef c, NSRect r) {
         [self ink:[self valueText:d] in:NSMakeRect(kc.x - 60, kc.y - grab - 24, 120, 20) size:14 lines:1 align:1 fill:white()];
 }
 
+// ---------------------------------------------------------------- the print on a pedal
+// The owner's pick 2026-12-08 ("Add small knob labels"): each pedal on the board carries its print, as a real compact does:
+// its name, and what it is under it, on its label strip, and each knob's name on the panel under the knob. The print is part
+// of the pedal's picture and scales with it, so it is the one lettering in the window under kCabMinTextPt (FrostSuite
+// SUITE.md "Readable windows" names the exception): the pedal's name stays at full size under its toe, and every knob's
+// in the strip when the pedal is picked. Logged as print; tools/cab_check.mm holds it to its own rules.
+// A knob's print is its plain name in capitals; where the plain names would make a pedal's row smaller than 5 pt, the
+// short forms a pedal maker prints (BOSS prints "F.BACK" for feedback), if those make it bigger. Only the print uses these.
+static const char *const kPrintShort[][2] = {{"Intensity", "INTENS."}, {"Wow/Flutter", "WOW"}, {"Fuzz output", "OUTPUT"},
+    {"Auto speed", "SPEED"}, {"-2 octaves", "−2"}, {"-1 octave", "−1"}, {"Repeats", "F.BACK"}};
+static NSString *const kPrintName = @"AvenirNextCondensed-Heavy", *const kPrintKind = @"AvenirNextCondensed-MediumItalic",
+                *const kPrintKnob = @"AvenirNextCondensed-DemiBold";
+// how light (rendered, tools/make_art.sh) a spot must be for dark print: above the crossover where white stops reading
+// better, so mid paint (green, blue, red) takes white, as real pedals print it, and orange, silver and cream take black
+constexpr CGFloat kPrintDarkOver = 0.3;
+static NSFont *printFont(NSString *face, CGFloat size) { return [NSFont fontWithName:face size:size] ?: [NSFont boldSystemFontOfSize:size]; }
+static NSDictionary *printAttrs(NSString *face, CGFloat z, CGFloat kern) { return @{NSFontAttributeName: printFont(face, z), NSKernAttributeName: @(kern * z)}; }
+// the biggest size from `size` down to `least` at which s is no wider than w; 0 when it is wider even at `least`
+static CGFloat fitPrint(NSString *s, NSString *face, CGFloat size, CGFloat least, CGFloat kern, CGFloat w) {
+    for (CGFloat z = size; z >= least - 1e-6; z -= 0.25)
+        if ([s sizeWithAttributes:printAttrs(face, z, kern)].width - kern * z <= w) return z;
+    return 0;
+}
+// s centred on ctr: across by its width, down by its capitals (a flipped view draws from the line's top, the baseline an
+// ascender below it)
+- (void)print:(NSString *)s face:(NSString *)face size:(CGFloat)z kern:(CGFloat)kern at:(NSPoint)ctr dark:(BOOL)dark fits:(BOOL)fits {
+    NSMutableDictionary *a = [printAttrs(face, z, kern) mutableCopy];
+    a[NSForegroundColorAttributeName] = dark ? [NSColor colorWithSRGBRed:0.06 green:0.06 blue:0.07 alpha:0.92] : [NSColor colorWithSRGBRed:0.97 green:0.96 blue:0.93 alpha:0.95];
+    NSFont *f = a[NSFontAttributeName];
+    NSSize sz = [s sizeWithAttributes:a]; sz.width -= kern * z;   // no tracking after the last letter
+    NSPoint o = NSMakePoint(ctr.x - sz.width / 2, ctr.y + f.capHeight / 2 - f.ascender);
+    [s drawAtPoint:o withAttributes:a];
+    TextLog t{s.UTF8String, z, fits, NSMakeRect(o.x, o.y, sz.width, sz.height)}; t.print = true; _texts.push_back(t);
+}
+// pedal b (its picture art), standing at cx with the row's scale sc: its print, mapped as its knobs are
+- (void)pedalPrint:(int)b art:(int)art cx:(CGFloat)cx scale:(CGFloat)sc {
+    auto at = [&](CGFloat x, CGFloat y) { return NSMakePoint(cx + (x - kPedalAnchor[0]) * sc, kPedalY + (y - kPedalAnchor[1]) * sc); };
+    const frost::PedalInfo &info = frostcab::kBoard[b].info;
+    NSString *name = plainName(info.name).uppercaseString, *kind = info.kind ? @(info.kind) : nil;
+    const BOOL stripDark = kPedalStripLum[art] > kPrintDarkOver, panelDark = kPedalPanelLum[art] > kPrintDarkOver;
+    // the label strip: the name, and its kind under it; a twin has two strips, its name on the left one and its kind on the right
+    for (int k = 0; k < kPedalPlateCount[art]; k++) {
+        const CGFloat *pl = kPedalPlate[art][k];
+        NSPoint p0 = at(pl[0], pl[1]), p1 = at(pl[2], pl[3]);
+        const CGFloat w = p1.x - p0.x - 6 * sc, mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+        NSString *line = kPedalPlateCount[art] > 1 && k == 1 ? kind : name;
+        if (!line) continue;
+        if (kPedalPlateCount[art] > 1 || !kind) {   // one line on this strip
+            NSString *face = k == 1 ? kPrintKind : kPrintName;
+            CGFloat z = fitPrint(line, face, (k == 1 ? 7 : 9) * sc, 3.5 * sc, k == 1 ? 0.02 : 0.08, w);
+            [self print:line face:face size:z ?: 3.5 * sc kern:k == 1 ? 0.02 : 0.08 at:NSMakePoint(mx, my) dark:stripDark fits:z > 0];
+        } else {   // the name over its kind, the two lines' capitals centred together on the strip
+            CGFloat zn = fitPrint(name, kPrintName, 8 * sc, 3.5 * sc, 0.08, w), zk = fitPrint(kind, kPrintKind, 5.5 * sc, 3 * sc, 0.02, w);
+            CGFloat capN = printFont(kPrintName, zn ?: 3.5 * sc).capHeight, capK = printFont(kPrintKind, zk ?: 3 * sc).capHeight, gap = 1.6 * sc;
+            CGFloat top = my - (capN + gap + capK) / 2;
+            [self print:name face:kPrintName size:zn ?: 3.5 * sc kern:0.08 at:NSMakePoint(mx, top + capN / 2) dark:stripDark fits:zn > 0];
+            [self print:kind face:kPrintKind size:zk ?: 3 * sc kern:0.02 at:NSMakePoint(mx, top + capN + gap + capK / 2) dark:stripDark fits:zk > 0];
+        }
+    }
+    // each knob's name, under it, all at one size, as a pedal's silkscreen has it: the biggest at which no name runs off the
+    // panel and two neighbours keep 2.5 pt between them (a long name may use a short neighbour's room). In plain words; if
+    // the row is under 5 pt so, with the short forms where those make it bigger.
+    const int n = kPedalKnobCount[art];
+    using Says = std::array<NSString *, kPedalKnobMax>;   // a std::array: ARC holds each name strongly, no ownership to spell out
+    Says full{}, shrt{};
+    for (int k = 0; k < n; k++) {
+        auto it = _byId.find(frostcab::slotBase(frostcab::kBoard[b].slot) + 1 + (unsigned)kPedalKnob[art][k][0]);
+        if (it == _byId.end()) continue;
+        NSString *pw = plainName(it->second->p.name); full[k] = shrt[k] = pw.uppercaseString;
+        for (auto &sh : kPrintShort) if ([pw isEqualToString:@(sh[0])]) shrt[k] = @(sh[1]);
+    }
+    auto rowFits = [&](const Says &says, CGFloat z) {
+        CGFloat w[kPedalKnobMax] = {};
+        for (int k = 0; k < n; k++) if (says[k]) {
+            w[k] = [says[k] sizeWithAttributes:printAttrs(kPrintKnob, z, 0.03)].width - 0.03 * z;
+            if (w[k] > kPedalKnobPrint[art][k][2] * sc) return false;
+        }
+        for (int k = 0; k + 1 < n; k++)
+            if (says[k] && says[k + 1] && (w[k] + w[k + 1]) / 2 + 2.5 * sc > (kPedalKnobPrint[art][k + 1][0] - kPedalKnobPrint[art][k][0]) * sc) return false;
+        return true;
+    };
+    auto rowSize = [&](const Says &says) { for (CGFloat z = 6.5 * sc; z >= 3.5 * sc - 1e-6; z -= 0.25) if (rowFits(says, z)) return z; return (CGFloat)0; };
+    Says says = full; CGFloat row = rowSize(full);
+    if (row < 5 * sc) { CGFloat r2 = rowSize(shrt); if (r2 > row) { says = shrt; row = r2; } }
+    for (int k = 0; k < n; k++)
+        if (says[k]) [self print:says[k] face:kPrintKnob size:row ?: 3.5 * sc kern:0.03 at:at(kPedalKnobPrint[art][k][0], kPedalKnobPrint[art][k][1]) dark:panelDark fits:row > 0];
+}
+
 // ---------------------------------------------------------------- the picture
 - (void)drawRect:(NSRect)dirty {
     CGContextRef c = NSGraphicsContext.currentContext.CGContext;
@@ -510,7 +600,7 @@ static void brackets(CGContextRef c, NSRect r) {
     std::vector<int> on;
     for (int b = 0; b < frostcab::kBoardCount; b++) if ([self placed:b]) on.push_back(b);
     int spots = (int)on.size() + ((int)on.size() < frostcab::kBoardCount ? 1 : 0);
-    // each pedal gets a spot as wide as its own picture (the Sub Fuzz + Phaser is two compacts side by side), never under
+    // each pedal gets a spot as wide as its own picture (Deep Freeze is two compacts side by side), never under
     // 70 pt so its name fits, and the whole row shrinks by ONE scale when it is too wide: with an equal spot each, the wide
     // ones ran into their neighbours (2026-12-02, fifteen on the floor). The empty spot is as wide as one compact.
     auto artOf = [&](int b) { for (int k = 0; k < kPedalArtCount; k++) if (!strcmp(kPedalArtCode[k], frostcab::kBoard[b].info.subtype)) return k; return -1; };
@@ -540,6 +630,7 @@ static void brackets(CGContextRef c, NSRect r) {
             if (art >= 0) {
                 drawImage(c, [self image:[NSString stringWithFormat:@"pedal-%s", code]], scaled(NSOffsetRect(rectOf(kPedalCrop[art]), dx, dy)));
                 pedalHit[b] = scaled(NSOffsetRect(rectOf(kPedalHit[art]), dx, dy));
+                [self pedalPrint:b art:art cx:cx scale:sc];
             } else {
                 pedalHit[b] = NSMakeRect(cx - compactW / 2 * sc, kPedalY - compactH * sc, compactW * sc, compactH * sc);
             }
@@ -743,10 +834,10 @@ static void brackets(CGContextRef c, NSRect r) {
     for (auto &h : _hots) if (h.kind == k && (id < 0 || h.id == (unsigned)id) && n-- == 0) return h.r;
     return NSZeroRect;
 }
-// every word drawn in the last frame: {text, size, fits}
+// every word drawn in the last frame: {text, size, fits, print}
 - (NSArray *)textReport {
     NSMutableArray *a = [NSMutableArray new];
-    for (auto &t : _texts) [a addObject:@{@"text": @(t.s.c_str()), @"size": @(t.size), @"fits": @(t.fits)}];
+    for (auto &t : _texts) [a addObject:@{@"text": @(t.s.c_str()), @"size": @(t.size), @"fits": @(t.fits), @"print": @(t.print)}];
     return a;
 }
 - (BOOL)pluginGone { return _au == nullptr; }

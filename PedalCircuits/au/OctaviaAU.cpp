@@ -1,4 +1,4 @@
-// Audio Unit (v2) effect for FL Studio: the Octavia octave-up fuzz (src/octavia.hpp: the Tycobrahe and Roger Mayer
+// Audio Unit (v2) effect for FL Studio: Frost: Avalanche, the Octavia octave-up fuzz (src/octavia.hpp: the Tycobrahe and Roger Mayer
 // circuits), through the Frost suite's one pedal adapter. Name, knobs and subtype all come from octavia::kInfo /
 // octavia::kParams -- nothing is retyped here. Its own bundle FrostOctavia.component (FrML/Octv). Build:
 // au/build-octavia.sh.

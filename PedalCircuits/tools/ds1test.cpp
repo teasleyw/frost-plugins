@@ -2,7 +2,9 @@
 // then the plugin's LIGHT engine (src/ds1.hpp) graded against the circuit, and what the engine costs.
 //   ds1test test [take.wav]      reference checks + engine vs circuit (sines; with a take also the take)
 //   ds1test cost [take.wav]      the engine's share of one core at 48 kHz, FL's 208 buffers sliced 2..208
-//   ds1test render in.wav out.wav [dist=0.5 tone=0.5 level=0.5 inpeak=0.5 engine=1]   files only, nothing is played
+//   ds1test render in.wav out.wav [dist=0.5 tone=0.5 level=0.5 inpeak=0.5 vfs=0 engine=1]   files only, nothing is played
+//     inpeak: the file's peak reaches the pedal as this many volts; vfs (when > 0, instead): full scale is this many volts,
+//     whatever the file's peak, as a real interface plays it (tools/match.py renders the probe this way)
 // Error budget, engine vs circuit (the circuit run at 4x, as the plugin ran it until 2026-11-22):
 //   small signal (1 mV)               every knob corner, 60 Hz .. 8 kHz      within 0.5 dB
 //   sines 50 mV .. 1 V, 110 Hz .. 2 kHz, Dist 0 / 50 / 100%                 RMS within 0.5 dB, waveform r >= 0.95
@@ -197,16 +199,17 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode == "render" && argc >= 4) {
-        std::map<std::string, double> kv{{"dist", 0.5}, {"tone", 0.5}, {"level", 0.5}, {"inpeak", 0.5}, {"engine", 1}};
+        std::map<std::string, double> kv{{"dist", 0.5}, {"tone", 0.5}, {"level", 0.5}, {"inpeak", 0.5}, {"vfs", 0}, {"engine", 1}};
         for (int i = 4; i < argc; i++) { std::string a = argv[i]; auto e = a.find('='); kv[a.substr(0, e)] = atof(a.c_str() + e + 1); }
         auto w = audio::readWav(argv[2]); double pk = 0; for (float v : w.mono) pk = std::max(pk, (double)std::fabs(v));
         int lat = 0;
-        auto y = kv["engine"] > 0 ? renderEngine(w.mono, w.rate, kv["inpeak"] / pk, kv["dist"], kv["tone"], kv["level"], lat)
-                                  : renderCircuit(w.mono, w.rate, 4, kv["inpeak"] / pk, kv["dist"], kv["tone"], kv["level"]);
+        const double scale = kv["vfs"] > 0 ? kv["vfs"] : kv["inpeak"] / pk;   // volts per unit of the file
+        auto y = kv["engine"] > 0 ? renderEngine(w.mono, w.rate, scale, kv["dist"], kv["tone"], kv["level"], lat)
+                                  : renderCircuit(w.mono, w.rate, 4, scale, kv["dist"], kv["tone"], kv["level"]);
         audio::writeWav(argv[3], y, w.rate);
         printf("rendered %s (volts, 1 V = full scale)\n", kv["engine"] > 0 ? "the light engine" : "the circuit at 4x");
         return 0;
     }
-    fprintf(stderr, "usage: ds1test test [take.wav] | cost [take.wav] | render in.wav out.wav [dist= tone= level= inpeak= engine=]\n");
+    fprintf(stderr, "usage: ds1test test [take.wav] | cost [take.wav] | render in.wav out.wav [dist= tone= level= inpeak= vfs= engine=]\n");
     return 2;
 }

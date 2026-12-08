@@ -25,3 +25,7 @@ enum CabHotKind {
 enum { kPieceHead = 1000, kPieceCab = 1001 };
 // The smallest words the window draws, in points (he asked for readable words: "lots of the cab has unreadable text").
 #define kCabMinTextPt 13.0
+// The one exception (the owner's pick 2026-12-08, "Add small knob labels"): the print ON a board pedal, its name and kind
+// on its label strip and its knobs' names, is part of the pedal's picture and scales with it, as small as a real pedal's
+// silkscreen; never smaller than this. Every word of it is also said at kCabMinTextPt or more (under the toe, in the strip).
+#define kCabMinPrintPt 2.8

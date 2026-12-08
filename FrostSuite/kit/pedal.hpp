@@ -7,7 +7,7 @@
 //
 //   inline constexpr frost::Param kParams[] = { {"Fuzz", 0, 100, 100, frost::Unit::Percent}, ... };
 //   inline constexpr frost::PedalInfo kInfo = {
-//       "Round Fuzz",          // name: FL shows "Frost: <name>"; Info.plist <name> MUST be "Frost: " + this
+//       "Frostbite",           // name: FL shows "Frost: <name>"; Info.plist <name> MUST be "Frost: " + this
 //       "FzFc",                // AU subtype (4 chars, unique in the suite; manufacturer is always FrML)
 //       "FuzzFace",            // short: health log file name, bundle name Frost<short>.component
 //       kParams, std::size(kParams),
@@ -48,6 +48,8 @@ struct PedalInfo {
     const Param *params;
     std::size_t paramCount;
     Io io;
+    const char *kind = nullptr;   // what it is, in a word or two ("Fuzz", "Tape Echo"): printed under its name on the pedal
+                                  // (its window's label, Frost Cab's board). nullptr: the name says it (Bass Maker)
 };
 
 inline constexpr const char *kManufacturer = "FrML";

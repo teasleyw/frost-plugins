@@ -15,9 +15,9 @@
 #include <iterator>
 using rotary::kParams;
 typedef frost::Param ParamSpec;
-#define VIEW_CLASS FrostRotaryView_2
-#define FACTORY_CLASS FrostRotaryViewFactory_2
-#define PV_BASE FrostRotaryViewBase_2
+#define VIEW_CLASS FrostRotaryView_3
+#define FACTORY_CLASS FrostRotaryViewFactory_3
+#define PV_BASE FrostRotaryViewBase_3
 #include "pedal_view.h"
 using namespace rotary;
 
@@ -61,12 +61,12 @@ static const Picker kPickers[] = { {kCabinet, kSX - 140, 120, 280, 50, 2, true},
     }
     CGContextRestoreGState(g);
     [rgb(0x000000, 0.6) setStroke]; NSBezierPath *gb = [NSBezierPath bezierPathWithRect:gr]; gb.lineWidth = 2; [gb stroke];
-    // the aluminium strip: the script logo (FROST where Fender was) and VIBRATONE in red
+    // the aluminium strip: the script logo (FROST where Fender was) and its own name in red (VIBRATONE until 2026-12-08)
     NSRect strip = NSMakeRect(gr.origin.x, gr.origin.y + 0.27 * gr.size.height, gr.size.width, 36);
     [[[NSGradient alloc] initWithColors:@[rgb(0xf2f2f4), rgb(0xb0b2b6), rgb(0xd8dade)]] drawInRect:strip angle:-90];
     [rgb(0x000000, 0.4) setStroke]; NSBezierPath *sb = [NSBezierPath bezierPathWithRect:strip]; sb.lineWidth = 1; [sb stroke];
     text(@"❄ Frost", strip.origin.x + 92, NSMidY(strip) - 2, font(@"BrushScriptMT", 34), rgb(0x1c1c1e));
-    text(@"VIBRATONE", strip.origin.x + 252, NSMidY(strip), font(@"Futura-CondensedExtraBold", [self pt:19]), rgb(0xc4221c), 2);
+    text(@(kInfo.name).uppercaseString, strip.origin.x + 252, NSMidY(strip), font(@"Futura-CondensedExtraBold", [self pt:19]), rgb(0xc4221c), 2);
     // the metal corners
     for (int i = 0; i < 4; i++) {
         CGFloat x = i % 2 ? NSMaxX(b) - 30 : b.origin.x, y = i / 2 ? NSMaxY(b) - 30 : b.origin.y;
@@ -163,4 +163,4 @@ static const Picker kPickers[] = { {kCabinet, kSX - 140, 120, 280, 50, 2, true},
 - (int)choiceAt:(NSPoint)p param:(int *)param { return pvPickerAt(kPickers, p, param); }
 - (int)switchAt:(NSPoint)p { return std::hypot(p.x - kLed.x, p.y - kLed.y) <= 16 ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Rotary Speaker")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Blizzard")

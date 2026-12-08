@@ -10,7 +10,7 @@ int main(int argc, char **argv) {
         if (argc < 3) return 2;
         [NSApplication sharedApplication];
         using namespace pedalwin;
-        Opened o = open(argv[1], CFSTR("PedalAUFactory"), 'BBP9', CFSTR("Frost: Sub Fuzz + Phaser (test)"));
+        Opened o = open(argv[1], CFSTR("PedalAUFactory"), 'BBP9', CFSTR("Frost: Deep Freeze (test)"));
         if (!o.v) return 1;
         AudioUnit au = o.au; NSView *v = o.v;
         NSString *pre = @(argv[2]);

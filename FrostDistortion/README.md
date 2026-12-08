@@ -10,7 +10,7 @@ this Mac. Part of the Frost plugin suite; its sound engine is written to drop in
 
 | Question | His answer |
 |---|---|
-| Which kinds of distortion | **Warm, Hard and Lo-fi** (no copies of real pedal circuits: Hard Clip and Green Drive, the DS-1 and Tube Screamer circuits, already exist) |
+| Which kinds of distortion | **Warm, Hard and Lo-fi** (no copies of real pedal circuits: DS-1 and Thaw, the DS-1 and Tube Screamer circuits, already exist) |
 | What it is used on | **Everything** |
 | The window | *"it should be a cartoon of frost that transfers from soft rainbow when its warm to some kind of good representation of gain and distortion maybe just more chaotic turns into hell the knobs should each visually change something on screen wet and dry shoudl chow that your fading in and out the distortion and taking in and out the dry signal it should be easy to use for someone that does not underestand knobs and distortion visually"* |
 | Name | **Frost Distortion** |

@@ -6,8 +6,8 @@ Silent checks of the kit: numbers only, nothing is played. Run them from this fo
 
 **biquad_parity** — each round-2 addition (2026-11-22) against the old copy it was made for, bit for bit (allpass and
 the floor/ceiling: FrostCompressor; `BiquadF`: FrostDistortion, FrostRoom; `highshelfS`: FrostRoom; `BiquadDF1F::run`:
-FrostTuner; `BiquadDF1::runRawOut` + `webLowpass`/`webHighpass`: FrostBoothFX; `analog`: Green Drive (tubescreamer.hpp); `zeroPole`/`lp1`/
-`hp1`: Tape Echo; `leadLag`, `response`: Spring Reverb; `analogHiFirst`: guitar.hpp + Round Fuzz (fuzzface.hpp); and the Spring Reverb's designs as it now
+FrostTuner; `BiquadDF1::runRawOut` + `webLowpass`/`webHighpass`: FrostBoothFX; `analog`: Thaw (tubescreamer.hpp); `zeroPole`/`lp1`/
+`hp1`: Glacier (tapeecho.hpp); `leadLag`, `response`: Cold Spring (springreverb.hpp); `analogHiFirst`: guitar.hpp + Frostbite (fuzzface.hpp); and the spring reverb's designs as it now
 writes them). It includes each old copy by path: the live header where the plugin still has it, otherwise the copy in
 that plugin's `attic/` (Distortion, Room, Tuner, booth, Spring Reverb and guitar.hpp moved onto the kit 2026-11-22).
 Exit 0 = every case bit-identical (73 ok on 2026-11-22); "info" lines measure known differences (`analog` against

@@ -56,7 +56,9 @@ inline constexpr frost::Param kParams[] = {
     {"Mic spread (deg)", 0, 180, 120, frost::Unit::Generic},      // angle between the two mics around the cabinet's front
     {"Drive", 0, 100, 20, frost::Unit::Percent},                  // the amp in front: 0 = clean
 };
-inline constexpr frost::PedalInfo kInfo = {"Rotary Speaker", "Rtry", "Rotary", kParams, std::size(kParams), frost::Io::Stereo};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Blizzard", "Rtry", "Rotary", kParams, std::size(kParams), frost::Io::Stereo, "Rotary Speaker"};
 
 constexpr double kC = 343.0;          // speed of sound, m/s (20 C)
 constexpr double kPi = 3.14159265358979323846;

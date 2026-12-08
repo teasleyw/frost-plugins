@@ -18,7 +18,7 @@
 //   - PERCUSSION: the second or third harmonic struck and dying on a key down, single-trigger: it strikes only when no
 //     other key is held, so legato lines do not re-strike it. With it on, the 1' drawbar is cut (its busbar is borrowed),
 //     and at normal volume the drawbars drop 3 dB, as on a B-3.
-//   - THE LESLIE: the suite's own Rotary Speaker, Leslie 122 cabinet (PedalCircuits/src/rotary.hpp, SUITE.md rule 1:
+//   - THE LESLIE: the suite's own rotary speaker (Blizzard), Leslie 122 cabinet (PedalCircuits/src/rotary.hpp, SUITE.md rule 1:
 //     included, never copied). The mod wheel (CC 1) switches it slow/fast with the rotors' own spin-up and coast-down.
 // Not built: the vibrato/chorus scanner (V1-3/C1-3), leakage between wheels, the drawbars as knobs in the window.
 // Velocity changes nothing: a Hammond has none. process() and the key calls never allocate or lock.

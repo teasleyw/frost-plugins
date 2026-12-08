@@ -119,8 +119,8 @@ int main() {
         auto b = standalone(70), c = standalone(40);
         double d1 = 0, d2 = 0;
         for (size_t i = 0; i < x.size(); i++) { d1 = std::max(d1, (double)std::fabs(a[i] - b[i])); d2 = std::max(d2, (double)std::fabs(a[i] - c[i])); }
-        check(std::strcmp(frostcab::kBoard[fzB].info.subtype, "FzFc") == 0, "3 the Round Fuzz is on the board (test wiring)");
-        check(d1 == 0.0, "3 Round Fuzz on the board == the Round Fuzz plugin's engine, sample for sample", "max diff " + std::to_string(d1));
+        check(std::strcmp(frostcab::kBoard[fzB].info.subtype, "FzFc") == 0, "3 the Frostbite (fuzz) is on the board (test wiring)");
+        check(d1 == 0.0, "3 Frostbite on the board == the Frostbite plugin's engine, sample for sample", "max diff " + std::to_string(d1));
         check(d2 > 1e-3, "3 control: a different Fuzz setting differs", "max diff " + std::to_string(d2));
     }
 
@@ -217,7 +217,7 @@ int main() {
         auto x = pluck(sr, 2.0, 82.4, 0.2f);   // a single-coil's level: a hotter guitar already pushes this amp on its own
         auto run = [&](bool boost, double &rmsDb, double &crest) {
             frostcab::Preset p{};
-            for (auto &q : allRigs()) if (std::string(q.name) == "Boost: Clean Boost into a clean Deluxe") p = q;
+            for (auto &q : allRigs()) if (std::string(q.name) == "Boost: Icebreaker into a clean Deluxe") p = q;
             if (!boost) { std::vector<frostcab::Setting> k; for (auto &s : p.settings) if (std::string(s.code) != "MAmp") k.push_back(s); p.settings = k; }
             frostcab::Engine e; e.load(p); e.prepare(sr, 512); e.reset();
             std::vector<float> L = x, R(x.size());
@@ -228,7 +228,7 @@ int main() {
         };
         double rOn, cOn, rOff, cOff; run(true, rOn, cOn); run(false, rOff, cOff);
         char buf[200]; std::snprintf(buf, sizeof buf, "rms %.1f vs %.1f dBFS off, crest %.1f vs %.1f dB off", rOn, rOff, cOn, cOff);
-        check(rOn > rOff + 3, "7 the Clean Boost in the boost preset makes the rig louder", buf);
+        check(rOn > rOff + 3, "7 the Icebreaker (boost) in the boost preset makes the rig louder", buf);
         check(cOn < cOff - 0.5, "7 ... and pushes the amp (it compresses: a lower crest factor)", buf);
     }
 
@@ -327,7 +327,7 @@ int main() {
             Out h[5];
             for (int head = 1; head <= 4; head++) {
                 frostcab::Preset p{};
-                for (auto &q : allRigs()) if (std::string(q.name) == "Boost: Clean Boost into a clean Deluxe") p = q;
+                for (auto &q : allRigs()) if (std::string(q.name) == "Boost: Icebreaker into a clean Deluxe") p = q;
                 p.settings.push_back({"rig", "Amp", (float)head});
                 p.settings.push_back({"MAmp", "Gain", 100});
                 frostcab::Engine e; int missed = e.load(p); e.prepare(sr, 512); e.reset();
@@ -338,10 +338,10 @@ int main() {
                 double knobsOnly = head == 4 ? frostcab::kAmpTrim[3].db - e.trimDb(3) : 0;
                 h[head] = Out{10 * std::log10(rms / (N - n0) + 1e-30), 20 * std::log10(pk + 1e-12), 0, 0};
                 h[head].flatPk = h[head].pk + knobsOnly; h[head].fallsRms = h[head].rms + knobsOnly;
-                if (missed) check(false, "8b the Clean Boost's Gain is a real knob", "");
+                if (missed) check(false, "8b the Icebreaker's Gain is a real knob", "");
             }
             double hiR = std::max({h[1].rms, h[2].rms, h[3].rms}), hiP = std::max({h[1].pk, h[2].pk, h[3].pk});
-            std::snprintf(buf, sizeof buf, "Clean Boost at full: Bassbreaker %.1f rms / %.1f peak, loudest other head %.1f / %.1f; on its knobs alone it would be %.1f / %.1f", h[4].rms, h[4].pk, hiR, hiP, h[4].fallsRms, h[4].flatPk);
+            std::snprintf(buf, sizeof buf, "Icebreaker at full: Bassbreaker %.1f rms / %.1f peak, loudest other head %.1f / %.1f; on its knobs alone it would be %.1f / %.1f", h[4].rms, h[4].pk, hiR, hiP, h[4].fallsRms, h[4].flatPk);
             check(h[4].rms <= hiR + 2 && h[4].pk <= hiP + 2 && h[4].fallsRms >= hiR + 4, "8b a boost pedal at full into the Bassbreaker 15 lands with the other heads (control: on its knobs alone it is 4 dB over)", buf);
         }
         /* ---- 8c every rig, its head switched to each of the four: the Bassbreaker 15 sits within 0.6 dB of the other three heads'
@@ -375,8 +375,8 @@ int main() {
                 if (out > worstOut) { worstOut = out; worstAt = q.name; }
                 if (std::string(q.name).find(octavia::kInfo.name) != std::string::npos) octCtl = lo - (r[4] - lift);
             }
-            std::snprintf(buf, sizeof buf, "worst %.1f dB outside the other heads (%s); without the drive lift the Octave Fuzz rig is %.1f dB under", worstOut, worstAt.empty() ? "none" : worstAt.c_str(), octCtl);
-            check(worstOut <= 0.6 && octCtl > 0.6, "8c every rig, the Octave Fuzz, Round Fuzz and Green Drive rigs too, puts the Bassbreaker 15 within 0.6 dB of the other heads (control: without the drive lift the Octave Fuzz rig is not)", buf);
+            std::snprintf(buf, sizeof buf, "worst %.1f dB outside the other heads (%s); without the drive lift the Avalanche rig is %.1f dB under", worstOut, worstAt.empty() ? "none" : worstAt.c_str(), octCtl);
+            check(worstOut <= 0.6 && octCtl > 0.6, "8c every rig, the Avalanche, Frostbite and Thaw rigs too, puts the Bassbreaker 15 within 0.6 dB of the other heads (control: without the drive lift the Avalanche rig is not)", buf);
         }
     }
 

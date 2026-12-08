@@ -73,7 +73,9 @@ inline constexpr frost::Param kParams[] = {
     {"Volume", 0, 100, 80, frost::Unit::Percent},                // 100K log
     {"Chorus/Vibrato", 0, 1, 0, frost::Unit::Indexed, kModeNames},
 };
-inline constexpr frost::PedalInfo kInfo = {"Lamp Vibe", "UVib", "UniVibe", kParams, std::size(kParams), frost::Io::MonoIn};
+// Its name (2026-12-08, the owner's ruling): a modelled pedal that is not an exact match of the real one gets a winter name,
+// no model code; FL shows "Frost: <name>". Its subtype, knobs and choices never change, so saved songs open. See README "Names".
+inline constexpr frost::PedalInfo kInfo = {"Snow Globe", "UVib", "UniVibe", kParams, std::size(kParams), frost::Io::MonoIn, "Vibe"};
 enum { kSpeed = 0, kIntensity, kVolume, kMode };
 
 // ---------------- part values ----------------

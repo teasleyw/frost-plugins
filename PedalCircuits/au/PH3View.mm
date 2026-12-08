@@ -30,7 +30,7 @@ static const Ctl kKnobs[] = { {kRate, bx(0.155), by(0.17), 27, kParams[kRate].na
 - (void)drawRect:(NSRect)dirty {
     CGContextRef g = [NSGraphicsContext currentContext].CGContext;
     [self floor:g];
-    [self bossBody:kBody color:0x2c66ad ink:0xf2f2f2 name:@(kInfo.name) model:@"Phaser" onParam:kOn panel:YES jack:@"EXP/CTL" g:g];
+    [self bossBody:kBody color:0x2c66ad ink:0xf2f2f2 name:@(kInfo.name) model:@(kInfo.kind) onParam:kOn panel:YES jack:@"EXP/CTL" g:g];
     for (const Ctl &k : kKnobs) [self capKnob:k labelDY:-40 ink:0xf2f2f2 chrome:NO g:g];
     // the STAGE selector's position, printed under it
     text([@(kModeNames[(int)std::lround([self get:kMode])]) uppercaseString], kKnobs[3].x, kKnobs[3].y + 42,
@@ -40,4 +40,4 @@ static const Ctl kKnobs[] = { {kRate, bx(0.155), by(0.17), 27, kParams[kRate].na
 - (int)knobAt:(NSPoint)p { return pvKnobAt(kKnobs, p); }
 - (int)switchAt:(NSPoint)p { return [self onBossPlate:p body:kBody] ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Spiral Phaser")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Polar")

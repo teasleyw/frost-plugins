@@ -37,7 +37,7 @@ static const Picker kPickers[] = { {kVoicing, 455, 160, 270, 48, 2, true} };
 - (void)drawRect:(NSRect)dirty {
     CGContextRef g = [NSGraphicsContext currentContext].CGContext;
     [self floor:g];
-    [self bossBody:kBody color:0xb4b8be ink:0x111111 name:@(kInfo.name) model:@"Octave" onParam:kOn g:g];
+    [self bossBody:kBody color:0xb4b8be ink:0x111111 name:@(kInfo.name) model:@(kInfo.kind) onParam:kOn g:g];
     for (int i = 0; i < 2; i++) [self capKnob:kKnobs[i] labelDY:48 ink:0x111111 g:g];
     // beside the pedal: the voicing (which splitter) and the guitar in front of it
     [self aside:590 y:40];
@@ -50,4 +50,4 @@ static const Picker kPickers[] = { {kVoicing, 455, 160, 270, 48, 2, true} };
 - (int)choiceAt:(NSPoint)p param:(int *)param { return pvPickerAt(kPickers, p, param); }
 - (int)switchAt:(NSPoint)p { return [self onBossPlate:p body:kBody] ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Octave Fuzz")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Avalanche")

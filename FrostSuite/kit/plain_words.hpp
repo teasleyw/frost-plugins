@@ -44,7 +44,7 @@ inline constexpr PlainWord kPlainWords[] = {
     {"Vibratone (Leslie 16)", "Vibratone"},
     {"Leslie 122/147", "Leslie"},
 };
-// a pedal's engine name ends " circuit" ("Wah circuit", for FL's list); its window just says "Wah"
+// a pedal's engine name that ends " circuit" (none since 2026-12-08's winter names) reads without it in a window
 inline constexpr const char *kPlainDropSuffix = " circuit";
 
 // a knob whose value is metric: shown as value * scale + offset, `decimals` places, then the unit

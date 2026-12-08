@@ -29,7 +29,7 @@ static const Ctl kKnobs[] = { {kTone, bx(0.21), by(0.075), 30, kParams[kTone].na
 - (void)drawRect:(NSRect)dirty {
     CGContextRef g = [NSGraphicsContext currentContext].CGContext;
     [self floor:g];
-    [self bossBody:kBody color:0xf08519 ink:0x111111 name:@(kInfo.name) model:@"Distortion" onParam:kOn g:g];
+    [self bossBody:kBody color:0xf08519 ink:0x111111 name:@(kInfo.name) model:@(kInfo.kind) onParam:kOn g:g];
     [self capKnob:kKnobs[0] labelDY:44 ink:0x111111 g:g];
     [self capKnob:kKnobs[1] labelDY:44 ink:0x111111 g:g];
     [self capKnob:kKnobs[2] labelDY:-42 ink:0x111111 g:g];
@@ -40,4 +40,4 @@ static const Ctl kKnobs[] = { {kTone, bx(0.21), by(0.075), 30, kParams[kTone].na
 - (int)knobAt:(NSPoint)p { return pvKnobAt(kKnobs, p); }
 - (int)switchAt:(NSPoint)p { return [self onBossPlate:p body:kBody] ? kOn : -1; }
 @end
-PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost Hard Clip")
+PV_FACTORY(FACTORY_CLASS, VIEW_CLASS, @"Frost DS-1")

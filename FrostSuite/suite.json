@@ -134,7 +134,7 @@
     },
     {
       "subtype": "BBP9",
-      "name": "Sub Fuzz + Phaser",
+      "name": "Deep Freeze",
       "folder": "PedalCircuits",
       "engine": "src/rig.hpp",
       "kind": "pedal",
@@ -143,7 +143,7 @@
     },
     {
       "subtype": "DS1c",
-      "name": "Hard Clip",
+      "name": "DS-1",
       "folder": "PedalCircuits",
       "engine": "src/ds1.hpp",
       "kind": "pedal",
@@ -173,7 +173,7 @@
     },
     {
       "subtype": "MAmp",
-      "name": "Clean Boost",
+      "name": "Icebreaker",
       "folder": "PedalCircuits",
       "engine": "src/microamp.hpp",
       "kind": "pedal",
@@ -182,7 +182,7 @@
     },
     {
       "subtype": "TS80",
-      "name": "Green Drive",
+      "name": "Thaw",
       "folder": "PedalCircuits",
       "engine": "src/tubescreamer.hpp",
       "kind": "pedal",
@@ -195,7 +195,7 @@
     },
     {
       "subtype": "FzFc",
-      "name": "Round Fuzz",
+      "name": "Frostbite",
       "folder": "PedalCircuits",
       "engine": "src/fuzzface.hpp",
       "kind": "pedal",
@@ -209,7 +209,7 @@
     },
     {
       "subtype": "PH3s",
-      "name": "Spiral Phaser",
+      "name": "Polar",
       "folder": "PedalCircuits",
       "engine": "src/ph3.hpp",
       "kind": "pedal",
@@ -222,7 +222,7 @@
     },
     {
       "subtype": "Rtry",
-      "name": "Rotary Speaker",
+      "name": "Blizzard",
       "folder": "PedalCircuits",
       "engine": "src/rotary.hpp",
       "kind": "pedal",
@@ -236,7 +236,7 @@
     },
     {
       "subtype": "SpRv",
-      "name": "Spring Reverb",
+      "name": "Cold Spring",
       "folder": "PedalCircuits",
       "engine": "src/springreverb.hpp",
       "kind": "pedal",
@@ -324,7 +324,7 @@
     },
     {
       "subtype": "CE2c",
-      "name": "Warm Chorus",
+      "name": "Aurora",
       "folder": "PedalCircuits",
       "engine": "src/ce2.hpp",
       "kind": "pedal",
@@ -337,7 +337,7 @@
     },
     {
       "subtype": "Octv",
-      "name": "Octave Fuzz",
+      "name": "Avalanche",
       "folder": "PedalCircuits",
       "engine": "src/octavia.hpp",
       "kind": "pedal",
@@ -355,7 +355,7 @@
     },
     {
       "subtype": "TpEc",
-      "name": "Tape Echo",
+      "name": "Glacier",
       "folder": "PedalCircuits",
       "engine": "src/tapeecho.hpp",
       "kind": "pedal",
@@ -368,7 +368,7 @@
     },
     {
       "subtype": "UVib",
-      "name": "Lamp Vibe",
+      "name": "Snow Globe",
       "folder": "PedalCircuits",
       "engine": "src/univibe.hpp",
       "kind": "pedal",
@@ -382,7 +382,7 @@
     },
     {
       "subtype": "FWah",
-      "name": "Wah circuit",
+      "name": "Icicle",
       "folder": "PedalCircuits",
       "engine": "src/wah.hpp",
       "kind": "pedal",

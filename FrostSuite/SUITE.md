@@ -202,6 +202,11 @@ word under 13 pt and never cuts one off or breaks it mid-word: shrink to fit, wr
 `tools/cab_check.mm` draws every piece and choice and fails on one bad word (its `CAB_TEXT_CONTROL` build proves it
 can fail); give any new window the same sweep. Nor does it print one word on another (2026-11-24: "OPEN" sat on
 "1 kHz" in Frost Funk Bass): a window on `kit/view_ink.h` calls its overlap sweep and its host test fails on any pair.
+**One exception** (the owner's pick 2026-12-08, "Add small knob labels"): the print ON a pedal in Frost Cab's board
+picture, its name and kind on its label strip and each knob's name under the knob, as small as a real pedal's
+silkscreen and shrinking with the picture (never under `kCabMinPrintPt`, 2.8 pt, and never cut off). It is allowed
+because each of those words is also on the window at 13 pt or more: the pedal's name under its toe, its knobs in the
+strip. cab_check holds the print to its own floor and counts it, pedal by pedal.
 
 ## Circuits are guides, not the engine (his ruling, 2026-11-22)
 
@@ -217,8 +222,8 @@ the Dumble session's question, relayed to every session).
 - **The circuit solver stays useful OFFLINE**: a test tool may solve the real circuit (mna.hpp, `mna::Ind`) to
   make a reference and grade the cheap engine against it. It never ships in the plugin.
 - **The pedals built as circuit sims before this rule are rebuilt light** (his pick 2026-11-22, "Rebuild them
-  light"): Tube Screamer circuit, DS-1 circuit, Blue Box + Phase 90, Bass Maker (since 2026-12-08 Green Drive,
-  Hard Clip, Sub Fuzz + Phaser: see PedalCircuits/README.md, "Names"). Same names, subtypes and parameter
+  light"): Tube Screamer circuit, DS-1 circuit, Blue Box + Phase 90, Bass Maker (since 2026-12-08 Thaw, DS-1,
+  Deep Freeze: see PedalCircuits/README.md, "Names"). Same names, subtypes and parameter
   order, so his saved projects still open them; the old circuit engine becomes the offline reference their tests
   grade against.
 - **Budget**: measure the share of one core at 48 kHz with FL's 208-sample buffer sliced 2-208. Aim for 1% or

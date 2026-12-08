@@ -3,7 +3,9 @@
 // 2026-11-22). Nothing here plays sound: every result is a number from a silent offline render.
 //   bbp90test test [take.wav]     the checks (exit 1 on any FAIL)
 //   bbp90test cost [take.wav]     CPU at 48 kHz in FL's 208-sample buffers sliced 2..208
-//   bbp90test render in.wav out.wav [engine=1 fuzz=1 phase=1 oct=1 out=70 speed=40 inpeak=0.5]
+//   bbp90test render in.wav out.wav [engine=1 fuzz=1 phase=1 oct=1 out=70 speed=40 inpeak=0.5 vfs=0 p<i>=value ...]
+//     vfs (when > 0, instead of inpeak): full scale is this many volts whatever the file's peak, as a real interface plays
+//     it (tools/match.py); p<i>=value sets the engine's parameter i (bluebox90::kParams order) directly, after the rest
 // Build: clang++ -std=c++17 -O3 -arch arm64 -I src tools/bbp90test.cpp -o bbp90test
 // Controls: -DBBP_PLANT_VB (VB held at 4.5 V) and -DBBP_PLANT_JFET (the JFETs never saturate) must each fail checks.
 #include "rig.hpp"
@@ -249,15 +251,18 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode == "render" && argc >= 4) {
-        std::map<std::string, double> kv{{"engine", 1}, {"oct", 1}, {"fuzz", 1}, {"phase", 1}, {"out", 70}, {"speed", 40}, {"inpeak", 0.5}};
+        std::map<std::string, double> kv{{"engine", 1}, {"oct", 1}, {"fuzz", 1}, {"phase", 1}, {"out", 70}, {"speed", 40}, {"inpeak", 0.5}, {"vfs", 0}};
         for (int i = 4; i < argc; i++) { std::string a = argv[i]; auto e = a.find('='); kv[a.substr(0, e)] = atof(a.c_str() + e + 1); }
         auto w = audio::readWav(argv[2]); double pk = 0; for (float v : w.mono) pk = std::max(pk, (double)std::fabs(v));
         std::vector<float> y(w.mono.size());
-        for (size_t i = 0; i < y.size(); i++) y[i] = (float)(w.mono[i] * kv["inpeak"] / pk / 5.5);
+        const double vpu = kv["vfs"] > 0 ? kv["vfs"] : kv["inpeak"] / pk;   // volts per unit of the file
+        for (size_t i = 0; i < y.size(); i++) y[i] = (float)(w.mono[i] * vpu / 5.5);
         if (kv["engine"] > 0) {
             bluebox90::Engine e; e.prepare(w.rate, 512);
             e.set(bluebox90::kOctOn, kv["oct"]); e.set(bluebox90::kFuzzOn, kv["fuzz"]); e.set(bluebox90::kPhaseOn, kv["phase"]);
             e.set(bluebox90::kFuzzOut, kv["out"]); e.set(bluebox90::kSpeed, kv["speed"]);
+            for (auto &[k, v] : kv)
+                if (k.size() > 1 && k[0] == 'p' && k[1] >= '0' && k[1] <= '9' && atoi(k.c_str() + 1) < (int)bluebox90::kNumParams) e.set(atoi(k.c_str() + 1), v);
             for (size_t i = 0; i < y.size(); i += 512) e.process(&y[i], &y[i], (int)std::min((size_t)512, y.size() - i));
         } else {
             Rig r; r.inputVolts = 5.5; r.oct.on = kv["oct"] > 0; r.fuzz.on = kv["fuzz"] > 0; r.phase.on = kv["phase"] > 0;

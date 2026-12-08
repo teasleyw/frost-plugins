@@ -1,4 +1,4 @@
-// The Audio Unit (v2): three sections in a row, the octave section (dry, -2, -1, +1, +2 levels, POLY/MONO; digital,
+// The Audio Unit (v2), Frost: Deep Freeze: three sections in a row, the octave section (dry, -2, -1, +1, +2 levels, POLY/MONO; digital,
 // src/octaver.hpp), the MXR Blue Box's fuzz and the MXR Phase 90, each with its own switch, and its own drawn window
 // (au/PedalView.mm). Since 2026-11-22 the light engine (src/bluebox90.hpp: the circuits' numbers, no per-sample
 // circuit solve) on the suite's pedal adapter (FrostSuite/kit/pedal_au.hpp); this file adds only the drawn window.
