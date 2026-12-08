@@ -24,6 +24,7 @@ Free builds of most of them are at https://frostmilano.com/shop.
 | `FrostBoothFX` | DJ booth effects, including Booth Reverb |
 | `FrostBoothSheet` | Recording-booth session sheet that listens to the mic |
 | `FrostTuner` | Tuner for bajo sexto, bass, banjo, guitar |
+| `FrostAutoPan` | Auto Pan: moves a sound between your ears in time with the song (made for hi-hats) |
 | `PedalCircuits` | Guitar pedals modelled from their circuits |
 | `FrostAmps` | Guitar amp heads |
 | `FrostCab` | Cabinet and pedal wall that hosts the pedals and amps |
