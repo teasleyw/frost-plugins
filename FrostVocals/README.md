@@ -86,7 +86,12 @@ Graded on his dry take against the record's hook vocal (the Demucs stem, 10-60 s
   follows it through a note (also checking its half and third), and only re-picks at a new note. The first version
   re-picked at every cut and jumped to 2-3x the period mid-note: that was its roughness (sung worst tenth -0.1).
   Still open: speech is about half a dB rougher than the old Deep, and speech at -12 lands 71%. Not yet listened to.
-- The intro's 366 Hz-1.24 kHz filter was not re-fitted. Not installed until FL Studio is closed.
+- The intro's FILTER is re-fitted (2026-12-08): 366 Hz-1.24 kHz took away the 2-3 kHz the record's intro keeps and made
+  him thin like a telephone. The same grid against the stem's 0-15 s: old 8.2 dB from the record, filter off 11.7, now
+  330 Hz-2.5 kHz at 24 dB, about 4.4.
+- A FRESH RACK OPENS ON "Drugs hook" (2026-12-08, his "dont really do anything": at the knobs' own starting values only
+  TUNE was on). On his ROCKSTAR dry vocal a fresh rack now reads: two sides 0.41 alike (dry 1.0), what follows the last
+  word -23.0 dB, tuned 24.3 -> 9.5 cents off the note, +0.5 LU. vocaltest 29/29, racktest 74/74, auval passes for all four.
 
 ## How the record was measured (tools/, run with tools/py.sh)
 

@@ -214,6 +214,11 @@ struct StartingPoint { const char *name, *about; std::vector<Setting> set; };
 // than no effects at all (4.8). A grid of low cut 100-330 x high cut 3-9 kHz put 200 Hz / 4.5 kHz closest (4.3 dB); most
 // of what is left is a 400 Hz note the record holds, which no filter gives. DOUBLE's Delay: 90 -> 18 (hook), 40 -> 15
 // (intro), so every copy lands inside about 45 ms and thickens the voice instead of echoing it.
+// 2026-12-08, the intro's FILTER (366 Hz-1.24 kHz, also read off energy percentiles) made him thin like a telephone: it
+// took away the 2-3 kHz the record's intro keeps (2 kHz band: record +1.6, old intro -11.8 dB around each one's median).
+// The same grid on the intro (the stem's 0-15 s, his 40 s dry take through the whole Drugs intro, low cut 20-500 x high
+// cut 1.24-9 kHz x 12/24 dB): old 8.2 dB from the record, the filter off 11.7, 330 Hz / 2.5 kHz at 24 dB about 4.4 (the
+// best two, 2.3 and 2.6 kHz, read 4.43 and 4.37).
 // The record's hook voice is CLEAN (median harmonics-to-noise of the sung frames, tools: 11.7 dB on the stem, his dry take
 // 10.2; a Demucs stem may lose some reverb, so 11.7 is a ceiling) and the old hook took his voice to 3.3. DOUBLE was most
 // of it (5.3 with, 8.3 without): the record's doubles are hard-tuned takes, near the same pitch and time. Two voices,
@@ -252,7 +257,7 @@ inline const std::vector<StartingPoint> &startingPoints() {
         {"Drugs intro", "The record's opening seconds: the voice squeezed, in a narrow band, far away in the reverb.",
          {{sTune, "On", 1}, {sTune, "Key", 1}, {sTune, "Scale", 2}, {sTune, "Speed", 0},
           {sComp, "On", 1}, {sComp, "Hit", 95}, {sComp, "Mode", 2}, {sComp, "Auto gain", 1}, {sGlobal, "Limit", 8},
-          {sFilter, "On", 1}, {sFilter, "Low cut", 366}, {sFilter, "High cut", 1240}, {sFilter, "Slope", 1},
+          {sFilter, "On", 1}, {sFilter, "Low cut", 330}, {sFilter, "High cut", 2500}, {sFilter, "Slope", 1},
           {sDouble, "On", 1}, {sDouble, "Voices", 0}, {sDouble, "Detune", 10}, {sDouble, "Delay", 15}, {sDouble, "Mix", 45},
           {sEcho, "On", 1}, {sEcho, "Feedback mode", 2}, {sEcho, "Time", 6.6667f}, {sEcho, "Feedback", 45}, {sEcho, "Cutoff", 50}, {sEcho, "Wet", 35},
           {sReverb, "On", 1}, {sReverb, "Pre-delay", 8}, {sReverb, "Room size", 85}, {sReverb, "Decay", 62}, {sReverb, "High damp", 25}, {sReverb, "High cut", 30}, {sReverb, "Early", 10}, {sReverb, "Wet", 60}}},

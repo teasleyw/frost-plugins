@@ -6,6 +6,7 @@
 // Build against FrostSuite/third_party/AudioUnitSDK (au/build.sh). The rack's window is the ice cave (au/VocalsView.mm,
 // web/); Tune and Vocal Double alone open the same cave with their one station (au/VocalsView.mm, "solo"), and get the
 // adapter's footswitch On after their own knobs (saved projects keep every knob).
+#include <cstring>
 #include "../../FrostSuite/kit/pedal_au.hpp"
 #include "../src/frostvocals.hpp"
 #include "../../FrostSuite/kit/helper_timer.hpp"
@@ -39,6 +40,10 @@ public:
         for (const auto &p : frostvocals::params()) Globals()->SetParameter((AudioUnitParameterID)p.id, p.def);
         const auto &sp = frostvocals::startingPoints();
         for (std::size_t i = 0; i < sp.size(); i++) presets.push_back({(SInt32)i, CFStringCreateWithCString(nullptr, sp[i].name, kCFStringEncodingUTF8)});
+        // A FRESH RACK OPENS ON "Drugs hook" (2026-12-08, his "the effects ... dont really do anything": with only TUNE on
+        // at the knobs' own starting values, dropping the rack on a vocal sounded like Tune alone). A saved song brings
+        // back its own knobs over this.
+        for (std::size_t i = 0; i < sp.size(); i++) if (!strcmp(sp[i].name, "Drugs hook")) NewFactoryPresetSet(presets[i]);
         frost::live::born(au);
     }
     ~FrostVocalsAU() override {

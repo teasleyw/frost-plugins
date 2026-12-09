@@ -22,9 +22,11 @@
 namespace {
 
 struct VoiceSpec {
-    // the blocks, in signal order; labels are each plugin's own name (FL lists it as "Frost: <name>"). All lamps start off.
+    // the blocks, in signal order; labels are each plugin's own name (FL lists it as "Frost: <name>"). A fresh Frost Voice starts with Tune, Booth Echo and Booth Reverb on
+    // (2026-12-08, his "the effects ... dont really do anything": with every lamp off it changed nothing at all); a saved
+    // song keeps its own lamps.
     static constexpr frost::nest::Block kBlocks[] = {
-        {"Tune", 'aufx', 'FTne'},
+        {"Tune", 'aufx', 'FTne', true},
         {"Deep Voice", 'aufx', 'FDep'},
         {"Frost EQ", 'aufx', 'FrEQ'},
         {"Frost Compressor", 'aufx', 'FrCp'},
@@ -33,8 +35,8 @@ struct VoiceSpec {
         {"Frost Room", 'aufx', 'FRom'},
         {"Vocal Double", 'aufx', 'FVDb'},
         {"Booth Chorus", 'aufx', 'FBCh'},
-        {"Booth Echo", 'aufx', 'FBEc'},
-        {"Booth Reverb", 'aufx', 'FBRv'},
+        {"Booth Echo", 'aufx', 'FBEc', true},
+        {"Booth Reverb", 'aufx', 'FBRv', true},
         {"Vocals", 'aufx', 'FVoc'},               // the Travis Scott rack, whole
     };
     static constexpr const char *kTitle = "FROST VOICE";

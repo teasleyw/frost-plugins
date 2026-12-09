@@ -54,3 +54,12 @@ the floor, HIGH CUT takes the glints off, DRY is the speaker's straight arrow to
 rings travel and bounce between the walls (the AU's `kBoothProperty_InPeak`, 64001: the loudest input sample since the
 window last asked, read-and-clear). The window's view classes are `_2` (window changed); it links QuartzCore for the
 kit's `live_view.h` clock. The pre-room files are in `attic/before-room-look-2026-11-24/`.
+
+## 2026-12-08: louder starting knobs
+
+His "the effects ... dont really do anything": at the booth's own starting knobs each effect hardly showed on his dry
+ROCKSTAR vocal (offline; what the effect added, against the gain-matched, time-aligned dry: Reverb -15.3 dB, Echo -10.5,
+Chorus -6.8 with the two sides 0.92 alike). FL's starting knobs are now Reverb WET 50 (-12.2), Echo WET 45 (-8.3), Chorus
+DEPTH 50, STEREO 100, WET 50, DRY 90 (-3.6, the two sides 0.71 alike); loudness +0.2 to +1.0 LU. The presets still move
+only the knobs they name, so they come out wetter too. The DJ booth (plugins.js) keeps its own starting knobs.
+au_check: all window checks ok; auval passes for all three.

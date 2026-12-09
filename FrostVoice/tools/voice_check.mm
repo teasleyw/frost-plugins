@@ -44,6 +44,8 @@ static AudioUnit voice(Src &s) {
     return openEffect(gVoice, kRate, 2, cb, nullptr, kBlock);
 }
 static void setOn(AudioUnit u, int b, bool on) { AudioUnitSetParameter(u, (AudioUnitParameterID)b, kAudioUnitScope_Global, 0, on ? 1 : 0, 0); }
+// a fresh Frost Voice with every lamp switched off (since 2026-12-08 it starts with Tune, Booth Echo and Booth Reverb on)
+static AudioUnit voiceOff(Src &s) { AudioUnit u = voice(s); if (u) for (int b = 0; b < kN; b++) setOn(u, b, false); return u; }
 static void dispose(AudioUnit u) { if (u) { AudioUnitUninitialize(u); AudioComponentInstanceDispose(u); } }
 
 int main(int argc, char **argv) {
@@ -76,8 +78,18 @@ int main(int argc, char **argv) {
         }
 
         std::vector<float> L, R, L2, R2;
+        // 0. a fresh Frost Voice starts with Tune, Booth Echo and Booth Reverb on and nothing else
+        {
+            AudioUnit f = voice(s);
+            std::string lit;
+            for (int b = 0; b < kN; b++) { Float32 on = 0; if (f) AudioUnitGetParameter(f, (AudioUnitParameterID)b, kAudioUnitScope_Global, 0, &on); if (on > 0.5f) lit += std::string(lit.empty() ? "" : ", ") + kBlocks[b].name; }
+            check(lit == "Tune, Booth Echo, Booth Reverb", ("a fresh Frost Voice's lamps: " + lit).c_str());
+            run(f, s, L, R);
+            check(maxDiff(L, s.x[0]) > 0.01, "a fresh Frost Voice changes the voice (max difference from the input)", maxDiff(L, s.x[0]));
+            dispose(f);
+        }
         // 1. all off: the voice untouched, bit for bit
-        AudioUnit v = voice(s);
+        AudioUnit v = voiceOff(s);
         check(v != nullptr, "Frost Voice opens and initializes");
         if (!v) return 1;
         UInt32 sz = 0;
@@ -93,7 +105,7 @@ int main(int argc, char **argv) {
             AudioComponent c = AudioComponentFindNext(nullptr, &d);
             if (!c) { check(false, (std::string(kBlocks[b].name) + " is installed").c_str()); continue; }
             AudioUnit own = openEffect(c, kRate, 2, {feed, &s}, nullptr, kBlock);
-            AudioUnit vv = voice(s);
+            AudioUnit vv = voiceOff(s);
             setOn(vv, b, true);
             bool ok1 = run(own, s, L, R), ok2 = run(vv, s, L2, R2);
             double dl = maxDiff(L, L2), dr = maxDiff(R, R2), ctl = maxDiff(L2, s.x[0]);
@@ -103,7 +115,7 @@ int main(int argc, char **argv) {
             // the same with every knob moved to 30% of its range: set on the plugin alone, and through Frost Voice's ids
             {
                 AudioUnit own2 = openEffect(c, kRate, 2, {feed, &s}, nullptr, kBlock);
-                AudioUnit v2 = voice(s);
+                AudioUnit v2 = voiceOff(s);
                 setOn(v2, b, true);
                 UInt32 psz = 0; AudioUnitGetPropertyInfo(own2, kAudioUnitProperty_ParameterList, kAudioUnitScope_Global, 0, &psz, nullptr);
                 std::vector<AudioUnitParameterID> ids(psz / sizeof(AudioUnitParameterID));
@@ -146,7 +158,7 @@ int main(int argc, char **argv) {
             Src s2; s2.x[0] = eL; s2.x[1] = eR;
             AudioUnit cab = openEffect(AudioComponentFindNext(nullptr, &dc), kRate, 2, {feed, &s2}, nullptr, kBlock);
             run(cab, s2, L, R);
-            AudioUnit vv = voice(s); setOn(vv, 2, true); setOn(vv, 5, true);
+            AudioUnit vv = voiceOff(s); setOn(vv, 2, true); setOn(vv, 5, true);
             run(vv, s, L2, R2);
             check(std::max(maxDiff(L, L2), maxDiff(R, R2)) <= 1e-6, "Frost EQ then Frost Cab inside Voice = the two chained alone", std::max(maxDiff(L, L2), maxDiff(R, R2)));
             dispose(eq); dispose(cab); dispose(vv);
