@@ -29,6 +29,7 @@ Free builds of most of them are at https://frostmilano.com/shop.
 | `FrostAmps` | Guitar amp heads |
 | `FrostCab` | A whole guitar rig in one plugin: the pedals on a board, an amp head, a cabinet and mic |
 | `FrostVoice` | Every vocal effect in one plugin, Frost Cab's amps and pedals too: each block is the installed plugin itself |
+| `FrostBooth` | The recording booth in one plugin: Voice Booth, Booth Sheet and Sampler Mic, each the installed plugin itself |
 | `FrostSuite` | Shared kit code and the rules every plugin follows |
 | `FrostSampler` | Record an instrument, cut it, play it from MIDI (in progress) |
 | `FrostPedal` | A hardware pedal that runs the Frost plugins (in progress) |

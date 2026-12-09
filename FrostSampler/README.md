@@ -531,7 +531,11 @@ done, never with Reduce motion on, and once it ends the picture is the still fin
 
 ## Not done yet
 
-- **The 2026-11-29 build is NOT installed.** `au/build` (binary sha e21753a69c4e: the take on disk, crash recovery,
+- **INSTALLED 2026-12-08** (with FL closed, by the Frost Voice/Booth session, for Frost Booth): the 2026-11-29 source, rebuilt
+  by `au/build.sh`; `auval -v aufx FSmM FrML` and `auval -v aumu FSmp FrML` pass, and FrostBooth `booth_check` reads its
+  recorder (10 plucks heard). The 2026-11-28 copy it replaced is kept (not in git) at `attic/FrostSampler.component.installed-723942`.
+  Below, kept as written before:
+- **The 2026-11-29 build was NOT installed (until 2026-12-08).** `au/build` (binary sha e21753a69c4e: the take on disk, crash recovery,
   DISK FULL, the ALL DONE pop) passed `hosttest` 61 ok, `disktest` 25 ok (its three controls each fail),
   `sessiontest` 62, `rectest` 24, `cuttest` 7, `close_check` 8 and 10 `--at-once`, and the suite check is green. He said
   "I'll close FL now", but FL was still open 20 minutes later, so the installed plugin is still the 2026-11-28 build.

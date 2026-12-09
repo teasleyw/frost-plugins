@@ -3,7 +3,8 @@
 Every Frost vocal effect in one plugin (aufx `FVce` FrML, "Frost: Frost Voice"), the amps and pedals too. Started
 2026-12-07 on his ask for fewer, bigger plugins.
 
-Each block IS the installed plugin, played inside Frost Voice (`FrostSuite/kit/nest_au.hpp`): the same binary, its own
+Each block IS the installed plugin, played inside Frost Voice (`FrostSuite/kit/nest_au.hpp`; the plugin's whole body is
+`FrostSuite/kit/nest_rack.hpp` since 2026-12-08, shared with Frost Booth, so `au/VoiceAU.mm` is only its list of blocks): the same binary, its own
 sound, its own window under the strip (`FrostSuite/kit/nest_view.h`). Nothing is copied, so a fix to Frost EQ reaches
 Frost Voice's EQ on the next load. The old plugins must stay installed: a block whose plugin is missing plays nothing and
 its page says so.
@@ -31,3 +32,6 @@ voice_check (2026-12-07, 33/33): all off = the input bit for bit; each block alo
 sample, at its defaults and with every knob moved to 30% through Frost Voice's ids (Booth Reverb builds its room on a timer
 and is not repeatable against a second copy of itself either: Voice stays inside that spread); EQ then Cab = the two
 chained; knob names, a knob's words, a saved song's knobs and lamps and sound.
+
+2026-12-08: the body moved to `FrostSuite/kit/nest_rack.hpp` (Frost Booth is the second plugin on it); voice_check 33/33 on
+the build after the move. Installed 2026-12-08 with FL closed; `auval -v aufx FVce FrML` passes.
