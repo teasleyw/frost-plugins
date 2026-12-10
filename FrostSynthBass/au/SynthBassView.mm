@@ -25,13 +25,22 @@
 #define SB_FACTORY FrostSynthBassViewFactory_1
 
 namespace sbv {
-constexpr CGFloat kWide = 1180, kTall = 562, kCheek = 26;
+// The window grows by one card's height for every sound past three (2026-12-10, the fourth sound): the SOUNDS column,
+// the picture beside it and everything under them move down together, so each card keeps its two lines at full size
+// and the starting points still clear the FROST plate (tools/hosttest checks it). Three sounds draw 1180 x 562 as before.
+constexpr CGFloat kCardTall = 50;
+#ifndef SB_FIXED_LAYOUT_CONTROL   // (the window check's failing control: the old fixed 562 px window with every sound in it)
+constexpr CGFloat kGrow = kCardTall * (fsyn::kNumSounds > 3 ? fsyn::kNumSounds - 3 : 0);
+#else
+constexpr CGFloat kGrow = 0;
+#endif
+constexpr CGFloat kWide = 1180, kTall = 562 + kGrow, kCheek = 26;
 constexpr int kKeyLo = 12, kKeyHi = 84;
 // the panel's pieces
-const CGRect kSounds = {{kCheek + 14, 16}, {214, 398}};
-const CGRect kScope = {{kCheek + 242, 16}, {kWide - 2 * kCheek - 256, 232}};
-const CGRect kBoard = {{kCheek + 6, 436}, {kWide - 2 * kCheek - 12, 112}};
-constexpr CGFloat kKnobY = 340, kKnobR = 23, kGroupTop = 262, kGroupTall = 152, kCardTall = 50;   // (three sounds and six starting points must clear the FROST plate under them: a fourth needs a new layout)
+const CGRect kSounds = {{kCheek + 14, 16}, {214, 398 + kGrow}};
+const CGRect kScope = {{kCheek + 242, 16}, {kWide - 2 * kCheek - 256, 232 + kGrow}};
+const CGRect kBoard = {{kCheek + 6, 436 + kGrow}, {kWide - 2 * kCheek - 12, 112}};
+constexpr CGFloat kKnobY = 340 + kGrow, kKnobR = 23, kGroupTop = 262 + kGrow, kGroupTall = 152;
 // which knob stands where: three groups of four, left to right
 struct Group { const char *title; int knobs[4]; };
 const Group kGroups[3] = {

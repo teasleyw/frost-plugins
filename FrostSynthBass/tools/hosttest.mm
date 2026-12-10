@@ -40,10 +40,12 @@ struct Plugin {
 template <class T> T ask(NSView *v, const char *selector) { return ((T (*)(id, SEL))objc_msgSend)(v, sel_registerName(selector)); }
 
 // where the window puts things (au/SynthBassView.mm): the same numbers, so a moved panel fails here
-constexpr CGFloat kCheek = 26, kWide = 1180, kTall = 562;
-const CGRect kScope = {{kCheek + 242, 16}, {kWide - 2 * kCheek - 256, 232}};
-NSPoint knobCentre(int group, int place) { const CGFloat wide = (kScope.size.width - 24) / 3; return NSMakePoint(kScope.origin.x + group * (wide + 12) + wide * (place + 0.5) / 4, 352); }
-NSPoint lowestKey() { return NSMakePoint(kCheek + 6 + 5, 436 + 96); }   // C0, near its foot: a hard press
+// (the window grows 50 px for every sound past three: the panels under the SOUNDS column move down by kGrow)
+constexpr CGFloat kGrow = 50 * (fsyn::kNumSounds > 3 ? fsyn::kNumSounds - 3 : 0);
+constexpr CGFloat kCheek = 26, kWide = 1180, kTall = 562 + kGrow;
+const CGRect kScope = {{kCheek + 242, 16}, {kWide - 2 * kCheek - 256, 232 + kGrow}};
+NSPoint knobCentre(int group, int place) { const CGFloat wide = (kScope.size.width - 24) / 3; return NSMakePoint(kScope.origin.x + group * (wide + 12) + wide * (place + 0.5) / 4, 352 + kGrow); }
+NSPoint lowestKey() { return NSMakePoint(kCheek + 6 + 5, 436 + kGrow + 96); }   // C0, near its foot: a hard press
 NSPoint card(int i) { return NSMakePoint(kCheek + 14 + 10 + 30, 16 + 42 + 50 * i + 20); }
 }
 
@@ -111,7 +113,7 @@ int main(int argc, char **argv) {
 
         // ---- the window
         NSView *view = hc::openWindow(p.unit);
-        hc::check(view && view.bounds.size.width == kWide && view.bounds.size.height == kTall, "it has a window, drawn at 1180 x 562");
+        hc::check(view && view.bounds.size.width == kWide && view.bounds.size.height == kTall, "it has a window, drawn at 1180 wide and 562 tall plus 50 a sound past three (px tall)", view ? view.bounds.size.height : 0);
         if (!view) return 1;
         hc::pump(0.2); photo(view, @"window.png");
         {
@@ -140,7 +142,7 @@ int main(int argc, char **argv) {
             hc::check(right == fsyn::kNumSounds && p.sound() == 0, "a click on each sound's card chooses it, last to first (cards chosen right, the sound after the last click)", right, p.sound());
         }
         {   // the left column fits: with every sound's card and the six starting points, the last one ends above the FROST plate
-            // (the failing control: -DSB_FOURTH_SOUND_CONTROL on the component AND this test, a fourth sound)
+            // (the failing control: -DSB_FIXED_LAYOUT_CONTROL on the component, the old fixed 562 px window with every sound in it)
             const CGFloat clear = ask<CGFloat>(view, "plateClearance");
             hc::check(clear >= 4, "the sounds' cards and the starting points end at least 4 px above the FROST plate (px clear)", clear);
         }
@@ -187,9 +189,12 @@ int main(int argc, char **argv) {
                 if (i == 3) photo(view, @"window-squelch.png");
             }
             for (int k = 0; k < kSbNumParams; k++) p.turn(k, kSbParams[k].def);
-            for (int s = 0; s < fsyn::kNumSounds; s++) if (std::string(fsyn::kSounds[s].id) == "panic") {   // a photo of PANIC!!! on its low D (36.7 Hz)
-                p.choose(s); p.press(38, 110); p.run(0.4, true); hc::pump(0.08); photo(view, @"window-panic-held.png"); drawn++;
-                p.letGo(38); p.run(0.25);
+            for (int s = 0; s < fsyn::kNumSounds; s++) {   // a photo of PANIC!!! on its low D (36.7 Hz), and of Dead Easy on its held A1 (55 Hz)
+                const std::string id = fsyn::kSounds[s].id; const int key = id == "panic" ? 38 : id == "deadeasy" ? 33 : -1;
+                if (key < 0) continue;
+                p.choose(s); p.press(key, 110); p.run(id == "deadeasy" ? 2.0 : 0.4, true); hc::pump(0.08);
+                photo(view, [NSString stringWithFormat:@"window-%s-held.png", id.c_str()]); drawn++;
+                p.letGo(key); p.run(0.25);
             }
             p.choose(0); p.run(0.3, true);
             const CGFloat smallestAfter = ask<CGFloat>(view, "worstFit"); const int cutAfter = ask<int>(view, "cutWords"), over = ask<int>(view, "overlaps");

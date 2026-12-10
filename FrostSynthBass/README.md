@@ -41,8 +41,14 @@ a time, the last key wins, as the synth basses of the 1970s were.
    byte as before (both as they come and with Weight at 100%). FL was closed and reopened at 03:18 (pid 75574); not by
    the PANIC!!! session, and who did is not known. With three sounds the window's
    cards and starting points are smaller, and hosttest checks they end at least 4 px above the FROST plate (6 now; a
-   fourth sound fails it: `-DSB_FOURTH_SOUND_CONTROL` on the component and the test is the failing control, -44). The
+   fourth sound failed it then (-44 px); since 2026-12-10 the window grows 50 px a sound past three, see item 9). The
    picture now starts at 25 Hz, so the riff's low D (36.7 Hz) is drawn.
+9. **The fourth sound, "Dead Easy" (Left 4 Dead 2's safe-room theme), is installed** (2026-12-10 13:48, sha
+   6f3ea875bc91: `auval -v` passes, synthtest 35/0, hosttest 27/0, suite-check GREEN; FL Studio was closed). Nobody has
+   listened to it; its listening file is `renders/4 Dead Easy (Left 4 Dead 2) - ...m4a`. On the held-out part of the
+   line it is 3.92 dB from the record, where the record's own repeats are 2.31-3.56 apart and Holy Ghost is 5.68. The
+   main thing still off: the record sounds like more voices than this engine's two ("Dead Easy" below). The window is
+   50 px taller with four sounds.
 
 ## The record
 
@@ -80,6 +86,9 @@ synth's note. The intro's held G is the synth alone too, but faded low.)
 | id | name | what it is |
 |---|---|---|
 | `holyghost` | Holy Ghost | the record's synth bass, as measured from its two breaks |
+| `maybeyourbaby` | Maybe Your Baby | Stevie Wonder's Moog bass ("Maybe Your Baby" below) |
+| `panic` | PANIC!!! | Paris Texas' buzzing intro synth ("PANIC!!!" below) |
+| `deadeasy` | Dead Easy | Left 4 Dead 2's held synth bass ("Dead Easy" below) |
 
 **How close, in the breakdown.** `tools/fit.py` plays the record's own break notes on the synth, measures them exactly
 as the record was measured (each harmonic's level in 11 slices through the note, and the loudness as the note comes
@@ -283,6 +292,93 @@ Re-run: `cd tools; RUN="uv run --python 3.11 --with numpy<2 --with scipy --with 
 `$RUN panic_fit.py ../reference/panic/record-intro-first-10s.flac ./render --sound panic` (and `--sound holyghost`, `--self`;
 `--bands` prints the band table). To search again: `--start "<row>" --rounds 22 --out f.json` (fits bars 1+3, scores bar 2).
 
+## Dead Easy (Left 4 Dead 2)
+
+The fourth sound (row `deadeasy`, added 2026-12-10). His ask, pointing at his FL project *L4D2 Music Director - The
+Parish*: *"add the bass synth to our bass plugins thats in the part i highlighted in the top thig"*. The "top thing" is
+the project's first playlist track, the Start Theme, whose clip is Valve's `sound/music/stmusic/DeadEasy.wav` (The
+Parish's safe-room theme, 94.55 s, 44.1 kHz stereo), at bar 1 with no cut (read from the saved .flp's playlist
+items, event 233: position 0, both cut points -1). His red time selection ran from about bar 21.25 to bar 28 at 85
+BPM: **57.18-76.24 s** of the cue. The record's working copies are in `reference/l4d2-deadeasy/` (THIRD-PARTY, never
+committed); his own copies are in his library (below).
+
+**What the bass is.** Demucs (`htdemucs`) splits the cue four ways. Before 60 s the low end is a pulsing 48 Hz drum
+(Demucs puts it in the drums; the few low bursts the split left in the bass stem before 60 s, at 57.0 and 59.4 s, are as
+strong in the drum and "other" stems at the same moment, and the one at 57.0 s has no harmonics: hits, not notes). At
+**60.28 s a synth bass comes in on A1 and holds it for 31 s**, to 91.6 s, broken three times by a quick falling run. It is in his highlight from
+60.28 s on (the run at 65.93 s is the one inside it). It is a synth, not a bowed or blown bass, by these readings:
+
+| Reading | Tool | What it found | Control |
+|---|---|---|---|
+| The note | `l4d_steps.py`, a long FFT of the held note | A1, 55.18 Hz (6 cents sharp of A440), every harmonic of it present; the 55 Hz fundamental 17 dB under its octave (the record's thin low end) | the run's notes read on the same reader land on their own keys 87% of each note |
+| The run | `l4d_steps.py` (harmonic sum over harmonics 2-8, 90 ms frames, every 10 ms) | C#2, C2, A#1, back to A1, about 0.22 s a step, the same three times (65.93, 81.31, 85.12 s); the ending is A#1 then C2, and it stops at 91.6 s | the whole harmonic series moves together (a 70 Hz line under 140 Hz at the run's first step): one sound sliding, not a second instrument |
+| Held level | band levels every 100 ms | no decay in 31 s (1.8 dB sd over 67-80.8 s): no plucked, struck or blown note holds like that; one dip (7.7 dB for 0.4 s at 73.2 s) in 14 s, where a bowed note changes bow every few seconds | |
+| Wobble | each harmonic's level every 100 ms, 67-80.8 s | odd and even harmonics wobble alike (3.6 and 3.4 dB sd) and independently of each other (h2-h4 correlation -0.14): several voices a few cents apart, not two oscillators beating (that moves only the even ones, as on Holy Ghost) | |
+| Brightness on the run | band levels every 50 ms | 900 Hz-3 kHz up 10-14 dB on the C#2 and back down on the A1: the filter follows the keyboard | |
+| Entry | band levels every 40 ms | on within 40 ms at 60.28 s, then swells about 8 dB over 1-2 s | |
+| Stereo | the bass stem | mono (left-right correlation 1.00) | |
+
+**The row.** `tools/l4d_fit.py` plays the record's own notes (`l4d_lib.NOTES`, joined up) on the engine and reads both
+note by note: each run note whole, the held A1 in pieces (0.02, 0.25, 0.5, 1 and 2 s in, then every second), 18
+third-octave bands from 50 Hz to 2.5 kHz, the synth's level matched to the record's ONCE over the fitted part. The
+held note and the runs are scored apart and weigh the same (31 s of A1 would drown twelve short notes). The search saw
+only his highlight (to 76.24 s); the rest of the line, 76.24-91.6 s (a run, the held A1 and the ending), was held out,
+scored after at the fitted gain. Its limits are `tools/synthtest`'s sane row (follow at most 1.25, Peak and Under still
+moving over their first quarter): a search without them ran follow to 3 and Peak to 0 and scored 0.2 dB better.
+
+| | fitted part (the highlight) | held-out part |
+|---|---|---|
+| The record against itself (`tools/l4d_self.py`: its runs against each other, the held note after each run against the first stretch, two stretches of the A1) | 2.31-3.56 dB | |
+| **Dead Easy** | **3.79** | **3.92** |
+| Control: Holy Ghost on the same notes | 6.17 | 5.68 |
+| Control: Maybe Your Baby | 21.1 | 20.1 |
+| Control: PANIC!!! | 26.6 | 27.7 |
+
+Glide was set apart from the search, by the runs' pitch (`tools/l4d_steps.py`, each run note's share of frames on its
+own key): the record 87%, the synth at 80 ms 88%; at 150 ms, where an earlier search ran to its limit, 70%.
+
+**Still off** (`l4d_fit.py --score "" --sound deadeasy --detail`, synth minus record, dB):
+1. **It is two oscillators; the record sounds like more.** Its odd and even harmonics wobble apart (above), which two
+   oscillators cannot do. The search settled the lower one exactly an octave under (Apart 0); a third voice would be a
+   change to the engine, not a row.
+2. 126 Hz 4-9 dB short; 500-640 Hz 4-6 dB too strong; 800 Hz-1.3 kHz up to 8 dB short on the held-out part.
+3. The octave-under series (27.5 Hz and its odd partials, from the lower oscillator) is about 10 dB stronger than the
+   record's against the 110 Hz partial (a 4 s FFT of the held A1): the record has it too, weaker.
+4. Peak sits on its floor (0.1) and Follow on its limit (1.25): the record would take less resonance and more tracking.
+   Drive's first quarter changes the sound by -25.8 dB against the test's -26 limit: it passes, narrowly.
+5. Guesses: offMs, touch, sag (the line never stops or changes how hard it is played).
+
+**Loudness.** `tools/panic_loud.py`: Holy Ghost -14.6, Maybe Your Baby -11.1, PANIC!!! -13.3 LUFS; Dead Easy's trimDb
+(+2.4 dB) sets it at their mean, -13.0. The other three rows render byte for byte as before (rendered with the old and
+new `tools/render` on the Dead Easy notes and compared with `cmp`; Dead Easy against Holy Ghost is the control that
+`cmp` can tell two files apart).
+
+**The window** grows 50 px for every sound past three (`kGrow` in `au/SynthBassView.mm`, 1180 x 612 with four), so
+the cards keep their size and the starting points still end over the FROST plate. hosttest checks the height and the
+gap; `EXTRA=-DSB_FIXED_LAYOUT_CONTROL` (the old fixed 562) is its failing control (the cards run 44 px into the plate,
+and four other checks fail).
+
+**Tune.** The record is 6 cents sharp of A440: the reel, the library takes and every score play with Tune at +6 cents
+(`--set tune=6`). The row itself is in tune.
+
+**The reel.** `renders/4 Dead Easy (Left 4 Dead 2) - the record, then Frost Synth Bass on the same notes (spoken
+labels).m4a`, 2 min 28 s, made by `tools/make_reel_l4d.sh` and never played: one, the record over his highlight
+(57.18-76.24 s); two, its bass alone; three, Dead Easy on the same notes; four, the record's drums, other and vocals
+stems with Dead Easy in place of the bass (at the bass stem's loudness, -6.4 dB); five, the record again; six, Holy
+Ghost on the same notes (the wrong sound). The bass comes in 3.1 s into the highlight, so parts two, three and six
+start quiet. Decoded: -19.0 LUFS (stereo), true peak -6.8 dBTP, no sample at full scale.
+
+**In his library** (`Packs > Samples > 9 Game Sounds > L4D2 Dead Easy - Synth Bass Passage`): 1 Record (the
+highlight), 2 Stems of the passage (one gain for all four), 3 Whole bass line (the bass stem, 60-92 s), 4 Frost Synth
+Bass (the highlight, the whole line and one held A1, on Dead Easy with Tune +6), 5 MIDI (the line, timed from the cue's
+start at 85 BPM, `tools/l4d_midi.py`). 24-bit WAV, peak -1 dB, 5 ms fades.
+
+Re-run: `cd tools; RUN="uv run -q --python 3.11 --with numpy --with soundfile python"`, then
+`$RUN l4d_fit.py ../reference/l4d2-deadeasy/stem-htdemucs-bass.wav ./render --score "" --sound deadeasy` (and
+`--sound holyghost`; `--detail` prints the bands). To search again: `--start <best.json> --rounds 35 --out f.json`.
+`reference/l4d2-deadeasy/` holds the cue and its four stems (THIRD-PARTY working copies, never committed) and the
+searches' rows (`fit4-from1.json` is this row).
+
 ## The knobs (`au/sb_params.h`, append only)
 
 OSCILLATORS: **Under** (the lower oscillator, dB), **Apart** (more detune, cents), **Tune** (cents; +31 plays along with the Holy Ghost record, +30 with Maybe Your Baby's; 0 is concert pitch, for
@@ -304,7 +400,8 @@ measured sound, not other records.
 
 ## The window
 
-A 1970s synth's front panel drawn in code (`au/SynthBassView.mm`, 1180 x 562, resizable through the kit), in his
+A 1970s synth's front panel drawn in code (`au/SynthBassView.mm`, 1180 x 562 with three sounds and 50 px taller for each
+sound past three, 612 with four; resizable through the kit), in his
 colours: black, white, silver and ice (no cream, no brown). The picture shows the two oscillators' harmonics as bars
 under the filter's curve: play a note and the curve sweeps open and falls back with the bars under it. He is
 colour-blind, so nothing is told by hue: the note's own harmonics are solid bars and the lower oscillator's are
@@ -342,8 +439,8 @@ true peak with no sample at full scale). Those figures are the mono sum: a stere
     src/synth.hpp           the engine: pitch and glide, two oscillators (sawtooth and pulse: the suite's kit/saw.hpp), the filter (the suite's kit/ladder.hpp), loudness, low cut, drive
     au/                     sb_params.h (12 knobs, the starting points), SynthBassAU.cpp, SynthBassView.mm, Info.plist, build.sh
     tools/render.cpp        notes CSV -> WAV, silently (--set knob=value, --row name=value for a row not in the list yet)
-    tools/synthtest.cpp     the engine's checks (34)
-    tools/hosttest.mm       the built plugin as a host uses it (23), photographs in renders/window/
+    tools/synthtest.cpp     the engine's checks (35)
+    tools/hosttest.mm       the built plugin as a host uses it (27), photographs in renders/window/
     tools/statecheck.mm     loads a saved plugin state and says what it is set to; --fresh writes a new plugin's state (on FrostSuite's
                             kit/host_check.h stateCheckMain since 2026-11-29: same output)
     tools/fit.py, evolve.py the search and the measure it uses (reference/record-break1-note.json is the target)
@@ -365,6 +462,9 @@ true peak with no sample at full scale). Those figures are the mono sum: a stere
                             panic_glide.py, panic_glide_scan.py, panic_onsets.py, panic_steps.py, panic_loud.py, panic_midi.py,
                             make_reel_panic.sh; reference/panic/ (fit-final.json is the row; fl-audio-clip-channel.json, in
                             reference/, is an audio clip's channel copied from one of his FL 26.1.2 projects)
+    Dead Easy:              l4d_lib.py (the notes and the note-by-note measure), l4d_fit.py (the search and the score),
+                            l4d_self.py (the record against itself), l4d_steps.py (the runs' pitch), l4d_midi.py,
+                            make_reel_l4d.sh; reference/l4d2-deadeasy/ (the cue and its stems: third-party, never committed)
     reference/              the note lists, the measured tables, fresh-state.plist, and the record's stems as Demucs split
                             them (record-bass-stem.flac, record-drums-stem.flac, record-other-and-vocals-stem.flac: mono,
                             THIRD-PARTY working copies for the tools and the reel, never to ship; the set for his own use is in his sample
@@ -402,7 +502,8 @@ gap starts on its pitch"; `-DSB_NO_BAND_CONTROL` (the travelling high-pass never
 high-pass makes the low tone grow"; `-DSB_NO_SINK_CONTROL` (a held note's filter never sinks) fails "a long note's filter sinks
 under rest" (and the high-pass check, whose row reading leans on the sink). The velocity-sets-the-slide check carries its
 control inside it (the same note with glideTouch 0). And `EXTRA=-DSB_TEXT_CONTROL OUT=<scratch>/FrostSynthBass.component
-NOINSTALL=1 au/build.sh`, on which `tools/hosttest` fails "no word is printed on top of another".
+NOINSTALL=1 au/build.sh`, on which `tools/hosttest` fails "no word is printed on top of another"; and the same with
+`-DSB_FIXED_LAYOUT_CONTROL` (the window kept at 562 px with four sounds), which fails the cards' gap over the FROST plate.
 
 A test binary embeds the engine: rebuild `tools/render`, `tools/synthtest`, `tools/hosttest` and `tools/statecheck`
 after any change to `src/` or `au/sb_params.h`. The cost check takes the least of three runs and still read 4.4% once
@@ -421,7 +522,7 @@ own row to `suite.json`, because the FrostSuite session was no longer listed.
 
 ## In FL Studio
 
-- **Installed** 2026-11-25 04:05 (sha 7a07582b5ee8, by the PANIC!!! session, with all three sounds; earlier installs 00:35, 01:09, 01:44, 02:57, 03:38); `auval -v aumu FSyB FrML`
+- **Installed** 2026-12-10 13:48 (sha 6f3ea875bc91, by the Dead Easy session, with all four sounds, FL closed; before that 2026-11-25 04:05, sha 7a07582b5ee8, by the PANIC!!! session; earlier installs 00:35, 01:09, 01:44, 02:57, 03:38); `auval -v aumu FSyB FrML`
   passes. `auval -a` was not run (SUITE.md asks for it after an install; it hung for five minutes on 2026-11-24).
 - **In FL's plugin list since 02:20, by FL's own scan** (see "Open", item 3). SUITE.md says never to hand-write an
   FL database entry (2026-11-19: hand-written entries made FL report plugins missing). The building session wrote one
@@ -434,7 +535,7 @@ own row to `suite.json`, because the FrostSuite session was no longer listed.
   the record's notes on the sixteenth grid and that the channel is addressed to this plugin; `tools/statecheck` loads
   its saved state into the installed plugin. Left out: a 70 ms stab on G that leads into the break's bar 1, and the
   riff's first pickup. **FL has never opened it.**
-- **Mayb- **Maybe Your Baby** (2026-11-25): ONE project for the record, this bass and Frost Piano's Clavinet, in his FL Projects folder:
+- **Maybe Your Baby** (2026-11-25): ONE project for the record, this bass and Frost Piano's Clavinet, in his FL Projects folder:
   `~/Documents/Image-Line/FL Studio/Projects/Maybe Your Baby - bass and clavinet (Frost Synth Bass + Frost Piano)/`, written
   by `FrostPiano/tools/fl_project_maybe.py` (its docstring has everything). "Synth Bass" plays the sound Maybe Your Baby with
   Tune +30 saved, `reference/maybe-your-baby/opening-and-verse-notes.csv` (the opening's 56 notes, `intro-notes.csv`, and the

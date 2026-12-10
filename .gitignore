@@ -15,3 +15,9 @@ __pycache__/
 
 # Blender keeps the previous save beside the scene
 *.blend1
+
+# Frost Synth Bass test programs (built from tools/*.cpp, *.mm; never committed)
+FrostSynthBass/tools/render
+FrostSynthBass/tools/synthtest
+FrostSynthBass/tools/hosttest
+FrostSynthBass/tools/statecheck

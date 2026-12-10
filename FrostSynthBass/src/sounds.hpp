@@ -167,15 +167,33 @@ inline constexpr Sound kSounds[] = {
      1.0f, 0.0f, 0.0f, 2.0f,
      0.0f, 0.0f, 1000.0f,
      1831.0f, -10.33f, 1.043f},
-#ifdef SB_FOURTH_SOUND_CONTROL   // the window check's failing control: a fourth sound (Holy Ghost's numbers) must push the
-                                 // starting points onto the FROST plate and turn tools/hosttest's "above the FROST plate" red
-    {"control4", "Control", "A fourth sound",
-     1.0f, 0.0f, 0.5f, 1.1f, 0.0f, 3.7f,
-     280.0f, 400.0f, 1700.0f, 0.27f, 136.0f, 180.0f, 0.3f, 0.0f,
-     60.0f, 25.0f, 0.0f, 300.0f,
-     0.0f, 1.0f, 0.3f,
-     0.36f, 78.0f, -2.5f},
-#endif
+    // ---- DEAD EASY (Left 4 Dead 2's start safe-room theme, Valve, c5m1 The Parish): the held synth bass under it. His ask,
+    // 2026-12-10, pointing at bars 21-28 of the cue in his FL project: "add the bass synth to our bass plugins thats in the part
+    // i highlighted". Measured from the cue's split-out bass (htdemucs; README.md "Dead Easy" has every reading with its tool
+    // and control). In short:
+    //   the notes     A1 held for 31 s, then three short runs C#2-C2-A#1-A1 and an ending A#1-C2: one held line, joined up
+    //                 (legato), the record about 6 cents sharp (the reel and the scores play it with Tune at +6 cents)
+    //   it is a synth no decay over 31 s (1.8 dB sd), mono, steps that slide in about 80 ms, and a filter that follows
+    //                 the keyboard (900 Hz-3 kHz up 10-14 dB on C#2 against A1). Its odd and even harmonics wobble apart,
+    //                 the sign of more voices than this engine's two: that is the main thing still off
+    //   oscillators   a sawtooth and a pulse together, and the lower oscillator half square 10.8 dB over them (the record
+    //                 has the octave-under series too, about 10 dB weaker than here against its 110 Hz)
+    //   filter        a short click open from 158 Hz to 750 Hz and it stays there, a little resonance, full keyboard tracking
+    //   out           full Drive, a low cut at 86 Hz (the record's low end is thin: its 110 Hz is 17 dB over its 55 Hz)
+    // The numbers are the row tools/l4d_fit.py found closest to the record's 57.2-76.2 s (his highlight), note by note in
+    // third-octave bands; the rest of the line (76.2-91.6 s) was held out: 3.79 dB from the record on the highlight and 3.92
+    // on the held-out part, where the record's own repeats sit 2.3-3.6 dB apart (tools/l4d_self.py). Wrong sounds on the
+    // held-out part: Holy Ghost 5.68, Maybe Your Baby 20.1, PANIC!!! 27.7. glideMs 80 was set apart by tools/l4d_steps.py:
+    // the render sits on each run note's own key 88% of the time, the record 87%.
+    // Still off: 126 Hz 4-9 dB short; 500-640 Hz 4-6 dB too strong; 800 Hz-1.3 kHz up to 8 dB short on the held-out part.
+    // GUESSES, not measured: offMs, touch, sag 0 (the line never stops or changes how hard it is played). trimDb brings it
+    // to the other three rows' mean loudness (tools/panic_loud.py: -13.0 LUFS).
+    {"deadeasy", "Dead Easy", "Left 4 Dead 2's bass",
+     0.3301f, 0.361f, 0.4335f, 10.76f, 0.524f, 0.0f,
+     158.1f, 749.7f, 751.5f, 0.1f, 1.0f, 20.0f, 1.246f, 0.0f,
+     634.5f, 60.0f, 0.0f, 300.0f,
+     80.0f, 0.0f, 0.0f,
+     1.0f, 86.27f, 2.4f},
 };
 inline constexpr int kNumSounds = (int)(sizeof kSounds / sizeof *kSounds);
 
